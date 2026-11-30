@@ -1,6 +1,6 @@
 {
   "name": "@2bad/engram",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Eval runner for LLM calls, MCP servers, Agent Skills and agents",
   "keywords": [
     "agents",

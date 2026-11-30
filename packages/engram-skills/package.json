@@ -1,6 +1,6 @@
 {
   "name": "@2bad/engram-skills",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Agent Skills evaluation for engram: trigger and uplift evals on the Claude Agent SDK",
   "keywords": [
     "agent-skills",
