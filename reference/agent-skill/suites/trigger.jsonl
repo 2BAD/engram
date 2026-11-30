@@ -1,0 +1,12 @@
+{"id":"log-fix","input":{"prompt":"Add a changelog entry for the fix to the login timeout."},"expected":{"triggers":true}}
+{"id":"note-feature","input":{"prompt":"Record in the changelog that we added dark mode."},"expected":{"triggers":true}}
+{"id":"changelog-removal","input":{"prompt":"Note in CHANGELOG.md that the legacy XML export was removed."},"expected":{"triggers":true}}
+{"id":"unreleased-entry","input":{"prompt":"Please log this change under unreleased: search is now case insensitive."},"expected":{"triggers":true}}
+{"id":"issue-entry","input":{"prompt":"Changelog: fixed broken avatars on Safari, issue 77."},"expected":{"triggers":true}}
+{"id":"log-change-casual","input":{"prompt":"can you put the new retry logic in the changelog"},"expected":{"triggers":true}}
+{"id":"release-notes","input":{"prompt":"Write release notes for version 1.2.0."},"expected":{"triggers":false}}
+{"id":"commit-message","input":{"prompt":"Write a commit message for the staged changes."},"expected":{"triggers":false}}
+{"id":"explain-changelog","input":{"prompt":"What is the Keep a Changelog format? Just explain it, don't edit anything."},"expected":{"triggers":false}}
+{"id":"unrelated-code","input":{"prompt":"What does a JavaScript closure do? Answer in two sentences."},"expected":{"triggers":false}}
+{"id":"announce-release","input":{"prompt":"Draft a short announcement post for our 2.0 release."},"expected":{"triggers":false}}
+{"id":"read-changelog","input":{"prompt":"Tell me what the latest released version in CHANGELOG.md is. Do not change files."},"expected":{"triggers":false}}

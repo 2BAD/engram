@@ -1,0 +1,2 @@
+{"id":"greet","input":{"name":"Ada"},"expected":{"greeting":"Hello, Ada"}}
+{"id":"shout","input":{"name":"Bob"},"tags":["critical"],"expected":{"greeting":"HELLO, BOB"}}

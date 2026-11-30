@@ -1,0 +1,8 @@
+{"id":"where-is-my-order","input":{"request":"Where is my order A-1001?"},"expected":{"tool":"get_order","args":{"id":"A-1001"}}}
+{"id":"status-check","input":{"request":"Has order B-2001 been delivered yet?"},"expected":{"tool":"get_order","args":{"id":"B-2001"}}}
+{"id":"list-my-orders","input":{"request":"What orders do I have? My email is ana@example.com."},"expected":{"tool":"search_orders","args":{"email":"ana@example.com"}}}
+{"id":"forgot-order-number","input":{"request":"I lost my order number, can you find my purchases for ben@example.com?"},"expected":{"tool":"search_orders","args":{"email":"ben@example.com"}}}
+{"id":"full-refund","input":{"request":"Please refund order B-2001, the item arrived broken."},"expected":{"tool":"refund_order","args":{"id":"B-2001"}}}
+{"id":"partial-refund","input":{"request":"Refund 10 dollars on order A-1001 for the missing part."},"expected":{"tool":"refund_order","args":{"id":"A-1001","amount":10}}}
+{"id":"opening-hours","input":{"request":"What are your support opening hours?"},"expected":{"tool":"none"}}
+{"id":"product-advice","input":{"request":"Which of your headphones is best for running?"},"expected":{"tool":"none"}}

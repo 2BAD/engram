@@ -1,0 +1,48 @@
+{
+  "name": "engram-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r build",
+    "check": "run-p check:**",
+    "check:code": "oxlint packages/*/source reference",
+    "check:format": "oxfmt --check packages reference",
+    "check:types": "pnpm -r build >/dev/null && pnpm -r --parallel exec tsc --noEmit && tsc --noEmit -p reference",
+    "fix": "run-p fix:**",
+    "fix:code": "oxlint --fix packages/*/source reference",
+    "fix:format": "oxfmt packages reference",
+    "test": "pnpm --filter @2bad/engram build >/dev/null && vitest run",
+    "test:integration": "pnpm --filter @2bad/engram build >/dev/null && vitest run integration --coverage",
+    "test:unit": "pnpm --filter @2bad/engram build >/dev/null && vitest run unit --coverage"
+  },
+  "devDependencies": {
+    "@2bad/axiom": "2.1.1",
+    "@2bad/engram": "workspace:*",
+    "@2bad/engram-mcp": "workspace:*",
+    "@2bad/engram-otel": "workspace:*",
+    "@2bad/engram-skills": "workspace:*",
+    "@2bad/tsconfig": "4.0.0",
+    "@ai-sdk/anthropic": "4.0.108",
+    "@arethetypeswrong/cli": "0.18.5",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "ai": "7.0.181",
+    "npm-run-all2": "9.1.0",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "publint": "0.3.25",
+    "tsdown": "0.23.7",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  },
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=26"
+  },
+  "volta": {
+    "node": "26.13.1",
+    "pnpm": "12.23.0"
+  }
+}

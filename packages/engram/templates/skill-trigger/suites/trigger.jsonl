@@ -1,0 +1,4 @@
+{"id":"log-fix","input":{"prompt":"Add a changelog entry for the login timeout fix."},"expected":{"triggers":true}}
+{"id":"note-feature","input":{"prompt":"Record in the changelog that we added dark mode."},"expected":{"triggers":true}}
+{"id":"commit-message","input":{"prompt":"Write a commit message for the staged changes."},"expected":{"triggers":false}}
+{"id":"explain-format","input":{"prompt":"Explain the Keep a Changelog format without editing anything."},"expected":{"triggers":false}}

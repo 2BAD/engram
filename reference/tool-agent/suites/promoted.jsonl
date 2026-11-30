@@ -1,0 +1,1 @@
+{"id":"promoted-broken-order","input":"Hi, I need a refund.","scenario":{"script":["It's order A-1, it arrived broken."],"maxTurns":2},"tags":["promoted"],"origin":"promoted","fixtures":{"orders":{"A-1":{"status":"open","total":40}}},"expected":{"final":{"orders":{"A-1":{"status":"refunded"}}}}}

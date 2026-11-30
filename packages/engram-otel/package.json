@@ -1,0 +1,54 @@
+{
+  "name": "@2bad/engram-otel",
+  "version": "0.1.0",
+  "description": "Production traces for engram: OpenTelemetry GenAI traces as suites with a replay subject",
+  "keywords": [
+    "engram",
+    "evals",
+    "opentelemetry"
+  ],
+  "homepage": "https://github.com/2BAD/engram#readme",
+  "bugs": {
+    "url": "https://github.com/2BAD/engram/issues"
+  },
+  "license": "MIT",
+  "author": "2BAD (https://github.com/2BAD)",
+  "contributors": [
+    {
+      "name": "Jason Hyde",
+      "email": "github@2bad.me",
+      "url": "https://github.com/mrhyde"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/2BAD/engram.git",
+    "directory": "packages/engram-otel"
+  },
+  "files": [
+    "build"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./build/index.d.ts",
+        "default": "./build/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown"
+  },
+  "devDependencies": {
+    "@2bad/engram": "workspace:*"
+  },
+  "peerDependencies": {
+    "@2bad/engram": "workspace:^",
+    "zod": "^4.6.0"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

@@ -1,0 +1,2 @@
+{"id":"upload-crash","input":{"prompt":"Add a changelog entry: fixed the crash when uploading empty files."},"fixtures":{"files":{"CHANGELOG.md":"# Changelog\n\n## [Unreleased]\n\n## [1.0.0] - 2026-01-01\n\n### Added\n\n- first release\n"}},"expected":{"section":"Fixed","keyword":"upload"}}
+{"id":"dark-mode","input":{"prompt":"Record in the changelog that we added a dark mode toggle."},"fixtures":{"files":{"CHANGELOG.md":"# Changelog\n\n## [Unreleased]\n\n## [1.0.0] - 2026-01-01\n\n### Added\n\n- first release\n"}},"expected":{"section":"Added","keyword":"dark mode"}}

@@ -1,0 +1,61 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Breaking Changes
+
+### Added
+
+### Fixed
+
+### Changed
+
+### Removed
+
+## [0.1.0] - 2026-11-29
+
+### Breaking Changes
+
+- Replaced the Python package with `@2bad/engram` for TypeScript and Node.js 26. Port configs to `engram.config.ts` and start new runs.
+
+### Added
+
+- Added the `engram` CLI with `run`, `score`, `show`, `compare`, `list` and `validate`
+- Added `engram init` with five project templates, each with an eval guide
+- Added `fromFunction` subjects and session subjects for TypeScript code
+- Added `commandSubject` for subjects in any language over stdin and stdout
+- Added `engram subject check` to run one case without storing a run
+- Added the `field`, `outputContains`, `outputNotContains` and `snapshotMatches` checks
+- Added the `called`, `notCalled`, `calledWith`, `callOrder` and `policy` tool checks
+- Added `judge`, `classifier` and `ensemble` evaluators with cached verdicts and cost per score
+- Added the `spans` and `turns` options to `judge` for per-span and per-turn scores
+- Added `engram label` and `engram judge calibrate` to measure judge agreement with human labels
+- Added task `setup` for simulated tools with audit records and final snapshots
+- Added case `faults` and the `recovery` check for fault injection
+- Added `scenario` cases for scripted and simulated multi-turn conversations
+- Added `simulatedUser`, with its model and prompt stored with every run
+- Added variants in one run with pass^k, confidence intervals and minimum detectable effect
+- Added `compare` for two variants or runs, with an unpaired test for runs sharing no cases
+- Added report lints for weak evals, such as one repeat or a same-family judge
+- Added `engram ci` rules for must-pass cases, non-inferiority, cost and infrastructure errors
+- Added `--junit` and `--markdown` output to `engram ci`
+- Added `--max-cost` to `run` and `score` to stop at a budget in USD
+- Added `--resume` to `run` to continue an interrupted run
+- Added `engram cases import` and `engram cases promote` to grow suites
+- Added loader suites, `{ name, load }`, next to `.jsonl` files and directories
+- Added `concurrency` and `prices` to the config for per-model limits and cost
+- Added `engram schema` to print the JSON Schemas of the stored files
+- Added `@2bad/engram-mcp` with audited MCP tools, tool selection, record and replay
+- Added the `engram-mcp-proxy` command to audit MCP servers that an agent starts itself
+- Added `@2bad/engram-skills` for Agent Skill trigger and uplift evals on the Claude Agent SDK
+- Added `@2bad/engram-otel` to score OpenTelemetry GenAI traces from production
+
+### Removed
+
+- Removed the LiteLLM model layer. Register AI SDK providers in `models` instead.
+- Removed Dynamiq support

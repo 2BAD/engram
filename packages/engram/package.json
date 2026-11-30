@@ -1,0 +1,56 @@
+{
+  "name": "@2bad/engram",
+  "version": "0.1.0",
+  "description": "Eval runner for LLM calls, MCP servers, Agent Skills and agents",
+  "keywords": [
+    "agents",
+    "evals",
+    "llm",
+    "mcp"
+  ],
+  "homepage": "https://github.com/2BAD/engram#readme",
+  "bugs": {
+    "url": "https://github.com/2BAD/engram/issues"
+  },
+  "license": "MIT",
+  "author": "2BAD (https://github.com/2BAD)",
+  "contributors": [
+    {
+      "name": "Jason Hyde",
+      "email": "github@2bad.me",
+      "url": "https://github.com/mrhyde"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/2BAD/engram.git",
+    "directory": "packages/engram"
+  },
+  "bin": {
+    "engram": "./build/cli/bin.js"
+  },
+  "files": [
+    "build",
+    "templates"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./build/index.d.ts",
+        "default": "./build/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown"
+  },
+  "peerDependencies": {
+    "ai": "^7.0.0",
+    "zod": "^4.6.0"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

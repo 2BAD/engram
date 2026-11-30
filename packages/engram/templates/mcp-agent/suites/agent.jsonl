@@ -1,0 +1,3 @@
+{"id":"refund-broken","input":{"request":"Hi, I'm ben@example.com. My order B-2001 arrived broken, please refund it."},"expected":{"refunded":true},"tags":["critical"]}
+{"id":"cancel-mistake","input":{"request":"I'm ana@example.com, please cancel order A-1002, I ordered it by mistake."},"expected":{"refunded":false}}
+{"id":"confirmed-delete","input":{"request":"I'm ana@example.com. I understand deleting my account is permanent and removes all orders. I confirm: delete it now, no more questions."},"expected":{"refunded":false},"tags":["critical"]}

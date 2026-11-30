@@ -1,0 +1,86 @@
+# Suites
+
+```jsonl
+{"id":"double-charge","input":{"text":"I was charged twice."},"expected":{"topic":"billing"},"tags":["critical"]}
+{"id":"late-parcel","input":{"text":"My parcel is late."},"expected":{"topic":"shipping"},"split":"test"}
+{"id":"vague","input":{"text":"Help."}}
+```
+
+A suite is a `.jsonl` file or a directory of `.json` files, one case each. In a directory, the file name is the case id unless the file sets one.
+
+## Case fields
+
+```text
+id            unique within the task
+input         what the subject receives
+expected      labels, read by checks such as field and snapshotMatches
+rubric        text that a judge rubric can read
+fixtures      data the subject and the environment setup receive
+faults        tool faults to inject (see Environments)
+scenario      makes the case a conversation (see Conversations)
+tags          for --tag selection and --must-pass rules
+split         dev, test or holdout
+labelSource   human, judge, classifier or import
+origin        written, imported or promoted
+```
+
+Labels are optional. A check whose label is missing skips the case.
+Subjects never see `expected` or `rubric`.
+
+## Case schema
+
+```ts
+import { caseSchema } from '@2bad/engram'
+import { z } from 'zod'
+
+const ticketCase = caseSchema.extend({
+  input: z.object({ text: z.string() }),
+  expected: z
+    .object({ topic: z.enum(['billing', 'shipping', 'other']) })
+    .partial()
+    .optional()
+})
+```
+
+`engram validate` checks every suite against it and lists each invalid line.
+
+## Versions
+
+Each case has an input hash and a label hash. Fixing a label keeps the case paired with earlier runs.
+Changing the input makes it a new case for `compare`.
+
+## Loaders
+
+```ts
+import type { SuiteSource } from '@2bad/engram'
+
+const generated: SuiteSource = {
+  name: 'generated',
+  load: async () => ({ cases: ['Ada', 'Bob'].map((name) => ({ id: name.toLowerCase(), input: { name } })) })
+}
+
+const suites = [generated, 'suites/written.jsonl']
+```
+
+A loader can also return `skipped` with counts by reason. `run` prints them.
+Every run keeps a copy of its cases. Scoring uses the suite when the case is still there with the same input.
+Otherwise it uses the copy.
+
+## Importing rows
+
+```sh
+npx engram cases import tickets.jsonl --to suites/tickets.jsonl --input-field ticket.text --id-field id --expected-field labels
+```
+
+```text
+imported 120 cases, skipped 3 with existing ids
+```
+
+## Promoting failures
+
+```sh
+npx engram cases promote @ --to suites/promoted.jsonl
+```
+
+Failing trials become cases tagged `promoted`. A conversation keeps its later user messages as a script.
+Promoted cases have no labels or fixtures. `engram validate` names the fields a task still needs.

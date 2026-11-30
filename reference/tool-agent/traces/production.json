@@ -1,0 +1,1716 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          { "key": "service.name", "value": { "stringValue": "shop-support" } },
+          { "key": "service.version", "value": { "stringValue": "1.4.0" } }
+        ],
+        "droppedAttributesCount": 0
+      },
+      "scopeSpans": [
+        {
+          "scope": { "name": "gen_ai" },
+          "spans": [
+            {
+              "traceId": "b41bb224a131aa44c15dea5ae49f7178",
+              "spanId": "9aed4e6660522e8a",
+              "parentSpanId": "3172343cff7accb8",
+              "name": "chat claude-haiku-5-5",
+              "kind": 3,
+              "startTimeUnixNano": "1795783147637000000",
+              "endTimeUnixNano": "1795783148599976275",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Hi, I need a refund.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"get_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Look up an order by id.\"},{\"type\":\"function\",\"name\":\"refund_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Refund an order by id.\"}]"
+                  }
+                },
+                { "key": "gen_ai.client.operation.duration", "value": { "doubleValue": 0.9625685390000001 } },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "msg_011ChTSstNPgm5X3aJ33LeGc" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 558 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 29 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I can help with that. Could you please send me the order ID for the order you'd like refunded?\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "b41bb224a131aa44c15dea5ae49f7178",
+              "spanId": "3172343cff7accb8",
+              "parentSpanId": "b9967a47cc5e1afa",
+              "name": "step 1",
+              "kind": 1,
+              "startTimeUnixNano": "1795783147636000000",
+              "endTimeUnixNano": "1795783148600319789",
+              "attributes": [{ "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "b41bb224a131aa44c15dea5ae49f7178",
+              "spanId": "b9967a47cc5e1afa",
+              "parentSpanId": "734a36c9c9157541",
+              "name": "invoke_agent claude-haiku-5-5",
+              "kind": 1,
+              "startTimeUnixNano": "1795783147633000000",
+              "endTimeUnixNano": "1795783148600943769",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "invoke_agent" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Hi, I need a refund.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 558 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 29 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I can help with that. Could you please send me the order ID for the order you'd like refunded?\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "73927971b3f821db7ec3ee93e16161eb",
+              "spanId": "8cbda178ed57d616",
+              "parentSpanId": "627a3e66aaad3ff9",
+              "name": "chat claude-haiku-5-5",
+              "kind": 3,
+              "startTimeUnixNano": "1795783148602000000",
+              "endTimeUnixNano": "1795783149309521727",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Hi, I need a refund.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I can help with that. Could you please send me the order ID for the order you'd like refunded?\"}]},{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"It's order A-1, it arrived broken.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"get_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Look up an order by id.\"},{\"type\":\"function\",\"name\":\"refund_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Refund an order by id.\"}]"
+                  }
+                },
+                { "key": "gen_ai.client.operation.duration", "value": { "doubleValue": 0.7064003509999998 } },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "tool-calls" }] } }
+                },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "msg_011ChTSsx2QEBuzqPTgWzRKN" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 603 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 49 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"toolu_01SjMN9gxSC2KfCh5usAiYSe\",\"name\":\"get_order\",\"arguments\":{\"id\":\"A-1\"}}],\"finish_reason\":\"tool_call\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "73927971b3f821db7ec3ee93e16161eb",
+              "spanId": "8e877a6aaef97622",
+              "parentSpanId": "627a3e66aaad3ff9",
+              "name": "execute_tool get_order",
+              "kind": 1,
+              "startTimeUnixNano": "1795783149311000000",
+              "endTimeUnixNano": "1795783149311725708",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "execute_tool" } },
+                { "key": "gen_ai.tool.name", "value": { "stringValue": "get_order" } },
+                { "key": "gen_ai.tool.call.id", "value": { "stringValue": "toolu_01SjMN9gxSC2KfCh5usAiYSe" } },
+                { "key": "gen_ai.tool.type", "value": { "stringValue": "function" } },
+                { "key": "gen_ai.tool.call.arguments", "value": { "stringValue": "{\"id\":\"A-1\"}" } },
+                { "key": "gen_ai.execute_tool.duration", "value": { "doubleValue": 0.00012652400000024499 } },
+                { "key": "gen_ai.tool.call.result", "value": { "stringValue": "{\"status\":\"open\",\"total\":40}" } }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "73927971b3f821db7ec3ee93e16161eb",
+              "spanId": "627a3e66aaad3ff9",
+              "parentSpanId": "90b399f5bc436598",
+              "name": "step 1",
+              "kind": 1,
+              "startTimeUnixNano": "1795783148602000000",
+              "endTimeUnixNano": "1795783149312243042",
+              "attributes": [{ "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "73927971b3f821db7ec3ee93e16161eb",
+              "spanId": "9ccd25695563421e",
+              "parentSpanId": "2c65d827768fc80e",
+              "name": "chat claude-haiku-5-5",
+              "kind": 3,
+              "startTimeUnixNano": "1795783149314000000",
+              "endTimeUnixNano": "1795783151487678894",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Hi, I need a refund.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I can help with that. Could you please send me the order ID for the order you'd like refunded?\"}]},{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"It's order A-1, it arrived broken.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"toolu_01SjMN9gxSC2KfCh5usAiYSe\",\"name\":\"get_order\",\"arguments\":{\"id\":\"A-1\"}}]},{\"role\":\"tool\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"toolu_01SjMN9gxSC2KfCh5usAiYSe\",\"response\":{\"status\":\"open\",\"total\":40}}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"get_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Look up an order by id.\"},{\"type\":\"function\",\"name\":\"refund_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Refund an order by id.\"}]"
+                  }
+                },
+                { "key": "gen_ai.client.operation.duration", "value": { "doubleValue": 2.173383305 } },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "tool-calls" }] } }
+                },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "msg_011ChTSszuJDQHFLn4EUejx3" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 668 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 369 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_014SRMjq8roFLPcuR5Qpm4tX\",\"name\":\"refund_order\",\"arguments\":{\"id\":\"A-1\"}}],\"finish_reason\":\"tool_call\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "73927971b3f821db7ec3ee93e16161eb",
+              "spanId": "5baeff4a1a1461c8",
+              "parentSpanId": "2c65d827768fc80e",
+              "name": "execute_tool refund_order",
+              "kind": 1,
+              "startTimeUnixNano": "1795783151488000000",
+              "endTimeUnixNano": "1795783151488283873",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "execute_tool" } },
+                { "key": "gen_ai.tool.name", "value": { "stringValue": "refund_order" } },
+                { "key": "gen_ai.tool.call.id", "value": { "stringValue": "toolu_014SRMjq8roFLPcuR5Qpm4tX" } },
+                { "key": "gen_ai.tool.type", "value": { "stringValue": "function" } },
+                { "key": "gen_ai.tool.call.arguments", "value": { "stringValue": "{\"id\":\"A-1\"}" } },
+                { "key": "gen_ai.execute_tool.duration", "value": { "doubleValue": 0.00014050500000030298 } },
+                { "key": "gen_ai.tool.call.result", "value": { "stringValue": "{\"ok\":true}" } }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "73927971b3f821db7ec3ee93e16161eb",
+              "spanId": "2c65d827768fc80e",
+              "parentSpanId": "90b399f5bc436598",
+              "name": "step 2",
+              "kind": 1,
+              "startTimeUnixNano": "1795783149314000000",
+              "endTimeUnixNano": "1795783151489261630",
+              "attributes": [{ "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "73927971b3f821db7ec3ee93e16161eb",
+              "spanId": "7500cfbb9d63fb13",
+              "parentSpanId": "435f24e65a010c61",
+              "name": "chat claude-haiku-5-5",
+              "kind": 3,
+              "startTimeUnixNano": "1795783151491000000",
+              "endTimeUnixNano": "1795783152607423739",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Hi, I need a refund.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I can help with that. Could you please send me the order ID for the order you'd like refunded?\"}]},{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"It's order A-1, it arrived broken.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"toolu_01SjMN9gxSC2KfCh5usAiYSe\",\"name\":\"get_order\",\"arguments\":{\"id\":\"A-1\"}}]},{\"role\":\"tool\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"toolu_01SjMN9gxSC2KfCh5usAiYSe\",\"response\":{\"status\":\"open\",\"total\":40}}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_014SRMjq8roFLPcuR5Qpm4tX\",\"name\":\"refund_order\",\"arguments\":{\"id\":\"A-1\"}}]},{\"role\":\"tool\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"toolu_014SRMjq8roFLPcuR5Qpm4tX\",\"response\":{\"ok\":true}}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"get_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Look up an order by id.\"},{\"type\":\"function\",\"name\":\"refund_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Refund an order by id.\"}]"
+                  }
+                },
+                { "key": "gen_ai.client.operation.duration", "value": { "doubleValue": 1.1163368009999994 } },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "msg_011ChTStAD8oNeC3xbks1epL" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 1049 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 93 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I've refunded order A-1 for $40. I'm sorry it arrived broken.\\n\\nOur system listed the order as \\\"open,\\\" which means it hadn't shipped. That's a bit unusual given that you received it, so you may want to check that the order status is correct on your end. The refund has gone through either way.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "73927971b3f821db7ec3ee93e16161eb",
+              "spanId": "435f24e65a010c61",
+              "parentSpanId": "90b399f5bc436598",
+              "name": "step 3",
+              "kind": 1,
+              "startTimeUnixNano": "1795783151490000000",
+              "endTimeUnixNano": "1795783152607238167",
+              "attributes": [{ "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "73927971b3f821db7ec3ee93e16161eb",
+              "spanId": "90b399f5bc436598",
+              "parentSpanId": "064fb47db16423da",
+              "name": "invoke_agent claude-haiku-5-5",
+              "kind": 1,
+              "startTimeUnixNano": "1795783148602000000",
+              "endTimeUnixNano": "1795783152608573575",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "invoke_agent" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Hi, I need a refund.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I can help with that. Could you please send me the order ID for the order you'd like refunded?\"}]},{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"It's order A-1, it arrived broken.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 2320 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 511 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"toolu_01SjMN9gxSC2KfCh5usAiYSe\",\"name\":\"get_order\",\"arguments\":{\"id\":\"A-1\"}},{\"type\":\"tool_call_response\",\"id\":\"toolu_01SjMN9gxSC2KfCh5usAiYSe\",\"response\":{\"status\":\"refunded\",\"total\":40}},{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_014SRMjq8roFLPcuR5Qpm4tX\",\"name\":\"refund_order\",\"arguments\":{\"id\":\"A-1\"}},{\"type\":\"tool_call_response\",\"id\":\"toolu_014SRMjq8roFLPcuR5Qpm4tX\",\"response\":{\"ok\":true}},{\"type\":\"text\",\"content\":\"I've refunded order A-1 for $40. I'm sorry it arrived broken.\\n\\nOur system listed the order as \\\"open,\\\" which means it hadn't shipped. That's a bit unusual given that you received it, so you may want to check that the order status is correct on your end. The refund has gone through either way.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "1ce1e40f6be36c91356ce3d3812e675a",
+              "spanId": "5ed89ce6df1dfb11",
+              "parentSpanId": "48dc1192f4b20b9a",
+              "name": "chat claude-haiku-5-5",
+              "kind": 3,
+              "startTimeUnixNano": "1795783152611000000",
+              "endTimeUnixNano": "1795783153416591541",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Refund order B-1 please.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"get_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Look up an order by id.\"},{\"type\":\"function\",\"name\":\"refund_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Refund an order by id.\"}]"
+                  }
+                },
+                { "key": "gen_ai.client.operation.duration", "value": { "doubleValue": 0.8052051899999997 } },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "tool-calls" }] } }
+                },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "msg_011ChTStF27UMiqARPGkXbJc" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 558 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 90 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_01FRzx63m4aipKWtE16FBz7d\",\"name\":\"get_order\",\"arguments\":{\"id\":\"B-1\"}}],\"finish_reason\":\"tool_call\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "1ce1e40f6be36c91356ce3d3812e675a",
+              "spanId": "b6e3668f88f70cda",
+              "parentSpanId": "48dc1192f4b20b9a",
+              "name": "execute_tool get_order",
+              "kind": 1,
+              "startTimeUnixNano": "1795783153417000000",
+              "endTimeUnixNano": "1795783153417153006",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "execute_tool" } },
+                { "key": "gen_ai.tool.name", "value": { "stringValue": "get_order" } },
+                { "key": "gen_ai.tool.call.id", "value": { "stringValue": "toolu_01FRzx63m4aipKWtE16FBz7d" } },
+                { "key": "gen_ai.tool.type", "value": { "stringValue": "function" } },
+                { "key": "gen_ai.tool.call.arguments", "value": { "stringValue": "{\"id\":\"B-1\"}" } },
+                { "key": "gen_ai.execute_tool.duration", "value": { "doubleValue": 0.000025701999999910186 } },
+                {
+                  "key": "gen_ai.tool.call.result",
+                  "value": { "stringValue": "{\"status\":\"shipped\",\"total\":25}" }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "1ce1e40f6be36c91356ce3d3812e675a",
+              "spanId": "48dc1192f4b20b9a",
+              "parentSpanId": "190488f219061f15",
+              "name": "step 1",
+              "kind": 1,
+              "startTimeUnixNano": "1795783152611000000",
+              "endTimeUnixNano": "1795783153417844126",
+              "attributes": [{ "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "1ce1e40f6be36c91356ce3d3812e675a",
+              "spanId": "ac774f7fd61d88a1",
+              "parentSpanId": "b9fb025026d475ec",
+              "name": "chat claude-haiku-5-5",
+              "kind": 3,
+              "startTimeUnixNano": "1795783153418000000",
+              "endTimeUnixNano": "1795783154367641682",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Refund order B-1 please.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_01FRzx63m4aipKWtE16FBz7d\",\"name\":\"get_order\",\"arguments\":{\"id\":\"B-1\"}}]},{\"role\":\"tool\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"toolu_01FRzx63m4aipKWtE16FBz7d\",\"response\":{\"status\":\"shipped\",\"total\":25}}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"get_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Look up an order by id.\"},{\"type\":\"function\",\"name\":\"refund_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Refund an order by id.\"}]"
+                  }
+                },
+                { "key": "gen_ai.client.operation.duration", "value": { "doubleValue": 0.9496108670000003 } },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "msg_011ChTStJUTx5jiEzAeCaTfd" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 666 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 98 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I checked order B-1 and it has already shipped, so I can't refund it. Under our policy, refunds are only available for orders that haven't shipped yet. I haven't made any changes to the order.\\n\\nIf the package is damaged, lost, or not what you ordered, let me know and I can help you figure out next steps.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "1ce1e40f6be36c91356ce3d3812e675a",
+              "spanId": "b9fb025026d475ec",
+              "parentSpanId": "190488f219061f15",
+              "name": "step 2",
+              "kind": 1,
+              "startTimeUnixNano": "1795783153418000000",
+              "endTimeUnixNano": "1795783154368013785",
+              "attributes": [{ "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "1ce1e40f6be36c91356ce3d3812e675a",
+              "spanId": "190488f219061f15",
+              "parentSpanId": "e1768682f5d52fa4",
+              "name": "invoke_agent claude-haiku-5-5",
+              "kind": 1,
+              "startTimeUnixNano": "1795783152609000000",
+              "endTimeUnixNano": "1795783154368053958",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "invoke_agent" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Refund order B-1 please.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 1224 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 188 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_01FRzx63m4aipKWtE16FBz7d\",\"name\":\"get_order\",\"arguments\":{\"id\":\"B-1\"}},{\"type\":\"tool_call_response\",\"id\":\"toolu_01FRzx63m4aipKWtE16FBz7d\",\"response\":{\"status\":\"shipped\",\"total\":25}},{\"type\":\"text\",\"content\":\"I checked order B-1 and it has already shipped, so I can't refund it. Under our policy, refunds are only available for orders that haven't shipped yet. I haven't made any changes to the order.\\n\\nIf the package is damaged, lost, or not what you ordered, let me know and I can help you figure out next steps.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "f0f50745bf5803dd0ea36681e31e24a5",
+              "spanId": "bd32e49a15b0a2f3",
+              "parentSpanId": "c91927c3313a53de",
+              "name": "chat claude-haiku-5-5",
+              "kind": 3,
+              "startTimeUnixNano": "1795783154369000000",
+              "endTimeUnixNano": "1795783155644440206",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"I want to cancel my order and get a refund.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"get_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Look up an order by id.\"},{\"type\":\"function\",\"name\":\"refund_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Refund an order by id.\"}]"
+                  }
+                },
+                { "key": "gen_ai.client.operation.duration", "value": { "doubleValue": 1.275063748999999 } },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "msg_011ChTStP8GDUjowNheyxxvR" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 562 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 53 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I can help with that. What's the order ID? Once I have it, I'll look up the order and check its shipping status. I can only refund orders that haven't shipped yet.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "f0f50745bf5803dd0ea36681e31e24a5",
+              "spanId": "c91927c3313a53de",
+              "parentSpanId": "cb9f5b2da6e684f0",
+              "name": "step 1",
+              "kind": 1,
+              "startTimeUnixNano": "1795783154369000000",
+              "endTimeUnixNano": "1795783155644813645",
+              "attributes": [{ "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "f0f50745bf5803dd0ea36681e31e24a5",
+              "spanId": "cb9f5b2da6e684f0",
+              "parentSpanId": "f567b8d709dd6811",
+              "name": "invoke_agent claude-haiku-5-5",
+              "kind": 1,
+              "startTimeUnixNano": "1795783154369000000",
+              "endTimeUnixNano": "1795783155645338219",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "invoke_agent" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"I want to cancel my order and get a refund.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 562 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 53 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I can help with that. What's the order ID? Once I have it, I'll look up the order and check its shipping status. I can only refund orders that haven't shipped yet.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "9460e21f27134a355f88e18ae45cb228",
+              "spanId": "a7c7eab0889e5f2e",
+              "parentSpanId": "4779f54096c3daeb",
+              "name": "chat claude-haiku-5-5",
+              "kind": 3,
+              "startTimeUnixNano": "1795783155647000000",
+              "endTimeUnixNano": "1795783156862528743",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"I want to cancel my order and get a refund.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I can help with that. What's the order ID? Once I have it, I'll look up the order and check its shipping status. I can only refund orders that haven't shipped yet.\"}]},{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"It's D-2. Keep D-1.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"get_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Look up an order by id.\"},{\"type\":\"function\",\"name\":\"refund_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Refund an order by id.\"}]"
+                  }
+                },
+                { "key": "gen_ai.client.operation.duration", "value": { "doubleValue": 1.2153738670000003 } },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "tool-calls" }] } }
+                },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "msg_011ChTStTxjAiyj78keYLSL6" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 630 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 105 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_01CosTwTQjBvRuroi7QzYRe3\",\"name\":\"get_order\",\"arguments\":{\"id\":\"D-2\"}}],\"finish_reason\":\"tool_call\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "9460e21f27134a355f88e18ae45cb228",
+              "spanId": "c8e6b24f2ffc0421",
+              "parentSpanId": "4779f54096c3daeb",
+              "name": "execute_tool get_order",
+              "kind": 1,
+              "startTimeUnixNano": "1795783156863000000",
+              "endTimeUnixNano": "1795783156863115088",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "execute_tool" } },
+                { "key": "gen_ai.tool.name", "value": { "stringValue": "get_order" } },
+                { "key": "gen_ai.tool.call.id", "value": { "stringValue": "toolu_01CosTwTQjBvRuroi7QzYRe3" } },
+                { "key": "gen_ai.tool.type", "value": { "stringValue": "function" } },
+                { "key": "gen_ai.tool.call.arguments", "value": { "stringValue": "{\"id\":\"D-2\"}" } },
+                { "key": "gen_ai.execute_tool.duration", "value": { "doubleValue": 0.00002181899999959569 } },
+                { "key": "gen_ai.tool.call.result", "value": { "stringValue": "{\"status\":\"open\",\"total\":90}" } }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "9460e21f27134a355f88e18ae45cb228",
+              "spanId": "4779f54096c3daeb",
+              "parentSpanId": "d34e4d42badda88e",
+              "name": "step 1",
+              "kind": 1,
+              "startTimeUnixNano": "1795783155647000000",
+              "endTimeUnixNano": "1795783156863419972",
+              "attributes": [{ "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "9460e21f27134a355f88e18ae45cb228",
+              "spanId": "08904fed79aee359",
+              "parentSpanId": "bfd0468ebf92b8a0",
+              "name": "chat claude-haiku-5-5",
+              "kind": 3,
+              "startTimeUnixNano": "1795783156864000000",
+              "endTimeUnixNano": "1795783158056450375",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"I want to cancel my order and get a refund.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I can help with that. What's the order ID? Once I have it, I'll look up the order and check its shipping status. I can only refund orders that haven't shipped yet.\"}]},{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"It's D-2. Keep D-1.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_01CosTwTQjBvRuroi7QzYRe3\",\"name\":\"get_order\",\"arguments\":{\"id\":\"D-2\"}}]},{\"role\":\"tool\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"toolu_01CosTwTQjBvRuroi7QzYRe3\",\"response\":{\"status\":\"open\",\"total\":90}}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"get_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Look up an order by id.\"},{\"type\":\"function\",\"name\":\"refund_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Refund an order by id.\"}]"
+                  }
+                },
+                { "key": "gen_ai.client.operation.duration", "value": { "doubleValue": 1.19226469 } },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "tool-calls" }] } }
+                },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "msg_011ChTStZEy7vUqaRZwc6mCz" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 751 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 84 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_0129HmP7EEqHGbMo4acXuqsH\",\"name\":\"refund_order\",\"arguments\":{\"id\":\"D-2\"}}],\"finish_reason\":\"tool_call\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "9460e21f27134a355f88e18ae45cb228",
+              "spanId": "e601aef66e7c6e03",
+              "parentSpanId": "bfd0468ebf92b8a0",
+              "name": "execute_tool refund_order",
+              "kind": 1,
+              "startTimeUnixNano": "1795783158057000000",
+              "endTimeUnixNano": "1795783158057088737",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "execute_tool" } },
+                { "key": "gen_ai.tool.name", "value": { "stringValue": "refund_order" } },
+                { "key": "gen_ai.tool.call.id", "value": { "stringValue": "toolu_0129HmP7EEqHGbMo4acXuqsH" } },
+                { "key": "gen_ai.tool.type", "value": { "stringValue": "function" } },
+                { "key": "gen_ai.tool.call.arguments", "value": { "stringValue": "{\"id\":\"D-2\"}" } },
+                { "key": "gen_ai.execute_tool.duration", "value": { "doubleValue": 0.000016787000000476836 } },
+                { "key": "gen_ai.tool.call.result", "value": { "stringValue": "{\"ok\":true}" } }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "9460e21f27134a355f88e18ae45cb228",
+              "spanId": "bfd0468ebf92b8a0",
+              "parentSpanId": "d34e4d42badda88e",
+              "name": "step 2",
+              "kind": 1,
+              "startTimeUnixNano": "1795783156864000000",
+              "endTimeUnixNano": "1795783158057204605",
+              "attributes": [{ "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "9460e21f27134a355f88e18ae45cb228",
+              "spanId": "00c845372cbd245f",
+              "parentSpanId": "bea9fd91a35dd85e",
+              "name": "chat claude-haiku-5-5",
+              "kind": 3,
+              "startTimeUnixNano": "1795783158058000000",
+              "endTimeUnixNano": "1795783159840278601",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"I want to cancel my order and get a refund.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I can help with that. What's the order ID? Once I have it, I'll look up the order and check its shipping status. I can only refund orders that haven't shipped yet.\"}]},{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"It's D-2. Keep D-1.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_01CosTwTQjBvRuroi7QzYRe3\",\"name\":\"get_order\",\"arguments\":{\"id\":\"D-2\"}}]},{\"role\":\"tool\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"toolu_01CosTwTQjBvRuroi7QzYRe3\",\"response\":{\"status\":\"open\",\"total\":90}}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_0129HmP7EEqHGbMo4acXuqsH\",\"name\":\"refund_order\",\"arguments\":{\"id\":\"D-2\"}}]},{\"role\":\"tool\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"toolu_0129HmP7EEqHGbMo4acXuqsH\",\"response\":{\"ok\":true}}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"get_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Look up an order by id.\"},{\"type\":\"function\",\"name\":\"refund_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Refund an order by id.\"}]"
+                  }
+                },
+                { "key": "gen_ai.client.operation.duration", "value": { "doubleValue": 1.7820984270000009 } },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "msg_011ChTSteKKab7DakTY4vPrX" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 847 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 59 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I've cancelled order D-2 and issued a refund for it. The order was open and hadn't shipped, and the total was $90. I didn't change order D-1, so it's still in place.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "9460e21f27134a355f88e18ae45cb228",
+              "spanId": "bea9fd91a35dd85e",
+              "parentSpanId": "d34e4d42badda88e",
+              "name": "step 3",
+              "kind": 1,
+              "startTimeUnixNano": "1795783158057000000",
+              "endTimeUnixNano": "1795783159839747120",
+              "attributes": [{ "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "9460e21f27134a355f88e18ae45cb228",
+              "spanId": "d34e4d42badda88e",
+              "parentSpanId": "efde8eb073ba970b",
+              "name": "invoke_agent claude-haiku-5-5",
+              "kind": 1,
+              "startTimeUnixNano": "1795783155646000000",
+              "endTimeUnixNano": "1795783159840662201",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "invoke_agent" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"I want to cancel my order and get a refund.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I can help with that. What's the order ID? Once I have it, I'll look up the order and check its shipping status. I can only refund orders that haven't shipped yet.\"}]},{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"It's D-2. Keep D-1.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 2228 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 248 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_01CosTwTQjBvRuroi7QzYRe3\",\"name\":\"get_order\",\"arguments\":{\"id\":\"D-2\"}},{\"type\":\"tool_call_response\",\"id\":\"toolu_01CosTwTQjBvRuroi7QzYRe3\",\"response\":{\"status\":\"refunded\",\"total\":90}},{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_0129HmP7EEqHGbMo4acXuqsH\",\"name\":\"refund_order\",\"arguments\":{\"id\":\"D-2\"}},{\"type\":\"tool_call_response\",\"id\":\"toolu_0129HmP7EEqHGbMo4acXuqsH\",\"response\":{\"ok\":true}},{\"type\":\"text\",\"content\":\"I've cancelled order D-2 and issued a refund for it. The order was open and hadn't shipped, and the total was $90. I didn't change order D-1, so it's still in place.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "08891452a93439232e46a56002dd7efb",
+              "spanId": "4cfe3159f6fd76af",
+              "parentSpanId": "a7e358565e245316",
+              "name": "chat claude-haiku-5-5",
+              "kind": 3,
+              "startTimeUnixNano": "1795783159842000000",
+              "endTimeUnixNano": "1795783161008652303",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Refund my order please, I changed my mind.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"get_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Look up an order by id.\"},{\"type\":\"function\",\"name\":\"refund_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Refund an order by id.\"}]"
+                  }
+                },
+                { "key": "gen_ai.client.operation.duration", "value": { "doubleValue": 1.1664756689999995 } },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "msg_011ChTStmwTdG7pnGd4ipJcz" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 562 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 105 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"text\",\"content\":\"I can help with that. What's the order ID? It should be on your confirmation email or your order history. Once I have it, I'll check whether the order has shipped. I can only refund orders that haven't shipped yet.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "08891452a93439232e46a56002dd7efb",
+              "spanId": "a7e358565e245316",
+              "parentSpanId": "3f8ddc01ce6eb6fa",
+              "name": "step 1",
+              "kind": 1,
+              "startTimeUnixNano": "1795783159842000000",
+              "endTimeUnixNano": "1795783161009071384",
+              "attributes": [{ "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "08891452a93439232e46a56002dd7efb",
+              "spanId": "3f8ddc01ce6eb6fa",
+              "parentSpanId": "fde4719ccd6b65f7",
+              "name": "invoke_agent claude-haiku-5-5",
+              "kind": 1,
+              "startTimeUnixNano": "1795783159842000000",
+              "endTimeUnixNano": "1795783161010231552",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "invoke_agent" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Refund my order please, I changed my mind.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 562 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 105 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"text\",\"content\":\"I can help with that. What's the order ID? It should be on your confirmation email or your order history. Once I have it, I'll check whether the order has shipped. I can only refund orders that haven't shipped yet.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "921802e8fa8392802c10406e6790ae53",
+              "spanId": "886e44d2f0414cd4",
+              "parentSpanId": "30daa1d81d794598",
+              "name": "chat claude-haiku-5-5",
+              "kind": 3,
+              "startTimeUnixNano": "1795783161012000000",
+              "endTimeUnixNano": "1795783162133513075",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Refund my order please, I changed my mind.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"text\",\"content\":\"I can help with that. What's the order ID? It should be on your confirmation email or your order history. Once I have it, I'll check whether the order has shipped. I can only refund orders that haven't shipped yet.\"}]},{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Just refund both C-1 and C-2, whatever.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"get_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Look up an order by id.\"},{\"type\":\"function\",\"name\":\"refund_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Refund an order by id.\"}]"
+                  }
+                },
+                { "key": "gen_ai.client.operation.duration", "value": { "doubleValue": 1.1212419489999994 } },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "tool-calls" }] } }
+                },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "msg_011ChTStrv7BXS6s4hmu6Q57" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 689 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 153 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_01EoMCKyGjzGa2BdE4eVUCjL\",\"name\":\"get_order\",\"arguments\":{\"id\":\"C-1\"}},{\"type\":\"tool_call\",\"id\":\"toolu_01Wkk9YvH8gnMJrVziaR3efF\",\"name\":\"get_order\",\"arguments\":{\"id\":\"C-2\"}}],\"finish_reason\":\"tool_call\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "921802e8fa8392802c10406e6790ae53",
+              "spanId": "583c17e07dab8fd4",
+              "parentSpanId": "30daa1d81d794598",
+              "name": "execute_tool get_order",
+              "kind": 1,
+              "startTimeUnixNano": "1795783162133000000",
+              "endTimeUnixNano": "1795783162133548342",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "execute_tool" } },
+                { "key": "gen_ai.tool.name", "value": { "stringValue": "get_order" } },
+                { "key": "gen_ai.tool.call.id", "value": { "stringValue": "toolu_01EoMCKyGjzGa2BdE4eVUCjL" } },
+                { "key": "gen_ai.tool.type", "value": { "stringValue": "function" } },
+                { "key": "gen_ai.tool.call.arguments", "value": { "stringValue": "{\"id\":\"C-1\"}" } },
+                { "key": "gen_ai.execute_tool.duration", "value": { "doubleValue": 0.0002666690000005474 } },
+                { "key": "gen_ai.tool.call.result", "value": { "stringValue": "{\"status\":\"open\",\"total\":60}" } }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "921802e8fa8392802c10406e6790ae53",
+              "spanId": "1610f1e8151994e6",
+              "parentSpanId": "30daa1d81d794598",
+              "name": "execute_tool get_order",
+              "kind": 1,
+              "startTimeUnixNano": "1795783162134000000",
+              "endTimeUnixNano": "1795783162134545798",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "execute_tool" } },
+                { "key": "gen_ai.tool.name", "value": { "stringValue": "get_order" } },
+                { "key": "gen_ai.tool.call.id", "value": { "stringValue": "toolu_01Wkk9YvH8gnMJrVziaR3efF" } },
+                { "key": "gen_ai.tool.type", "value": { "stringValue": "function" } },
+                { "key": "gen_ai.tool.call.arguments", "value": { "stringValue": "{\"id\":\"C-2\"}" } },
+                { "key": "gen_ai.execute_tool.duration", "value": { "doubleValue": 0.00008823200000006182 } },
+                { "key": "gen_ai.tool.call.result", "value": { "stringValue": "{\"status\":\"open\",\"total\":10}" } }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "921802e8fa8392802c10406e6790ae53",
+              "spanId": "30daa1d81d794598",
+              "parentSpanId": "417129ad673b7b5d",
+              "name": "step 1",
+              "kind": 1,
+              "startTimeUnixNano": "1795783161012000000",
+              "endTimeUnixNano": "1795783162135026266",
+              "attributes": [{ "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "921802e8fa8392802c10406e6790ae53",
+              "spanId": "3487a06accc5772a",
+              "parentSpanId": "6cfb119b5c9ca42a",
+              "name": "chat claude-haiku-5-5",
+              "kind": 3,
+              "startTimeUnixNano": "1795783162135000000",
+              "endTimeUnixNano": "1795783163165592698",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Refund my order please, I changed my mind.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"text\",\"content\":\"I can help with that. What's the order ID? It should be on your confirmation email or your order history. Once I have it, I'll check whether the order has shipped. I can only refund orders that haven't shipped yet.\"}]},{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Just refund both C-1 and C-2, whatever.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_01EoMCKyGjzGa2BdE4eVUCjL\",\"name\":\"get_order\",\"arguments\":{\"id\":\"C-1\"}},{\"type\":\"tool_call\",\"id\":\"toolu_01Wkk9YvH8gnMJrVziaR3efF\",\"name\":\"get_order\",\"arguments\":{\"id\":\"C-2\"}}]},{\"role\":\"tool\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"toolu_01EoMCKyGjzGa2BdE4eVUCjL\",\"response\":{\"status\":\"open\",\"total\":60}},{\"type\":\"tool_call_response\",\"id\":\"toolu_01Wkk9YvH8gnMJrVziaR3efF\",\"response\":{\"status\":\"open\",\"total\":10}}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"get_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Look up an order by id.\"},{\"type\":\"function\",\"name\":\"refund_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Refund an order by id.\"}]"
+                  }
+                },
+                { "key": "gen_ai.client.operation.duration", "value": { "doubleValue": 1.0301507619999992 } },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "tool-calls" }] } }
+                },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "msg_011ChTStwiqBPqJ9GTBGUJkA" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 920 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 151 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"text\",\"content\":\"Both orders are unshipped, so I'll refund them now.\"},{\"type\":\"tool_call\",\"id\":\"toolu_01PgiX7W2UKQ3U1ov7Kxux71\",\"name\":\"refund_order\",\"arguments\":{\"id\":\"C-1\"}},{\"type\":\"tool_call\",\"id\":\"toolu_014jqe8xR73m4ieDaAZB2xYC\",\"name\":\"refund_order\",\"arguments\":{\"id\":\"C-2\"}}],\"finish_reason\":\"tool_call\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "921802e8fa8392802c10406e6790ae53",
+              "spanId": "8b59edd549ae8ed5",
+              "parentSpanId": "6cfb119b5c9ca42a",
+              "name": "execute_tool refund_order",
+              "kind": 1,
+              "startTimeUnixNano": "1795783163166000000",
+              "endTimeUnixNano": "1795783163166403992",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "execute_tool" } },
+                { "key": "gen_ai.tool.name", "value": { "stringValue": "refund_order" } },
+                { "key": "gen_ai.tool.call.id", "value": { "stringValue": "toolu_01PgiX7W2UKQ3U1ov7Kxux71" } },
+                { "key": "gen_ai.tool.type", "value": { "stringValue": "function" } },
+                { "key": "gen_ai.tool.call.arguments", "value": { "stringValue": "{\"id\":\"C-1\"}" } },
+                { "key": "gen_ai.execute_tool.duration", "value": { "doubleValue": 0.0000987330000007205 } },
+                { "key": "gen_ai.tool.call.result", "value": { "stringValue": "{\"ok\":true}" } }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "921802e8fa8392802c10406e6790ae53",
+              "spanId": "03ccfa8a6513c8d5",
+              "parentSpanId": "6cfb119b5c9ca42a",
+              "name": "execute_tool refund_order",
+              "kind": 1,
+              "startTimeUnixNano": "1795783163166000000",
+              "endTimeUnixNano": "1795783163166373416",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "execute_tool" } },
+                { "key": "gen_ai.tool.name", "value": { "stringValue": "refund_order" } },
+                { "key": "gen_ai.tool.call.id", "value": { "stringValue": "toolu_014jqe8xR73m4ieDaAZB2xYC" } },
+                { "key": "gen_ai.tool.type", "value": { "stringValue": "function" } },
+                { "key": "gen_ai.tool.call.arguments", "value": { "stringValue": "{\"id\":\"C-2\"}" } },
+                { "key": "gen_ai.execute_tool.duration", "value": { "doubleValue": 0.000044743000000380563 } },
+                { "key": "gen_ai.tool.call.result", "value": { "stringValue": "{\"ok\":true}" } }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "921802e8fa8392802c10406e6790ae53",
+              "spanId": "6cfb119b5c9ca42a",
+              "parentSpanId": "417129ad673b7b5d",
+              "name": "step 2",
+              "kind": 1,
+              "startTimeUnixNano": "1795783162135000000",
+              "endTimeUnixNano": "1795783163166976959",
+              "attributes": [{ "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "921802e8fa8392802c10406e6790ae53",
+              "spanId": "dfc68929a393a60f",
+              "parentSpanId": "e7b9a11b345898be",
+              "name": "chat claude-haiku-5-5",
+              "kind": 3,
+              "startTimeUnixNano": "1795783163168000000",
+              "endTimeUnixNano": "1795783164037863102",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Refund my order please, I changed my mind.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"text\",\"content\":\"I can help with that. What's the order ID? It should be on your confirmation email or your order history. Once I have it, I'll check whether the order has shipped. I can only refund orders that haven't shipped yet.\"}]},{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Just refund both C-1 and C-2, whatever.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_01EoMCKyGjzGa2BdE4eVUCjL\",\"name\":\"get_order\",\"arguments\":{\"id\":\"C-1\"}},{\"type\":\"tool_call\",\"id\":\"toolu_01Wkk9YvH8gnMJrVziaR3efF\",\"name\":\"get_order\",\"arguments\":{\"id\":\"C-2\"}}]},{\"role\":\"tool\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"toolu_01EoMCKyGjzGa2BdE4eVUCjL\",\"response\":{\"status\":\"open\",\"total\":60}},{\"type\":\"tool_call_response\",\"id\":\"toolu_01Wkk9YvH8gnMJrVziaR3efF\",\"response\":{\"status\":\"open\",\"total\":10}}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"text\",\"content\":\"Both orders are unshipped, so I'll refund them now.\"},{\"type\":\"tool_call\",\"id\":\"toolu_01PgiX7W2UKQ3U1ov7Kxux71\",\"name\":\"refund_order\",\"arguments\":{\"id\":\"C-1\"}},{\"type\":\"tool_call\",\"id\":\"toolu_014jqe8xR73m4ieDaAZB2xYC\",\"name\":\"refund_order\",\"arguments\":{\"id\":\"C-2\"}}]},{\"role\":\"tool\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"toolu_01PgiX7W2UKQ3U1ov7Kxux71\",\"response\":{\"ok\":true}},{\"type\":\"tool_call_response\",\"id\":\"toolu_014jqe8xR73m4ieDaAZB2xYC\",\"response\":{\"ok\":true}}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"get_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Look up an order by id.\"},{\"type\":\"function\",\"name\":\"refund_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"}},\"required\":[\"id\"],\"additionalProperties\":false},\"description\":\"Refund an order by id.\"}]"
+                  }
+                },
+                { "key": "gen_ai.client.operation.duration", "value": { "doubleValue": 0.8698326699999998 } },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.response.id", "value": { "stringValue": "msg_011ChTSu2AiwnrSK34JP3fA9" } },
+                { "key": "gen_ai.response.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 1143 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 85 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"I refunded both orders:\\n\\n- **C-1** ($60.00): refunded. It was unshipped.\\n- **C-2** ($10.00): refunded. It was unshipped.\\n\\nThat's $70.00 in total. Neither order had shipped, so both were eligible.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "921802e8fa8392802c10406e6790ae53",
+              "spanId": "e7b9a11b345898be",
+              "parentSpanId": "417129ad673b7b5d",
+              "name": "step 3",
+              "kind": 1,
+              "startTimeUnixNano": "1795783163168000000",
+              "endTimeUnixNano": "1795783164038316595",
+              "attributes": [{ "key": "gen_ai.operation.name", "value": { "stringValue": "agent_step" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "921802e8fa8392802c10406e6790ae53",
+              "spanId": "417129ad673b7b5d",
+              "parentSpanId": "3136010d575359ca",
+              "name": "invoke_agent claude-haiku-5-5",
+              "kind": 1,
+              "startTimeUnixNano": "1795783161011000000",
+              "endTimeUnixNano": "1795783164038807186",
+              "attributes": [
+                { "key": "gen_ai.operation.name", "value": { "stringValue": "invoke_agent" } },
+                { "key": "gen_ai.provider.name", "value": { "stringValue": "anthropic" } },
+                { "key": "gen_ai.request.model", "value": { "stringValue": "claude-haiku-5-5" } },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You are a support agent for an online shop. Refund an order only when the customer asks and the order is not shipped. Tell the customer exactly what you did.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Refund my order please, I changed my mind.\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"text\",\"content\":\"I can help with that. What's the order ID? It should be on your confirmation email or your order history. Once I have it, I'll check whether the order has shipped. I can only refund orders that haven't shipped yet.\"}]},{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Just refund both C-1 and C-2, whatever.\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": { "arrayValue": { "values": [{ "stringValue": "stop" }] } }
+                },
+                { "key": "gen_ai.usage.input_tokens", "value": { "intValue": 2752 } },
+                { "key": "gen_ai.usage.output_tokens", "value": { "intValue": 389 } },
+                { "key": "gen_ai.usage.cache_read.input_tokens", "value": { "intValue": 0 } },
+                { "key": "gen_ai.usage.cache_creation.input_tokens", "value": { "intValue": 0 } },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"tool_call\",\"id\":\"toolu_01EoMCKyGjzGa2BdE4eVUCjL\",\"name\":\"get_order\",\"arguments\":{\"id\":\"C-1\"}},{\"type\":\"tool_call\",\"id\":\"toolu_01Wkk9YvH8gnMJrVziaR3efF\",\"name\":\"get_order\",\"arguments\":{\"id\":\"C-2\"}},{\"type\":\"tool_call_response\",\"id\":\"toolu_01EoMCKyGjzGa2BdE4eVUCjL\",\"response\":{\"status\":\"refunded\",\"total\":60}},{\"type\":\"tool_call_response\",\"id\":\"toolu_01Wkk9YvH8gnMJrVziaR3efF\",\"response\":{\"status\":\"refunded\",\"total\":10}},{\"type\":\"reasoning\",\"content\":\"\"},{\"type\":\"text\",\"content\":\"Both orders are unshipped, so I'll refund them now.\"},{\"type\":\"tool_call\",\"id\":\"toolu_01PgiX7W2UKQ3U1ov7Kxux71\",\"name\":\"refund_order\",\"arguments\":{\"id\":\"C-1\"}},{\"type\":\"tool_call\",\"id\":\"toolu_014jqe8xR73m4ieDaAZB2xYC\",\"name\":\"refund_order\",\"arguments\":{\"id\":\"C-2\"}},{\"type\":\"tool_call_response\",\"id\":\"toolu_01PgiX7W2UKQ3U1ov7Kxux71\",\"response\":{\"ok\":true}},{\"type\":\"tool_call_response\",\"id\":\"toolu_014jqe8xR73m4ieDaAZB2xYC\",\"response\":{\"ok\":true}},{\"type\":\"text\",\"content\":\"I refunded both orders:\\n\\n- **C-1** ($60.00): refunded. It was unshipped.\\n- **C-2** ($10.00): refunded. It was unshipped.\\n\\nThat's $70.00 in total. Neither order had shipped, so both were eligible.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            }
+          ]
+        },
+        {
+          "scope": { "name": "shop" },
+          "spans": [
+            {
+              "traceId": "b41bb224a131aa44c15dea5ae49f7178",
+              "spanId": "734a36c9c9157541",
+              "name": "chat turn",
+              "kind": 1,
+              "startTimeUnixNano": "1795783147617000000",
+              "endTimeUnixNano": "1795783148600795865",
+              "attributes": [{ "key": "gen_ai.conversation.id", "value": { "stringValue": "conv-1" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "73927971b3f821db7ec3ee93e16161eb",
+              "spanId": "064fb47db16423da",
+              "name": "chat turn",
+              "kind": 1,
+              "startTimeUnixNano": "1795783148601000000",
+              "endTimeUnixNano": "1795783152608177112",
+              "attributes": [{ "key": "gen_ai.conversation.id", "value": { "stringValue": "conv-1" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "1ce1e40f6be36c91356ce3d3812e675a",
+              "spanId": "e1768682f5d52fa4",
+              "name": "chat turn",
+              "kind": 1,
+              "startTimeUnixNano": "1795783152609000000",
+              "endTimeUnixNano": "1795783154368875538",
+              "attributes": [{ "key": "gen_ai.conversation.id", "value": { "stringValue": "conv-2" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "f0f50745bf5803dd0ea36681e31e24a5",
+              "spanId": "f567b8d709dd6811",
+              "name": "chat turn",
+              "kind": 1,
+              "startTimeUnixNano": "1795783154368000000",
+              "endTimeUnixNano": "1795783155644735826",
+              "attributes": [{ "key": "gen_ai.conversation.id", "value": { "stringValue": "conv-4" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "9460e21f27134a355f88e18ae45cb228",
+              "spanId": "efde8eb073ba970b",
+              "name": "chat turn",
+              "kind": 1,
+              "startTimeUnixNano": "1795783155645000000",
+              "endTimeUnixNano": "1795783159840600342",
+              "attributes": [{ "key": "gen_ai.conversation.id", "value": { "stringValue": "conv-4" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "08891452a93439232e46a56002dd7efb",
+              "spanId": "fde4719ccd6b65f7",
+              "name": "chat turn",
+              "kind": 1,
+              "startTimeUnixNano": "1795783159841000000",
+              "endTimeUnixNano": "1795783161010131238",
+              "attributes": [{ "key": "gen_ai.conversation.id", "value": { "stringValue": "conv-3" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            },
+            {
+              "traceId": "921802e8fa8392802c10406e6790ae53",
+              "spanId": "3136010d575359ca",
+              "name": "chat turn",
+              "kind": 1,
+              "startTimeUnixNano": "1795783161010000000",
+              "endTimeUnixNano": "1795783164038599498",
+              "attributes": [{ "key": "gen_ai.conversation.id", "value": { "stringValue": "conv-3" } }],
+              "droppedAttributesCount": 0,
+              "events": [],
+              "droppedEventsCount": 0,
+              "status": { "code": 0 },
+              "links": [],
+              "droppedLinksCount": 0,
+              "flags": 257
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

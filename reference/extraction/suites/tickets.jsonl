@@ -1,0 +1,6 @@
+{"id":"double-charge","input":{"text":"I was charged twice for my subscription this month. Please fix it."},"expected":{"topic":"billing","sentiment":"negative"}}
+{"id":"late-parcel","input":{"text":"My parcel was supposed to arrive on Monday and it is still not here."},"expected":{"topic":"shipping","sentiment":"negative"}}
+{"id":"password-reset","input":{"text":"How do I reset my password? The reset email never arrives."},"expected":{"topic":"account"}}
+{"id":"thanks","input":{"text":"Just wanted to say the new invoice layout is great, thanks!"},"expected":{"topic":"billing","sentiment":"positive"}}
+{"id":"address-change","input":{"text":"Can I change the delivery address for an order that has not shipped yet?"},"expected":{"topic":"shipping","sentiment":"neutral"}}
+{"id":"office-hours","input":{"text":"What are your support hours on public holidays?"},"expected":{"topic":"other"}}

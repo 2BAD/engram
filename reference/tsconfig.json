@@ -1,0 +1,9 @@
+{
+  "extends": "@2bad/tsconfig",
+  "include": ["**/*.ts", "../packages/engram/templates/**/*.ts"],
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  }
+}

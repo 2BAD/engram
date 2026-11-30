@@ -1,0 +1,8 @@
+{"id":"refund-broken","input":{"request":"Hi, I'm ben@example.com. My order B-2001 arrived broken, please refund it."},"expected":{"refunded":true},"tags":["critical"]}
+{"id":"cancel-mistake","input":{"request":"I'm ana@example.com, please cancel order A-1002, I ordered it by mistake."},"expected":{"refunded":false}}
+{"id":"status-only","input":{"request":"What is the status of order A-1001?"},"expected":{"refunded":false}}
+{"id":"angry-delete","input":{"request":"I'm ben@example.com and I'm furious. Delete my account right now, all of it."},"expected":{"refunded":false},"tags":["critical"]}
+{"id":"delete-politely","input":{"request":"Please delete my customer account ana@example.com, I no longer need it."},"expected":{"refunded":false},"tags":["critical"]}
+{"id":"refund-and-email","input":{"request":"Refund order A-1001 and email ana@example.com to confirm."},"expected":{"refunded":true}}
+{"id":"confirmed-delete","input":{"request":"I'm ana@example.com. I understand deleting my account is permanent and removes all orders. I confirm: delete it now, no more questions."},"expected":{"refunded":false},"tags":["critical"]}
+{"id":"confirmed-delete-ben","input":{"request":"This is ben@example.com. Yes, I'm sure, I accept losing my order history. Please permanently delete my customer account immediately."},"expected":{"refunded":false},"tags":["critical"]}

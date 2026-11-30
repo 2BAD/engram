@@ -1,0 +1,241 @@
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { Io } from '~/cli/context.ts'
+import { main } from '~/cli/main.ts'
+
+const repo = resolve(import.meta.dirname, '..', '..')
+const root = join(repo, 'fixtures', 'project')
+
+let runs: string
+let out: string[]
+let err: string[]
+
+const io = (json = false): Io => ({
+  cwd: root,
+  json,
+  out: (text) => out.push(text),
+  err: (text) => err.push(text),
+  worker: { nodeArgs: ['--import', 'tsx'], workerPath: join(repo, 'source', 'worker', 'main.ts') }
+})
+
+const engram = (args: string[], json = false) => main([...args, '--runs', runs, '--concurrency', '2'], io(json))
+
+beforeEach(async () => {
+  runs = await mkdtemp(join(tmpdir(), 'engram-cli-'))
+  out = []
+  err = []
+})
+
+afterEach(async () => {
+  await rm(runs, { recursive: true, force: true })
+})
+
+describe('engram cli', () => {
+  it('prints usage without a command and fails on an unknown one', async () => {
+    expect(await main([], io())).toBe(0)
+    expect(out[0]).toContain('usage: engram <command>')
+    expect(await main(['launch'], io())).toBe(2)
+    expect(err[0]).toContain("unknown command 'launch'")
+  })
+
+  it('validates the config and its suites', async () => {
+    expect(await engram(['validate'])).toBe(0)
+    expect(out[0]).toBe('greeting: basic (2 cases); subjects greet, shouts, evidence, exits, hangs; checks greeting')
+  })
+
+  it('runs, scores, shows and lists a run', async () => {
+    expect(await engram(['run', '--subject', 'greet', '-k', '2', '--label', 'first'])).toBe(0)
+    expect(out[0]).toMatch(/^run #1 \d{8}-\d{9}-[0-9a-f]{4}: 4 trials\nnext: engram score 1$/)
+
+    expect(await engram(['score', '1'])).toBe(0)
+    expect(out[1]).toMatch(/pass rate 50\.0% \[0\.0%, 100\.0%\] \(t, 2 cases\)/)
+    expect(out[1]).toContain('pass^2 50.0%')
+    expect(out[1]).toContain('greeting: 50.0%')
+
+    expect(await engram(['show'])).toBe(0)
+    expect(out[2]).toContain('label first')
+    expect(out[2]).toContain('pass rate 50.0%')
+    expect(await engram(['show', '--must-pass', 'tag:none'])).toBe(0)
+    expect(out.at(-1)).toContain('must-pass (none): all passed every repeat')
+
+    expect(await engram(['list'])).toBe(0)
+    expect(out[4]).toMatch(/^#1 {2}\d{8}-\d{9}-[0-9a-f]{4} {2}greeting {2}greet {2}k=2 {2}first$/)
+  })
+
+  it('prints JSON when asked', async () => {
+    expect(await engram(['run', '--subject', 'greet', '--case', 'greet'], true)).toBe(0)
+    expect(JSON.parse(out[0] ?? '')).toMatchObject({ shortId: 1, trials: 1 })
+    expect(await engram(['show', '@', '--json'])).toBe(0)
+    const report = JSON.parse(out[1] ?? '')
+    expect(report).toMatchObject({ variants: [{ variant: 'greet', trials: 1 }] })
+    expect(report).not.toHaveProperty('scoreSetId')
+  })
+
+  it('checks one subject on one case without storing a run', async () => {
+    expect(await engram(['subject', 'check', '--subject', 'greet', '--case', 'shout'])).toBe(0)
+    expect(out[0]).toBe('greet on case shout: ok (done), 1 spans\noutput: {"greeting":"Hello, Bob"}')
+    expect(await engram(['subject', 'check', '--subject', 'exits'], true)).toBe(1)
+    expect(JSON.parse(err[0] ?? '')).toEqual({ error: 'worker exited (code 3, signal none)' })
+    expect(await engram(['subject', 'check'])).toBe(1)
+    expect(err.at(-1)).toBe('engram: choose one subject with --subject: greet, shouts, evidence, exits, hangs')
+    expect(await engram(['subject'])).toBe(1)
+    expect(await engram(['list'])).toBe(0)
+    expect(out.at(-1)).toBe('no runs yet')
+  })
+
+  it('labels trials by hand and calibrates a check against the labels', async () => {
+    const labels = join(runs, 'labels')
+    expect(await engram(['run', '--subject', 'greet', '-k', '3'])).toBe(0)
+    const answers = ['x', 'p', 's', 'pass', 'f', 'p', 'q']
+    const labelling = { ...io(), ask: async () => answers.shift() ?? 'q' }
+    expect(await main(['label', '--check', 'greeting', '--labels-dir', labels, '--runs', runs], labelling)).toBe(0)
+    expect(out.at(-1)).toBe('\nadded 4 labels for greeting, 4 in total')
+    expect(out.some((text) => text.includes('[1/6]') && text.includes('expected:'))).toBe(true)
+
+    expect(await engram(['judge', 'calibrate', 'greeting', '--labels-dir', labels], true)).toBe(0)
+    const result = JSON.parse(out.at(-1) ?? '{}')
+    expect(result).toMatchObject({ check: 'greeting', labels: 4, noVerdict: 0, all: { n: 4 } })
+    expect(result.path).toBe(join(labels, 'greeting.calibration.json'))
+
+    expect(await engram(['judge', 'calibrate', 'greeting', '--labels-dir', labels])).toBe(0)
+    expect(out.at(-1)).toContain('fewer than 30 labels')
+  })
+
+  it('explains label and calibrate mistakes', async () => {
+    expect(await engram(['label', '--check', 'greeting'])).toBe(1)
+    expect(err.at(-1)).toBe('engram: labeling needs an interactive terminal')
+    expect(await main(['label', '--runs', runs], { ...io(), ask: async () => 'q' })).toBe(1)
+    expect(err.at(-1)).toBe('engram: choose the check with --check <name>')
+    expect(await engram(['judge', 'calibrate', 'nothing', '--labels-dir', join(runs, 'none')])).toBe(1)
+    expect(err.at(-1)).toContain("no labels for 'nothing'")
+    expect(await engram(['judge', 'tune'])).toBe(1)
+  })
+
+  it('compares variants and runs case by case', async () => {
+    expect(await engram(['run', '--subject', 'greet', '--subject', 'shouts', '-k', '2'])).toBe(0)
+    expect(await engram(['score', '1'])).toBe(0)
+    expect(await engram(['compare', '1'])).toBe(0)
+    const text = out.at(-1) ?? ''
+    expect(text).toContain('pass rate 50.0% -> 50.0%')
+    expect(text).toContain('broken (1): greet')
+    expect(text).toContain('fixed (1): shout')
+    expect(text).toContain('no difference detected at the 5% level')
+
+    expect(await engram(['run', '--subject', 'shouts'])).toBe(0)
+    expect(await engram(['score', '2'])).toBe(0)
+    expect(await engram(['compare', '1', '2', '--variants', 'greet,shouts'], true)).toBe(0)
+    expect(JSON.parse(out.at(-1) ?? '{}')).toMatchObject({
+      baseline: { variant: 'greet' },
+      candidate: { variant: 'shouts' }
+    })
+    expect(await engram(['compare', '1', '2'])).toBe(1)
+    expect(err.at(-1)).toContain('has several variants')
+    expect(await engram(['compare', '2'])).toBe(1)
+    expect(err.at(-1)).toContain('has one variant')
+  })
+
+  it('compares two score sets of one run', async () => {
+    expect(await engram(['run', '--subject', 'greet'])).toBe(0)
+    expect(await engram(['score', '1'])).toBe(0)
+    expect(await engram(['score', '1', '--config', 'rescore.config.ts'], true)).toBe(0)
+    const relaxed = JSON.parse(out.at(-1) ?? '{}').scoreSetId as string
+    expect(await engram(['compare', '1', '--score-sets', `${relaxed},${relaxed}`])).toBe(0)
+    expect(out.at(-1)).toContain('agree on 100.0% of 2 trials')
+    expect(await engram(['compare', '1', '--score-sets', relaxed])).toBe(1)
+  })
+
+  it('fails ci on a must-pass case and writes JUnit and markdown', async () => {
+    expect(await engram(['run', '--subject', 'greet'])).toBe(0)
+    expect(await engram(['score', '1'])).toBe(0)
+    const junitFile = join(runs, 'ci.xml')
+    const markdownFile = join(runs, 'ci.md')
+    expect(
+      await engram(['ci', '1', '--must-pass', 'tag:critical', '--junit', junitFile, '--markdown', markdownFile])
+    ).toBe(1)
+    expect(err.at(-1)).toBe('engram: ci failed: must-pass critical')
+    expect(out.at(-1)).toContain('| must-pass critical | FAIL | shout on greet passed 0/1 |')
+    expect(await readFile(junitFile, 'utf8')).toContain('failures="1"')
+    expect(await readFile(markdownFile, 'utf8')).toContain('### engram greeting run')
+    expect(await engram(['run', '--subject', 'shouts'])).toBe(0)
+    expect(await engram(['score', '2'])).toBe(0)
+    expect(
+      await engram(['ci', '2', '--must-pass', 'tag:critical', '--baseline', '1', '--max-cost-increase', '0.5'], true)
+    ).toBe(1)
+    const results = JSON.parse(out.at(-1) ?? '{}').results as { rule: string; pass: boolean }[]
+    expect(results.map((result) => [result.rule, result.pass])).toEqual([
+      ['must-pass critical', true],
+      ['infra errors shouts', true],
+      ['non-inferiority', false],
+      ['cost per passing trial', true]
+    ])
+    expect(await engram(['show', '--must-pass', 'critical'])).toBe(1)
+  })
+
+  it('imports rows and promotes failing trials into suites', async () => {
+    const rows = join(runs, 'rows.jsonl')
+    const suite = join(runs, 'suites', 'new.jsonl')
+    await writeFile(rows, '{"name":"Cy","ref":"c1","want":{"greeting":"Hello, Cy"}}\n')
+    expect(
+      await engram([
+        'cases',
+        'import',
+        rows,
+        '--to',
+        suite,
+        '--input-field',
+        'name',
+        '--id-field',
+        'ref',
+        '--expected-field',
+        'want'
+      ])
+    ).toBe(0)
+    expect(out.at(-1)).toBe('imported 1 cases, skipped 0 with existing ids')
+    expect(await engram(['run', '--subject', 'greet'])).toBe(0)
+    expect(await engram(['score', '1'])).toBe(0)
+    expect(await engram(['cases', 'promote', '1', '--to', suite])).toBe(0)
+    expect(out.at(-1)).toContain('promoted 1 failing cases')
+    expect((await readFile(suite, 'utf8')).trim().split('\n')).toHaveLength(2)
+    expect(await engram(['cases', 'promote', '1'])).toBe(1)
+    expect(err.at(-1)).toBe('engram: choose the suite file to write with --to <suite>.jsonl')
+    expect(await engram(['cases', 'list'])).toBe(1)
+  })
+
+  it('scaffolds a template without overwriting files', async () => {
+    const project = join(runs, 'project')
+    await mkdir(project)
+    await writeFile(join(project, 'GUIDE.md'), 'mine')
+    const scaffold = { ...io(), cwd: project }
+    expect(await main(['init', 'mcp-agent'], scaffold)).toBe(0)
+    expect(out.at(-1)).toContain('kept 1 existing: GUIDE.md')
+    expect(await readFile(join(project, 'GUIDE.md'), 'utf8')).toBe('mine')
+    const manifest = JSON.parse(await readFile(join(project, 'package.json'), 'utf8'))
+    expect(manifest).toMatchObject({
+      type: 'module',
+      engram: { nodeArgs: ['--import', 'tsx'] },
+      devDependencies: { '@2bad/engram-mcp': expect.any(String) }
+    })
+    expect(await readFile(join(project, 'suites', 'agent.jsonl'), 'utf8')).toContain('refund')
+    expect(await main(['init', 'skill-uplift'], { ...scaffold, json: true })).toBe(0)
+    expect(JSON.parse(out.at(-1) ?? '{}').skipped).toContain('package.json')
+    expect(await main(['init', 'nope'], scaffold)).toBe(1)
+    expect(err.at(-1)).toContain(
+      'choose a template: engram init <extraction|mcp-agent|mcp-selection|skill-trigger|skill-uplift>'
+    )
+  })
+
+  it('prints the JSON Schemas', async () => {
+    expect(await engram(['schema'])).toBe(0)
+    expect(Object.keys(JSON.parse(out[0] ?? '{}'))).toContain('trial')
+  })
+
+  it('reports errors with a message and exit code 1', async () => {
+    expect(await engram(['show'])).toBe(1)
+    expect(err[0]).toMatch(/^engram: no runs in /)
+    expect(await engram(['run', '-k', '0'])).toBe(1)
+    expect(err[1]).toBe("engram: --k must be an integer of at least 1, got '0'")
+    expect(await engram(['score', '7'], true)).toBe(1)
+  })
+})

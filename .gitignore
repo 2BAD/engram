@@ -1,20 +1,35 @@
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
+## Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
 
-# Engram
-experiments/
-tools/
+## OS X
+.DS_Store
+._*
 
-# Environment
-.env
-
-# IDE
+## Editors and IDE
+*.sublime*
+*.code-workspace
 .idea/
 .vscode/
 *.swp
 
-# OS
-.DS_Store
+## Node.js
+node_modules
+*.log
+
+## Build
+build
+
+## Judge cache
+.cache
+
+## Test reports
+coverage
+.vitest
+
+## Local tools
+tools/
+
+## API keys and secrets
+.env

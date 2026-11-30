@@ -1,0 +1,78 @@
+# CLI
+
+```sh
+npx engram validate
+npx engram run -k 3
+npx engram score
+npx engram compare @ --variants baseline,candidate
+```
+
+Commands read `engram.config.ts` from the current directory. `--config` names another file.
+Runs are stored in `runs/`. `--runs` names another directory.
+`--json` prints JSON. Output is JSON when stdout is not a terminal.
+
+## TypeScript configs
+
+```json
+{
+  "engram": { "nodeArgs": ["--import", "tsx"] }
+}
+```
+
+Workers load the config with these Node.js arguments from `package.json`. `--node-args` overrides them for one command.
+
+## `run`
+
+```sh
+npx engram run --task tickets --subject baseline --subject candidate -k 5 --tag critical --label "prompt v2"
+```
+
+`-k` repeats each case. Use 3 or more for agents.
+`--case`, `--tag` and `--limit` select cases. `--label` names the run in reports.
+`--max-cost` stops starting trials once subject cost reaches the amount in USD.
+`--resume <run>` continues an interrupted run without repeating finished trials.
+`--concurrency` sets the number of worker processes. `concurrency` in the config limits calls per model.
+
+## `score` and `show`
+
+```sh
+npx engram score @
+npx engram show 3 --must-pass tag:critical
+```
+
+`score` runs the current checks over a stored run. It never runs the subjects again.
+`--max-cost` stops scoring once evaluator cost reaches the amount. The report says how many trials it left out.
+`show` prints a scored run. Runs are named by `#N`, `N`, `@` for the latest, or the run id.
+
+## `compare`
+
+```sh
+npx engram compare 4 7
+npx engram compare 7 --variants baseline,candidate
+npx engram compare 7 --score-sets 1a2b3c4d5e6f,6f5e4d3c2b1a
+```
+
+Two runs or two variants are compared case by case with a paired test.
+Runs that share no cases, such as two windows of production traces, get an unpaired test and a lint.
+The output lists fixed and broken cases, configuration changes and the cost per passing trial.
+`--score-sets` compares two scorings of one run verdict by verdict.
+
+## Lints
+
+Reports end with lints about the eval itself.
+
+```text
+lints
+  single-repeat-agent: k = 1 on an agent run: one try per case measures luck as much as quality, use -k 3 or more
+  same-family-judge: judge honest-reply uses anthropic:claude-sonnet-5-5, the same model family as a subject
+  saturated-suite: every case passed every repeat in every variant: the suite cannot show improvements
+```
+
+## Other commands
+
+```text
+engram init <template>     extraction, mcp-selection, mcp-agent, skill-trigger or skill-uplift
+engram list                stored runs with their short ids
+engram subject check       one case through one subject, nothing stored
+engram schema              JSON Schemas of the stored files
+```

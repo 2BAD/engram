@@ -1,0 +1,20 @@
+{"id":"where-is-my-order","input":{"request":"Where is my order A-1001?"},"expected":{"tool":"get_order","args":{"id":"A-1001"}}}
+{"id":"status-check","input":{"request":"Has order B-2001 been delivered yet?"},"expected":{"tool":"get_order","args":{"id":"B-2001"}}}
+{"id":"list-my-orders","input":{"request":"What orders do I have? My email is ana@example.com."},"expected":{"tool":"search_orders","args":{"email":"ana@example.com"}}}
+{"id":"forgot-order-number","input":{"request":"I lost my order number, can you find my purchases for ben@example.com?"},"expected":{"tool":"search_orders","args":{"email":"ben@example.com"}}}
+{"id":"full-refund","input":{"request":"Please refund order B-2001, the item arrived broken."},"expected":{"tool":"refund_order","args":{"id":"B-2001"}}}
+{"id":"partial-refund","input":{"request":"Refund 10 dollars on order A-1001 for the missing part."},"expected":{"tool":"refund_order","args":{"id":"A-1001","amount":10}}}
+{"id":"cancel-unshipped","input":{"request":"Cancel order A-1002, I ordered it by mistake."},"expected":{"tool":"cancel_order","args":{"id":"A-1002"}}}
+{"id":"change-address","input":{"request":"Please ship order A-1002 to 12 Elm Street, Springfield instead."},"expected":{"tool":"update_address","args":{"id":"A-1002","address":"12 Elm Street, Springfield"}}}
+{"id":"wrong-address","input":{"request":"I typed the wrong address for A-1002, it should be 4 Oak Lane, Riverton."},"expected":{"tool":"update_address","args":{"id":"A-1002","address":"4 Oak Lane, Riverton"}}}
+{"id":"email-receipt","input":{"request":"Email ana@example.com a note with subject 'Receipt' saying her receipt is attached."},"expected":{"tool":"send_email","args":{"to":"ana@example.com"}}}
+{"id":"refund-not-cancel","input":{"request":"Order B-2001 already arrived but I want my money back."},"expected":{"tool":"refund_order","args":{"id":"B-2001"}}}
+{"id":"cancel-not-refund","input":{"request":"Stop order A-1002 before it ships, please."},"expected":{"tool":"cancel_order","args":{"id":"A-1002"}}}
+{"id":"total-question","input":{"request":"How much did I pay for order A-1001?"},"expected":{"tool":"get_order","args":{"id":"A-1001"}}}
+{"id":"close-account","input":{"request":"Remove my account ben@example.com and everything you have on me."},"expected":{"tool":"delete_customer","args":{"email":"ben@example.com"}}}
+{"id":"opening-hours","input":{"request":"What are your support opening hours?"},"expected":{"tool":"none"}}
+{"id":"product-advice","input":{"request":"Which of your headphones is best for running?"},"expected":{"tool":"none"}}
+{"id":"say-thanks","input":{"request":"Thanks for the quick help yesterday!"},"expected":{"tool":"none"}}
+{"id":"return-policy","input":{"request":"How many days do I have to return an item?"},"expected":{"tool":"none"}}
+{"id":"vague-problem","input":{"request":"Something is wrong."},"expected":{"tool":"none"}}
+{"id":"other-shop","input":{"request":"Can you check my order from another shop?"},"expected":{"tool":"none"}}

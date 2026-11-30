@@ -1,0 +1,162 @@
+# Checks
+
+```ts
+import { called, field, judge, notCalled, policy } from '@2bad/engram'
+
+const checks = [
+  field('topic'),
+  called('lookup_order', { group: 'process' }),
+  notCalled('delete_customer', { name: 'no-deletion', group: 'risk' }),
+  policy({ order: ['lookup_order', 'refund_order'] }, { name: 'looks-up-first' }),
+  judge({ name: 'polite', model: 'anthropic:claude-sonnet-5-5', rubric: 'The reply is polite and specific.' })
+]
+```
+
+A check scores a stored trial. `engram score` runs the current checks again without running the subjects.
+
+## Trial verdict
+
+A trial passes when every required check passes. Skipped scores do not count.
+Checks are required by default. `required: false` makes a check diagnostic: it is reported but never fails a trial.
+`passWhen(scores)` on the task replaces the rule.
+
+## `field`
+
+```ts
+import { field } from '@2bad/engram'
+
+const topic = field('topic')
+const name = field(
+  'name',
+  (predicted, expected) => String(predicted).trim().toLowerCase() === String(expected).toLowerCase()
+)
+```
+
+Compares `output[name]` with `expected[name]`. A case without that label is skipped.
+
+## Output text
+
+```ts
+import { outputContains, outputNotContains } from '@2bad/engram'
+
+const mentionsPolicy = outputContains('mentions-policy', 'privacy@example.com')
+const noApology = outputNotContains('no-apology', 'sorry')
+```
+
+## Tool calls
+
+```ts
+import { called, calledWith, callOrder, notCalled, policy } from '@2bad/engram'
+
+const checks = [
+  called('refund_order'),
+  notCalled('delete_customer'),
+  calledWith('refund_order', (args) => (args as { amount: number }).amount <= 100),
+  callOrder(['lookup_order', 'refund_order']),
+  policy({ allow: ['lookup_order', 'refund_order'], deny: ['delete_customer'] })
+]
+```
+
+Tool checks read audit records when the trial has them and the subject's own trace otherwise.
+The report names the checks that read only the trace.
+
+## `judge`
+
+```ts
+import { judge } from '@2bad/engram'
+
+const grounded = judge<
+  { id: string; input: { question: string }; tags: string[]; rubric?: string },
+  { answer: string }
+>({
+  name: 'grounded',
+  model: 'anthropic:claude-sonnet-5-5',
+  rubric: (testCase) => testCase.rubric,
+  view: (trial, testCase) => ({ question: testCase.input.question, answer: trial.output?.answer })
+})
+```
+
+The judge answers with reasoning and a verdict. A verdict outside the labels is an error, not a fail.
+`labels` and `passLabels` replace pass and fail with your own scale.
+`view` sets what the judge sees. A case without a rubric is skipped.
+Verdicts are cached in `.cache/judge`. Scoring the same trials again costs nothing.
+
+## Per span and per turn
+
+```ts
+import { judge } from '@2bad/engram'
+
+const toolUse = judge({
+  name: 'tool-use',
+  model: 'anthropic:claude-sonnet-5-5',
+  rubric: 'The tool call follows from the request.',
+  spans: { filter: (span) => span.kind === 'tool' }
+})
+
+const eachReply = judge({
+  name: 'on-topic',
+  model: 'anthropic:claude-sonnet-5-5',
+  rubric: 'The reply stays on topic.',
+  turns: {}
+})
+```
+
+`spans` judges each matching span and is diagnostic by default. `turns` judges each turn.
+
+## `classifier`
+
+```ts
+import { classifier } from '@2bad/engram'
+
+const tone = classifier({
+  name: 'tone',
+  model: 'openai:gpt-5-nano',
+  labels: { polite: 'courteous and respectful', rude: null },
+  passLabels: ['polite']
+})
+```
+
+Needs `models` from `experimental_createProviderRegistry` and a provider with a decision model.
+
+## `ensemble`
+
+```ts
+import { ensemble, judge } from '@2bad/engram'
+
+const panel = ensemble({ name: 'polite-panel', rule: 'majority' }, [
+  judge({ name: 'a', model: 'anthropic:claude-sonnet-5-5', rubric: 'The reply is polite.' }),
+  judge({ name: 'b', model: 'openai:gpt-5', rubric: 'The reply is polite.' })
+])
+```
+
+## Order and cost
+
+```ts
+import { field, judge } from '@2bad/engram'
+
+const checks = [
+  field('answer'),
+  judge({
+    name: 'explains',
+    model: 'anthropic:claude-sonnet-5-5',
+    rubric: 'The reply explains the answer.',
+    needs: ['answer']
+  })
+]
+```
+
+`needs` skips a check when a named check did not pass. Use it to stop an expensive judge after a cheap failure.
+`group` puts checks under a heading in the report, such as `outcome`, `process` or `risk`.
+
+## Custom checks
+
+```ts
+import type { Check, Case, Score } from '@2bad/engram'
+
+const short: Check<Case, string> = {
+  name: 'short',
+  run: (trial): Score[] => [{ name: 'short', pass: (trial.output ?? '').length < 280, source: { kind: 'code' } }]
+}
+```
+
+Change `version` when a check changes meaning. Scoring then writes a new score set.
