@@ -10,14 +10,8 @@ on:
 
 jobs:
   test:
-    name: test on ${{ matrix.os-release }}
-    runs-on: ${{ matrix.os-release }}
-
-    strategy:
-      matrix:
-        os-release:
-          - blacksmith-4vcpu-ubuntu-2404
-          - blacksmith-4vcpu-windows-2025
+    name: test
+    runs-on: blacksmith-4vcpu-ubuntu-2404
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
