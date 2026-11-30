@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Fixed every package failing to load because 0.1.1 was published without its code
+- Fixed missing build files in npm packages
 
 ## [0.1.1] - 2026-11-30
 
