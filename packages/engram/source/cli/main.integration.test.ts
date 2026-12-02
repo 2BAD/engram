@@ -4,6 +4,8 @@ import { join, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Io } from '~/cli/context.ts'
 import { main } from '~/cli/main.ts'
+import { parseOtlpJson } from '~/otel.ts'
+import { openOtlpEndpoint } from '~/receiver.ts'
 
 const repo = resolve(import.meta.dirname, '..', '..')
 const root = join(repo, 'fixtures', 'project')
@@ -224,6 +226,27 @@ describe('engram cli', () => {
     expect(err.at(-1)).toContain(
       'choose a template: engram init <extraction|mcp-agent|mcp-selection|skill-trigger|skill-uplift>'
     )
+  })
+
+  it('exports a scored run as OTLP JSON lines or to an OTLP endpoint', async () => {
+    expect(await engram(['run', '--subject', 'greet'])).toBe(0)
+    expect(await engram(['score'])).toBe(0)
+    expect(await engram(['export'])).toBe(0)
+    const requests = (out.at(-1) ?? '').split('\n').map((line) => parseOtlpJson(JSON.parse(line)))
+    expect(requests).toHaveLength(2)
+    const root = requests[0]?.spans.find((span) => span.parentSpanId === undefined)
+    expect(root?.attributes).toMatchObject({ 'engram.variant': 'greet', 'engram.status': 'ok' })
+    expect(['pass', 'fail']).toContain(root?.attributes['engram.verdict'])
+
+    const endpoint = await openOtlpEndpoint()
+    try {
+      const url = endpoint.env['OTEL_EXPORTER_OTLP_TRACES_ENDPOINT']?.replace(/\/v1\/traces$/, '') ?? ''
+      expect(await engram(['export', '@', '--endpoint', url])).toBe(0)
+      expect(out.at(-1)).toMatch(/^exported 2 trials of run \S+ to http/)
+      expect(endpoint.collect().spans.filter((span) => span.name.startsWith('trial '))).toHaveLength(2)
+    } finally {
+      endpoint.close()
+    }
   })
 
   it('prints the JSON Schemas', async () => {

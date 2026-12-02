@@ -279,3 +279,22 @@ export const fromResultUsage = (usage: LanguageModelUsage): Usage => {
     cacheWrite
   }
 }
+
+export const expandSpans = (spans: Span[]): Span[] => {
+  const previous = new Map<string, { messages: unknown[]; attributes: Record<string, unknown> }>()
+  return spans.map((span) => {
+    const input = span.input as { keep?: unknown; messages?: unknown } | undefined
+    if ((span.kind !== 'model' && span.kind !== 'user') || typeof input?.keep !== 'number') {
+      return span
+    }
+    const key = `${span.kind}:${span.name}`
+    const last = previous.get(key) ?? { messages: [], attributes: {} }
+    const messages = [...last.messages.slice(0, input.keep), ...(Array.isArray(input.messages) ? input.messages : [])]
+    const attributes = { ...last.attributes, ...span.attributes }
+    previous.set(key, {
+      messages,
+      attributes: Object.fromEntries(Object.entries(attributes).filter(([name]) => repeatedAttributes.includes(name)))
+    })
+    return { ...span, input: messages, ...(Object.keys(attributes).length === 0 ? {} : { attributes }) }
+  })
+}

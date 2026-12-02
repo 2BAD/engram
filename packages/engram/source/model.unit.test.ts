@@ -2,7 +2,7 @@ import { APICallError, generateText, RetryError, streamText, tool, wrapLanguageM
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { createCompactor, createRecorder, isInfraError, normalizeUsage } from '~/model.ts'
+import { createCompactor, createRecorder, expandSpans, isInfraError, normalizeUsage } from '~/model.ts'
 import type { Span } from '~/trial.ts'
 
 const usage = {
@@ -182,6 +182,12 @@ describe('createCompactor', () => {
     expect(second.input).toEqual({ keep: 1, messages: [{ role: 'user', parts: [{ type: 'text', content: 'b' }] }] })
     expect(second.attributes).toEqual({ 'gen_ai.request.seed': 1 })
     expect(third.attributes?.['gen_ai.system_instructions']).toEqual([{ type: 'text', content: 'Be thorough.' }])
+  })
+
+  it('expands compacted spans back to full messages and instructions', () => {
+    const compact = createCompactor()
+    const original = [call(['a']), call(['a', 'b']), call(['a', 'b', 'c'], 'Be thorough.')]
+    expect(expandSpans(original.map(compact))).toEqual(original)
   })
 
   it('leaves other spans and other models alone', () => {

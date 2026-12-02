@@ -45,17 +45,21 @@ message KeyValueList { repeated KeyValue values = 1; }
 message KeyValue { string key = 1; AnyValue value = 2; }
 message Resource { repeated KeyValue attributes = 1; }
 message Status { string message = 2; int32 code = 3; }
+message InstrumentationScope { string name = 1; string version = 2; }
 message Span {
+  message Event { fixed64 time_unix_nano = 1; string name = 2; repeated KeyValue attributes = 3; }
   bytes trace_id = 1;
   bytes span_id = 2;
   bytes parent_span_id = 4;
   string name = 5;
+  int32 kind = 6;
   fixed64 start_time_unix_nano = 7;
   fixed64 end_time_unix_nano = 8;
   repeated KeyValue attributes = 9;
+  repeated Event events = 11;
   Status status = 15;
 }
-message ScopeSpans { repeated Span spans = 2; }
+message ScopeSpans { InstrumentationScope scope = 1; repeated Span spans = 2; }
 message ResourceSpans { Resource resource = 1; repeated ScopeSpans scope_spans = 2; }
 message ExportTraceServiceRequest { repeated ResourceSpans resource_spans = 1; }
 message LogRecord {
@@ -120,8 +124,8 @@ const tracesSchema = z.object({
                 spanId: z.string(),
                 parentSpanId: z.string().nullish(),
                 name: z.string(),
-                startTimeUnixNano: nanos,
-                endTimeUnixNano: nanos,
+                startTimeUnixNano: nanos.default(0),
+                endTimeUnixNano: nanos.default(0),
                 attributes: attributesSchema,
                 status: z.object({ code: z.number().optional(), message: z.string().optional() }).optional()
               })
@@ -242,21 +246,26 @@ export const parseOtlpJson = (document: unknown): OtlpBatch => {
   throw new Error(`not an OTLP traces or logs request: ${z.prettifyError(traces.error)}`)
 }
 
-const hexIds = (value: unknown): unknown => {
+const convertIds = (value: unknown, from: BufferEncoding, to: BufferEncoding): unknown => {
   if (Array.isArray(value)) {
-    return value.map(hexIds)
+    return value.map((item) => convertIds(item, from, to))
   }
   if (value !== null && typeof value === 'object') {
     return Object.fromEntries(
       Object.entries(value).map(([key, item]) => [
         key,
         ['traceId', 'spanId', 'parentSpanId'].includes(key) && typeof item === 'string'
-          ? Buffer.from(item, 'base64').toString('hex')
-          : hexIds(item)
+          ? Buffer.from(item, from).toString(to)
+          : convertIds(item, from, to)
       ])
     )
   }
   return value
+}
+
+export const encodeOtlpTraces = (request: unknown): Uint8Array => {
+  const type = requestTypes.traces
+  return type.encode(type.fromObject(convertIds(request, 'hex', 'base64') as Record<string, unknown>)).finish()
 }
 
 export const decodeOtlp = (body: Uint8Array, contentType: string, signal: 'traces' | 'logs'): OtlpBatch => {
@@ -264,7 +273,7 @@ export const decodeOtlp = (body: Uint8Array, contentType: string, signal: 'trace
     return parseOtlpJson(JSON.parse(Buffer.from(body).toString('utf8')))
   }
   const type = requestTypes[signal]
-  return parseOtlpJson(hexIds(type.toObject(type.decode(body), { longs: String, bytes: String })))
+  return parseOtlpJson(convertIds(type.toObject(type.decode(body), { longs: String, bytes: String }), 'base64', 'hex'))
 }
 
 const modelOperations = new Set(['chat', 'generate_content', 'text_completion'])

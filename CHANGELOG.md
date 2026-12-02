@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Spans now keep GenAI request parameters, system instructions and tool definitions in `attributes`
 - `fromTraces` now reads GenAI message events, such as those of the official OpenAI instrumentation
 - `commandSubject` now records the OpenTelemetry GenAI traces the program sends
+- Added `engram export` to write runs as OpenTelemetry GenAI traces or send them to a trace viewer
 
 ### Fixed
 

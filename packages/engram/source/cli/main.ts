@@ -9,6 +9,7 @@ import { judge, label } from '~/cli/calibrate.ts'
 import { cases } from '~/cli/cases.ts'
 import { ci } from '~/cli/ci.ts'
 import { compare } from '~/cli/compare.ts'
+import { exportRun } from '~/cli/export.ts'
 import { init } from '~/cli/init.ts'
 import {
   type Io,
@@ -37,6 +38,7 @@ commands:
   validate   load the config and every suite without running anything
   subject check   run one case through one subject without storing it
   schema     print the JSON Schemas of the stored file formats
+  export     write a run as OpenTelemetry GenAI traces
   label      label a run's trials for one check by hand
   judge calibrate <check>   compare a check with the human labels
 
@@ -81,6 +83,10 @@ ci options (ci <run>):
   --junit <file>         write JUnit XML
   --markdown <file>      write a markdown summary for pull request comments
 
+export options (export <run>):
+  --endpoint <url>       send to this OTLP/HTTP endpoint instead of printing JSON lines
+  --score-set <id>       score set whose verdicts and scores to include (default: the latest)
+
 cases options:
   --to <suite>.jsonl     suite file to append to
   --input-field <path>   field holding the case input (default input)
@@ -99,6 +105,7 @@ const commands: Record<string, (io: Io, values: Values, positionals: string[]) =
   judge,
   compare,
   ci,
+  export: exportRun,
   cases,
   init,
   run: async (io, values) => {

@@ -54,6 +54,7 @@ export const options = {
   junit: { type: 'string' },
   markdown: { type: 'string' },
   to: { type: 'string' },
+  endpoint: { type: 'string' },
   'id-field': { type: 'string' },
   'input-field': { type: 'string' },
   'expected-field': { type: 'string' },

@@ -57,6 +57,16 @@ Runs that share no cases, such as two windows of production traces, get an unpai
 The output lists fixed and broken cases, configuration changes and the cost per passing trial.
 `--score-sets` compares two scorings of one run verdict by verdict.
 
+## `export`
+
+```sh
+npx engram export @ > run.jsonl
+npx engram export @ --endpoint http://localhost:6006
+```
+
+Each trial becomes one trace. Its root span holds the case, variant, status, verdict and scores.
+Without `--endpoint`, `export` prints OTLP JSON lines. `--endpoint` sends the traces to a viewer such as Phoenix or Jaeger.
+
 ## Lints
 
 Reports end with lints about the eval itself.
@@ -72,6 +82,7 @@ lints
 
 ```text
 engram init <template>     extraction, mcp-selection, mcp-agent, skill-trigger or skill-uplift
+engram export              a run as OpenTelemetry traces
 engram list                stored runs with their short ids
 engram subject check       one case through one subject, nothing stored
 engram schema              JSON Schemas of the stored files
