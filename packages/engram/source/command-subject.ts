@@ -1,11 +1,11 @@
 import { spawn } from 'node:child_process'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { z } from 'zod'
 import type { Subject, TrialContext } from '~/subject.ts'
 import type { SystemConfig } from '~/system-config.ts'
-import { spanSchema } from '~/trial.ts'
+import { genAiSpans } from '~/otel.ts'
+import { openOtlpEndpoint } from '~/receiver.ts'
 
 export type CommandSubjectOptions = {
   cmd: [string, ...string[]]
@@ -24,25 +24,6 @@ const defaultDescribe = (cmd: string[]) => (): SystemConfig => ({
 })
 
 const tail = (text: string): string => (text.length > 2000 ? `...${text.slice(-2000)}` : text)
-
-const readTrace = async <Input>(path: string, ctx: TrialContext<Input>): Promise<void> => {
-  let text: string
-  try {
-    text = await readFile(path, 'utf8')
-  } catch {
-    return
-  }
-  for (const [index, line] of text.split('\n').entries()) {
-    if (line.trim() === '') {
-      continue
-    }
-    const result = spanSchema.safeParse(JSON.parse(line))
-    if (!result.success) {
-      throw new Error(`ENGRAM_TRACE line ${index + 1} is not a valid span: ${z.prettifyError(result.error)}`)
-    }
-    ctx.record(result.data)
-  }
-}
 
 type Finished = { code: number | null; signal: NodeJS.Signals | null; stdout: string; stderr: string }
 
@@ -76,10 +57,10 @@ const runOnce = async <Input, Output>(
   turn: number
 ): Promise<Output> => {
   const directory = await mkdtemp(join(tmpdir(), 'engram-trial-'))
+  const otlp = await openOtlpEndpoint()
   try {
-    const trace = join(directory, 'trace.jsonl')
     const env: Record<string, string> = {
-      ENGRAM_TRACE: trace,
+      ...otlp.env,
       ENGRAM_SEED: String(ctx.seed),
       ENGRAM_TURN: String(turn)
     }
@@ -88,7 +69,9 @@ const runOnce = async <Input, Output>(
       await writeFile(env['ENGRAM_FIXTURES'], JSON.stringify(ctx.fixtures))
     }
     const finished = await execute(options, JSON.stringify(stdin), env, ctx.signal)
-    await readTrace(trace, ctx)
+    for (const span of genAiSpans(otlp.collect())) {
+      ctx.record(span)
+    }
     if (finished.code !== 0) {
       const how = finished.signal === null ? `code ${finished.code}` : `signal ${finished.signal}`
       throw new Error(`subject exited with ${how}${finished.stderr === '' ? '' : `\n${tail(finished.stderr)}`}`)
@@ -103,6 +86,7 @@ const runOnce = async <Input, Output>(
       throw new Error(`subject stdout is not one JSON document: ${text.slice(0, 200)}`)
     }
   } finally {
+    otlp.close()
     await rm(directory, { recursive: true, force: true })
   }
 }

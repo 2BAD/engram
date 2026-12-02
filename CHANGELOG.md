@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `outputContains` and `outputNotContains` now take the text first and the name in options. Write `outputContains(text, { name })`.
 - Runs stored by earlier versions no longer load. Rerun them.
+- Removed `ENGRAM_TRACE` from command subjects. Send OpenTelemetry traces instead.
 
 ### Added
 
@@ -20,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added the `version` option to tool and output text checks
 - Spans now keep GenAI request parameters, system instructions and tool definitions in `attributes`
 - `fromTraces` now reads GenAI message events, such as those of the official OpenAI instrumentation
+- `commandSubject` now records the OpenTelemetry GenAI traces the program sends
 
 ### Fixed
 

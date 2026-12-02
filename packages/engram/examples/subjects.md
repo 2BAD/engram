@@ -111,11 +111,27 @@ The program can read these environment variables.
 ```text
 ENGRAM_SEED       trial seed
 ENGRAM_FIXTURES   path to a JSON file with the case fixtures
-ENGRAM_TRACE      path to append spans to, one JSON object per line
 ENGRAM_TURN       turn index, from 0
 ```
 
 From the second turn on, stdin is `{ "history": [{ "user": ..., "reply": ... }], "message": ... }`.
+
+## Traces from programs
+
+```ts
+import { commandSubject } from '@2bad/engram'
+
+const agent = commandSubject({ cmd: ['opentelemetry-instrument', 'python', 'agent.py'] })
+```
+
+engram records the OpenTelemetry GenAI traces the program sends.
+Each run gets the standard `OTEL_*` variables, message content capture included.
+An instrumented program needs no engram code.
+
+In Python, install `opentelemetry-distro`, `opentelemetry-exporter-otlp-proto-http` and an instrumentation such as
+`opentelemetry-instrumentation-openai-v2`. Start the program with `opentelemetry-instrument`.
+
+In Node.js, call `shutdown()` on the tracer provider before the program exits. Spans not sent by then are lost.
 
 ## Checking one case
 

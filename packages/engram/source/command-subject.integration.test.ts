@@ -48,12 +48,37 @@ describe('commandSubject', () => {
     })
   })
 
-  it('sends the input on stdin and reads the output and trace', async () => {
+  it('sends the input on stdin and reads the output and the OTLP trace', async () => {
     const spans: Span[] = []
     expect(await once(node('greet'), context(spans))).toEqual({
       output: { greeting: 'Hello, Ada', seed: '7' }
     })
-    expect(spans).toMatchObject([{ kind: 'event', name: 'greet' }])
+    expect(spans.filter((span) => span.kind === 'model').map((span) => span.name)).toEqual([
+      'anthropic:claude-haiku-5-5',
+      'anthropic:claude-haiku-5-5'
+    ])
+    expect(spans.find((span) => span.kind === 'tool')?.name).toBe('get_order')
+  })
+
+  it('reads compressed protobuf traces and attaches message events to their spans', async () => {
+    const spans: Span[] = []
+    await once(node('python'), context(spans))
+    const models = spans.filter((span) => span.kind === 'model')
+    expect(models.map((span) => [span.name, span.usage?.output])).toEqual([
+      ['openai:gpt-5-mini', 25],
+      ['openai:gpt-5-mini', 11]
+    ])
+    expect(models[1]?.output).toEqual([
+      { role: 'assistant', parts: [{ type: 'text', content: 'Order A-1 has been shipped.' }], finish_reason: 'stop' }
+    ])
+  })
+
+  it('tells the subject where to send traces and logs, and to record message content', async () => {
+    const env = commandSubject({ cmd: ['node', '-e', 'console.log(JSON.stringify(process.env))'] })
+    const { output } = (await once(env, context())) as { output: Record<string, string> }
+    expect(output['OTEL_EXPORTER_OTLP_TRACES_ENDPOINT']).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/[\w-]+\/v1\/traces$/)
+    expect(output['OTEL_EXPORTER_OTLP_LOGS_ENDPOINT']).toMatch(/\/v1\/logs$/)
+    expect(output['OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT']).toBe('true')
   })
 
   it('passes fixtures as a file', async () => {
@@ -64,7 +89,7 @@ describe('commandSubject', () => {
   it('keeps the partial trace and stderr of a subject that exits with an error', async () => {
     const spans: Span[] = []
     await expect(once(node('crash'), context(spans))).rejects.toThrow('subject exited with code 4\ncannot greet')
-    expect(spans.map((span) => span.name)).toEqual(['before-crash'])
+    expect(spans.filter((span) => span.kind === 'model')).toHaveLength(2)
   })
 
   it('rejects stdout that is not one JSON document', async () => {
@@ -74,8 +99,8 @@ describe('commandSubject', () => {
     await expect(once(node('silent'), context())).rejects.toThrow('subject wrote nothing to stdout')
   })
 
-  it('rejects invalid trace lines', async () => {
-    await expect(once(node('bad-span'), context())).rejects.toThrow('ENGRAM_TRACE line 1 is not a valid span')
+  it('fails a trial whose subject sends OTLP that cannot be read', async () => {
+    await expect(once(node('bad-otlp'), context())).rejects.toThrow('the subject sent OTLP that engram cannot read')
   })
 
   it('reports a command that cannot start', async () => {
