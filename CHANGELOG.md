@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed rescoring counting cached judge and classifier verdicts as new evaluator cost
 - Fixed `fromTraces` counting cost twice when two instrumentations record the same model call
 - Fixed `fromTraces` missing cache write tokens in traces from Claude Code and the Anthropic SDK
 

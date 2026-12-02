@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import type { Case } from '~/case.ts'
 import { contentHash } from '~/hash.ts'
+import { spentUsd } from '~/score.ts'
 import {
   appendTrial,
   inlineBlobs,
@@ -395,7 +396,7 @@ export const scoreRun = async (pool: Pool, runDir: string, maxCostUsd?: number):
         { type: 'score', task: meta.task, trial: await inlineBlobs(runDir, trial), case: testCase },
         'scores'
       )
-      spent += scores.reduce((total, score) => total + (score.source.costUsd ?? 0), 0)
+      spent += scores.reduce((total, score) => total + spentUsd(score), 0)
       records.push({
         trialId: trial.id,
         caseId: trial.caseId,

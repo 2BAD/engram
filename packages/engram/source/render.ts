@@ -86,7 +86,7 @@ const renderVariant = (report: Report, variant: VariantReport): string[] => {
     lines.push(`  most steps: ${variant.longestCases.join(', ')}`)
   }
   lines.push(
-    `  cost subject ${usd(variant.cost.subjectUsd)}${variant.cost.simulatorUsd === 0 ? '' : `  simulated user ${usd(variant.cost.simulatorUsd)}`}  evaluators ${usd(variant.cost.evaluatorUsd)}${variant.cost.perPassUsd === undefined ? '' : `  per passing trial ${usd(variant.cost.perPassUsd)}`}${variant.cost.unknownTrials === 0 ? '' : `  (${variant.cost.unknownTrials} trials use models without a price)`}`
+    `  cost subject ${usd(variant.cost.subjectUsd)}${variant.cost.simulatorUsd === 0 ? '' : `  simulated user ${usd(variant.cost.simulatorUsd)}`}  evaluators ${usd(variant.cost.evaluatorUsd)}${variant.cost.evaluatorCachedUsd === 0 ? '' : ` (cached ${usd(variant.cost.evaluatorCachedUsd)})`}${variant.cost.perPassUsd === undefined ? '' : `  per passing trial ${usd(variant.cost.perPassUsd)}`}${variant.cost.unknownTrials === 0 ? '' : `  (${variant.cost.unknownTrials} trials use models without a price)`}`
   )
   return lines
 }

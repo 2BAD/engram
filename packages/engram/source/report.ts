@@ -1,3 +1,4 @@
+import { spentUsd } from '~/score.ts'
 import type { RunMeta, ScoreRecord, ScoreSetMeta } from '~/store.ts'
 import {
   type CaseOutcome,
@@ -48,7 +49,14 @@ export type VariantReport = {
   }[]
   distributions: Partial<Record<'steps' | 'toolCalls' | 'turns' | 'tokens' | 'costUsd' | 'latencyMs', Quantiles>>
   longestCases: string[]
-  cost: { subjectUsd: number; unknownTrials: number; simulatorUsd: number; evaluatorUsd: number; perPassUsd?: number }
+  cost: {
+    subjectUsd: number
+    unknownTrials: number
+    simulatorUsd: number
+    evaluatorUsd: number
+    evaluatorCachedUsd: number
+    perPassUsd?: number
+  }
   retries: number
   infra: Excluded
   sim: Excluded
@@ -252,9 +260,9 @@ const variantReport = (
   const outcomes = caseOutcomes(records)
   const checks = checkSummaries(records, scoreSet)
   const subjectUsd = trials.reduce((total, trial) => total + (trial.costUsd ?? 0), 0)
-  const evaluatorUsd = records
-    .flatMap((record) => record.scores)
-    .reduce((total, score) => total + (score.source.costUsd ?? 0), 0)
+  const scores = records.flatMap((record) => record.scores)
+  const evaluatorTotalUsd = scores.reduce((total, score) => total + (score.source.costUsd ?? 0), 0)
+  const evaluatorUsd = scores.reduce((total, score) => total + spentUsd(score), 0)
   const withoutAudit = new Set(trials.filter((trial) => trial.audit.length === 0).map((trial) => trial.id))
   const traceChecks = [
     ...new Set(
@@ -292,7 +300,8 @@ const variantReport = (
       unknownTrials: trials.filter((trial) => trial.costUsd === undefined).length,
       simulatorUsd,
       evaluatorUsd,
-      ...(verdicts.pass === 0 ? {} : { perPassUsd: (subjectUsd + simulatorUsd + evaluatorUsd) / verdicts.pass })
+      evaluatorCachedUsd: evaluatorTotalUsd - evaluatorUsd,
+      ...(verdicts.pass === 0 ? {} : { perPassUsd: (subjectUsd + simulatorUsd + evaluatorTotalUsd) / verdicts.pass })
     },
     retries: trials.reduce((total, trial) => total + trial.retries, 0),
     infra: excluded(trials, 'infra_error'),

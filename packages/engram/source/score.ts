@@ -30,3 +30,10 @@ export const scoreSchema = z.object({
 })
 
 export type Score = z.infer<typeof scoreSchema>
+
+export const spentUsd = (score: Score): number =>
+  score.parts === undefined
+    ? score.source.cached === true
+      ? 0
+      : (score.source.costUsd ?? 0)
+    : score.parts.reduce((total, part) => total + spentUsd(part), 0)

@@ -219,6 +219,39 @@ describe('buildReport', () => {
     )
   })
 
+  it('counts cached evaluator verdicts apart from what scoring spent', () => {
+    const judged = (cached: boolean, costUsd: number): Score => ({
+      name: 'judged',
+      pass: true,
+      source: { kind: 'judge', cached, costUsd }
+    })
+    const voted: Score = {
+      name: 'voted',
+      pass: true,
+      parts: [judged(true, 0.3), judged(false, 0.05)],
+      source: { kind: 'code', costUsd: 0.35 }
+    }
+    const scored = (caseId: string, scores: Score[]): ScoreRecord => ({
+      trialId: `${caseId}/base/0`,
+      caseId,
+      variant: 'base',
+      repeat: 0,
+      verdict: 'pass',
+      scores
+    })
+    const cost = buildReport({
+      meta: { ...meta, subjects: { base: meta.subjects['base'] as SystemConfig } },
+      trials: [trial('a', 'base', 0), trial('b', 'base', 0)],
+      records: [scored('a', [judged(true, 0.1), voted]), scored('b', [judged(false, 0.02)])]
+    }).variants[0]?.cost
+    expect(cost?.evaluatorUsd).toBeCloseTo(0.07)
+    expect(cost?.evaluatorCachedUsd).toBeCloseTo(0.4)
+    expect(cost?.perPassUsd).toBeCloseTo((0.02 + 0.47) / 2)
+    expect(renderReport({ ...report, variants: [{ ...base, cost } as VariantReport] })).toContain(
+      'evaluators $0.0700 (cached $0.4000)'
+    )
+  })
+
   it('names checks that read the trace of trials without audit records, unscored trials and skipped suite input', () => {
     const withAudit = trial('a', 'base', 0, {
       audit: [{ id: 'x', source: 'env', ts: 0, op: 'lookup' }]
