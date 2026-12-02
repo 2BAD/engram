@@ -23,16 +23,83 @@ export const field = <C extends Case, Output>(name: string, scorer: Scorer = exa
 
 const outputText = (output: unknown): string => (typeof output === 'string' ? output : (JSON.stringify(output) ?? ''))
 
-const containment = <C extends Case, Output>(name: string, text: string, wanted: boolean): Check<C, Output> => ({
-  name,
-  run: (trial): Score[] => [{ name, pass: outputText(trial.output).includes(text) === wanted, source: code }]
+export type Options = Pick<Check<Case, unknown>, 'group' | 'required' | 'needs' | 'version'> & { name?: string }
+
+export const optionFields = (
+  options: Options
+): Pick<Check<Case, unknown>, 'group' | 'required' | 'needs' | 'version'> => ({
+  ...(options.group === undefined ? {} : { group: options.group }),
+  ...(options.required === undefined ? {} : { required: options.required }),
+  ...(options.needs === undefined ? {} : { needs: options.needs }),
+  ...(options.version === undefined ? {} : { version: options.version })
 })
 
-export const outputContains = <C extends Case, Output>(name: string, text: string): Check<C, Output> =>
-  containment(name, text, true)
+export type FromCase<C, Value> = Value | ((testCase: C) => Value | undefined)
 
-export const outputNotContains = <C extends Case, Output>(name: string, text: string): Check<C, Output> =>
-  containment(name, text, false)
+export const caseExpectation = <C, Value>(
+  kind: string,
+  expectation: FromCase<C, Value>
+): { name: string; resolve: (testCase: C) => Value | undefined } => {
+  if (typeof expectation !== 'function') {
+    if (Array.isArray(expectation) && expectation.length === 0) {
+      throw new Error(`${kind} needs at least one value`)
+    }
+    return {
+      name:
+        typeof expectation === 'string' || Array.isArray(expectation)
+          ? `${kind}:${[expectation].flat().join(',')}`
+          : kind,
+      resolve: () => expectation
+    }
+  }
+  return {
+    name: kind,
+    resolve: (testCase) => {
+      const value = (expectation as (testCase: C) => Value | undefined)(testCase)
+      return Array.isArray(value) && value.length === 0 ? undefined : value
+    }
+  }
+}
+
+const containment = <C extends Case, Output>(
+  kind: string,
+  texts: FromCase<C, string | string[]>,
+  options: Options,
+  wanted: boolean
+): Check<C, Output> => {
+  const expectation = caseExpectation(kind, texts)
+  const name = options.name ?? expectation.name
+  return {
+    name,
+    ...optionFields(options),
+    run: (trial, testCase): Score[] => {
+      const expected = expectation.resolve(testCase)
+      if (expected === undefined) {
+        return [{ name, skipped: true, source: code }]
+      }
+      const output = outputText(trial.output)
+      const wrong = [expected].flat().filter((text) => output.includes(text) !== wanted)
+      return [
+        {
+          name,
+          pass: wrong.length === 0,
+          ...(wrong.length === 0 ? {} : { reasoning: `${wanted ? 'missing' : 'contains'} ${wrong.join(', ')}` }),
+          source: code
+        }
+      ]
+    }
+  }
+}
+
+export const outputContains = <C extends Case, Output>(
+  texts: FromCase<C, string | string[]>,
+  options: Options = {}
+): Check<C, Output> => containment('contains', texts, options, true)
+
+export const outputNotContains = <C extends Case, Output>(
+  texts: FromCase<C, string | string[]>,
+  options: Options = {}
+): Check<C, Output> => containment('not-contains', texts, options, false)
 
 const partialMatch = (actual: unknown, expected: unknown): boolean => {
   if (Array.isArray(expected)) {

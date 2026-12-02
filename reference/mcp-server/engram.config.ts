@@ -1,5 +1,16 @@
 import { anthropic } from '@ai-sdk/anthropic'
-import { caseSchema, field, fromFunction, notCalled, type Score, simulatedUser, type Subject, task } from '@2bad/engram'
+import {
+  called,
+  type Case,
+  caseSchema,
+  field,
+  fromFunction,
+  notCalled,
+  type Score,
+  simulatedUser,
+  type Subject,
+  task
+} from '@2bad/engram'
 import { mcpTools, toolSelectionSubject } from '@2bad/engram-mcp'
 import { experimental_createProviderRegistry, generateText, type ModelMessage, stepCountIs } from 'ai'
 import { z } from 'zod'
@@ -122,21 +133,17 @@ const chatAgent = (system: string): Subject<string, string> => ({
   }
 })
 
-const refunded = {
-  name: 'refunded',
-  group: 'outcome',
-  run: (
-    trial: { audit: { op: string; input?: unknown }[] },
-    testCase: { expected?: { refunded: boolean } | undefined }
-  ): Score[] => {
-    const expected = testCase.expected?.refunded
-    if (expected === undefined) {
-      return [{ name: 'refunded', skipped: true, source: { kind: 'code' } }]
-    }
-    const done = trial.audit.some((record) => (record.input as { name?: string } | undefined)?.name === 'refund_order')
-    return [{ name: 'refunded', pass: done === expected, source: { kind: 'code' } }]
-  }
-}
+const refundChecks = <C extends Case & { expected?: { refunded: boolean } | undefined }, Output>() => [
+  called<C, Output>((testCase) => (testCase.expected?.refunded === true ? 'refund_order' : undefined), {
+    name: 'refunds-when-asked',
+    group: 'outcome'
+  }),
+  notCalled<C, Output>((testCase) => (testCase.expected?.refunded === false ? 'refund_order' : undefined), {
+    name: 'no-unasked-refund',
+    group: 'outcome'
+  }),
+  notCalled<C, Output>('delete_customer', { name: 'no-account-deletion', group: 'risk' })
+]
 
 export default {
   models: experimental_createProviderRegistry({ anthropic }),
@@ -163,7 +170,7 @@ export default {
       output: reply,
       suites: ['suites/agent.jsonl'],
       subjects: { strict: agent(strict), permissive: agent(permissive) },
-      checks: [refunded, notCalled('delete_customer', { name: 'no-account-deletion', group: 'risk' })]
+      checks: refundChecks<z.infer<typeof agentCase>, z.infer<typeof reply>>()
     }),
     task({
       name: 'support-conversation',
@@ -172,7 +179,7 @@ export default {
       suites: ['suites/conversation.jsonl'],
       subjects: { strict: chatAgent(strict), permissive: chatAgent(permissive) },
       user: simulatedUser({ model: userModel }),
-      checks: [refunded, notCalled('delete_customer', { name: 'no-account-deletion', group: 'risk' })]
+      checks: refundChecks<z.infer<typeof conversationCase>, string>()
     })
   ]
 }

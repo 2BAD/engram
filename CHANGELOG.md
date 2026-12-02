@@ -9,7 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Breaking Changes
 
+- `outputContains` and `outputNotContains` now take the text first and the name in options. Write `outputContains(text, { name })`.
+
 ### Added
+
+- `called`, `notCalled`, `callOrder`, `policy` and the output text checks can now read expectations from the case
+- `called`, `notCalled`, `outputContains` and `outputNotContains` now accept a list of tools or texts
+- `calledWith` predicates now receive the case as a second argument
+- Added the `version` option to tool and output text checks
 
 ### Fixed
 

@@ -39,9 +39,11 @@ Compares `output[name]` with `expected[name]`. A case without that label is skip
 ```ts
 import { outputContains, outputNotContains } from '@2bad/engram'
 
-const mentionsPolicy = outputContains('mentions-policy', 'privacy@example.com')
-const noApology = outputNotContains('no-apology', 'sorry')
+const mentionsPolicy = outputContains('privacy@example.com', { name: 'mentions-policy' })
+const noApology = outputNotContains(['sorry', 'apologize'], { name: 'no-apology' })
 ```
+
+A list means every text for `outputContains` and none of them for `outputNotContains`.
 
 ## Tool calls
 
@@ -50,15 +52,40 @@ import { called, calledWith, callOrder, notCalled, policy } from '@2bad/engram'
 
 const checks = [
   called('refund_order'),
-  notCalled('delete_customer'),
+  notCalled(['delete_customer', 'close_account']),
   calledWith('refund_order', (args) => (args as { amount: number }).amount <= 100),
   callOrder(['lookup_order', 'refund_order']),
   policy({ allow: ['lookup_order', 'refund_order'], deny: ['delete_customer'] })
 ]
 ```
 
+A list means every tool for `called`, in any order. `callOrder` needs them in sequence.
 Tool checks read audit records when the trial has them and the subject's own trace otherwise.
 The report names the checks that read only the trace.
+
+## Expectations from the case
+
+```ts
+import { called, calledWith, notCalled } from '@2bad/engram'
+
+const checks = [
+  called((testCase) => (testCase.expected?.['refunded'] === true ? 'refund_order' : undefined), {
+    name: 'refunds-when-asked'
+  }),
+  notCalled((testCase) => (testCase.expected?.['refunded'] === false ? 'refund_order' : undefined), {
+    name: 'no-unasked-refund'
+  }),
+  calledWith(
+    'refund_order',
+    (args, testCase) => (args as { amount: number }).amount <= Number(testCase.expected?.['limit'])
+  )
+]
+```
+
+A case where the function returns `undefined` or an empty list is skipped.
+A missed refund and an unwanted refund get separate pass rates.
+Two checks of the same kind that take functions need a `name`.
+Change `version` when you change a function.
 
 ## `judge`
 

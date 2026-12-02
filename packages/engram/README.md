@@ -108,14 +108,14 @@ simulatedUser(options: { model: string; prompt?: string }): SimulatedUser
 createWorkspace(files: Record<string, string>): Promise<Workspace>
 
 field(name: string, scorer?: Scorer): Check
-outputContains(name: string, text: string): Check
-outputNotContains(name: string, text: string): Check
+outputContains(text: string | string[] | ((testCase) => string | string[] | undefined), options?): Check
+outputNotContains(text: string | string[] | ((testCase) => string | string[] | undefined), options?): Check
 snapshotMatches(name: string, predicate?: (value, testCase) => boolean): Check
-called(tool: string, options?): Check
-notCalled(tool: string, options?): Check
-calledWith(tool: string, predicate: (args) => boolean, options?): Check
-callOrder(tools: string[], options?): Check
-policy(rules: { allow?; deny?; args?; order? }, options?): Check
+called(tools: string | string[] | ((testCase) => string | string[] | undefined), options?): Check
+notCalled(tools: string | string[] | ((testCase) => string | string[] | undefined), options?): Check
+calledWith(tool: string, predicate: (args, testCase) => boolean, options?): Check
+callOrder(tools: string[] | ((testCase) => string[] | undefined), options?): Check
+policy(rules: Policy | ((testCase) => Policy | undefined), options?): Check
 recovery(options?): Check
 judge(options: JudgeOptions): Check
 classifier(options: ClassifierOptions): Check
@@ -124,7 +124,8 @@ ensemble(options: { name: string; rule: 'majority' | 'all' | 'any' }, checks: Ch
 caseSchema, trialSchema, scoreSchema, systemConfigSchema, jsonSchemas()
 ```
 
-Tool checks, `judge`, `classifier` and `ensemble` also take `group`, `required` and `needs`.
+Tool and output text checks, `judge`, `classifier` and `ensemble` also take `group`, `required`, `needs` and `version`.
+A check given a function reads its expectation from the case. A case where the function returns `undefined` is skipped.
 Tool checks read audit records when a trial has them and the trace otherwise.
 
 ## License

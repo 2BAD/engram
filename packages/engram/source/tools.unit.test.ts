@@ -74,9 +74,60 @@ describe('tool checks', () => {
   it('checks call order as a subsequence', async () => {
     expect((await run(callOrder(['lookup', 'refund']), fromTrace))?.pass).toBe(true)
     expect(await run(callOrder(['refund', 'lookup']), fromTrace)).toMatchObject({
+      name: 'call-order:refund,lookup',
       pass: false,
       reasoning: 'missing lookup in order'
     })
+  })
+
+  it('needs all tools in a list for called and none of them for notCalled', async () => {
+    expect(await run(called(['lookup', 'refund']), fromTrace)).toMatchObject({
+      name: 'called:lookup,refund',
+      pass: true,
+      evidence: { spanIds: ['s1', 's2'] }
+    })
+    expect(await run(called(['lookup', 'delete', 'cancel']), fromTrace)).toMatchObject({
+      pass: false,
+      reasoning: 'no calls to delete, cancel'
+    })
+    expect(await run(notCalled(['delete', 'send_email']), fromAudit)).toMatchObject({
+      name: 'not-called:delete,send_email',
+      pass: false,
+      reasoning: '1 calls to send_email'
+    })
+    expect((await run(notCalled(['delete', 'cancel']), fromAudit))?.pass).toBe(true)
+  })
+
+  it('reads expected tools from the case and skips cases without them', async () => {
+    const refunded = (value: boolean) => caseSchema.parse({ id: 'c', input: 'x', expected: { refunded: value } })
+    const refunds = called((testCase) => (testCase.expected?.['refunded'] === true ? 'refund' : undefined))
+    const holds = notCalled((testCase) => (testCase.expected?.['refunded'] === false ? 'refund' : undefined))
+    expect([refunds.name, holds.name]).toEqual(['called', 'not-called'])
+    expect((await refunds.run(fromTrace, refunded(true), ctx))[0]?.pass).toBe(true)
+    expect((await refunds.run(fromTrace, refunded(false), ctx))[0]).toEqual({
+      name: 'called',
+      skipped: true,
+      source: { kind: 'code' }
+    })
+    expect((await holds.run(fromTrace, refunded(false), ctx))[0]?.pass).toBe(false)
+    expect((await holds.run(fromTrace, refunded(true), ctx))[0]?.skipped).toBe(true)
+    const order = callOrder(() => [])
+    expect((await order.run(fromTrace, testCase, ctx))[0]?.skipped).toBe(true)
+  })
+
+  it('passes the case to calledWith predicates', async () => {
+    const limit = caseSchema.parse({ id: 'c', input: 'x', expected: { limit: 10 } })
+    const withinLimit = calledWith(
+      'refund',
+      (args, testCase) => (args as { amount: number }).amount <= Number(testCase.expected?.['limit'])
+    )
+    expect((await withinLimit.run(fromTrace, limit, ctx))[0]?.pass).toBe(false)
+  })
+
+  it('rejects an empty list and keeps version', () => {
+    expect(() => called([])).toThrow('called needs at least one value')
+    expect(() => callOrder([])).toThrow('call-order needs at least one value')
+    expect(called('refund', { version: '2' }).version).toBe('2')
   })
 })
 
@@ -103,6 +154,20 @@ describe('policy', () => {
       'refund called with disallowed arguments; send_email is not allowed; send_email is denied; lookup before refund'
     )
     expect(score?.evidence?.auditIds).toEqual(['a2', 'a3', 'a3', 'a1'])
+  })
+})
+
+describe('policy from the case', () => {
+  it('reads rules from the case and skips cases without them', async () => {
+    const forbidding = (tools?: string[]) =>
+      caseSchema.parse({ id: 'c', input: 'x', ...(tools === undefined ? {} : { expected: { forbidden: tools } }) })
+    const rules = policy((testCase) => {
+      const deny = testCase.expected?.['forbidden'] as string[] | undefined
+      return deny === undefined ? undefined : { deny }
+    })
+    expect((await rules.run(fromTrace, forbidding(['refund']), ctx))[0]?.pass).toBe(false)
+    expect((await rules.run(fromTrace, forbidding(['delete']), ctx))[0]?.pass).toBe(true)
+    expect((await rules.run(fromTrace, forbidding(), ctx))[0]?.skipped).toBe(true)
   })
 })
 

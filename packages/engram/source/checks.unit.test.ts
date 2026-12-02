@@ -44,14 +44,45 @@ describe('field', () => {
 
 describe('output text checks', () => {
   it('searches strings and serialized objects', async () => {
-    expect((await outputContains('refund', 'refund').run(trial('a refund'), testCase(), ctx))[0]?.pass).toBe(true)
-    expect((await outputContains('refund', 'refund').run(trial({ refund: 1 }), testCase(), ctx))[0]?.pass).toBe(true)
-    expect((await outputContains('refund', 'refund').run(trial(undefined), testCase(), ctx))[0]?.pass).toBe(false)
+    const refund = outputContains('refund')
+    expect(refund.name).toBe('contains:refund')
+    expect((await refund.run(trial('a refund'), testCase(), ctx))[0]?.pass).toBe(true)
+    expect((await refund.run(trial({ refund: 1 }), testCase(), ctx))[0]?.pass).toBe(true)
+    expect((await refund.run(trial(undefined), testCase(), ctx))[0]?.pass).toBe(false)
   })
 
   it('passes outputNotContains when the text is absent', async () => {
-    expect((await outputNotContains('no-sorry', 'sorry').run(trial('done'), testCase(), ctx))[0]?.pass).toBe(true)
-    expect((await outputNotContains('no-sorry', 'sorry').run(trial('sorry'), testCase(), ctx))[0]?.pass).toBe(false)
+    const noSorry = outputNotContains('sorry', { name: 'no-sorry', group: 'tone' })
+    expect(noSorry).toMatchObject({ name: 'no-sorry', group: 'tone' })
+    expect((await noSorry.run(trial('done'), testCase(), ctx))[0]?.pass).toBe(true)
+    expect((await noSorry.run(trial('sorry'), testCase(), ctx))[0]?.pass).toBe(false)
+  })
+
+  it('needs every text in a list and names the ones that fail', async () => {
+    const contains = outputContains(['refund', 'order'])
+    expect(contains.name).toBe('contains:refund,order')
+    expect((await contains.run(trial('refund order'), testCase(), ctx))[0]?.pass).toBe(true)
+    expect((await contains.run(trial('refund'), testCase(), ctx))[0]).toMatchObject({
+      pass: false,
+      reasoning: 'missing order'
+    })
+    expect((await outputNotContains(['sorry', 'oops']).run(trial('oops'), testCase(), ctx))[0]).toMatchObject({
+      pass: false,
+      reasoning: 'contains oops'
+    })
+  })
+
+  it('reads texts from the case and skips cases without them', async () => {
+    const mentions = outputContains((testCase) => testCase.expected?.['mentions'] as string[] | undefined)
+    expect(mentions.name).toBe('contains')
+    expect((await mentions.run(trial('A-1'), testCase({ mentions: ['A-1'] }), ctx))[0]?.pass).toBe(true)
+    expect((await mentions.run(trial('A-1'), testCase({ mentions: ['A-2'] }), ctx))[0]?.pass).toBe(false)
+    expect((await mentions.run(trial('A-1'), testCase(), ctx))[0]?.skipped).toBe(true)
+    expect((await mentions.run(trial('A-1'), testCase({ mentions: [] }), ctx))[0]?.skipped).toBe(true)
+  })
+
+  it('rejects an empty list', () => {
+    expect(() => outputContains([])).toThrow('contains needs at least one value')
   })
 })
 

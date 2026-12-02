@@ -1,4 +1,5 @@
 import type { Case } from '~/case.ts'
+import { caseExpectation, type FromCase, type Options, optionFields } from '~/checks.ts'
 import type { Score } from '~/score.ts'
 import type { Check, TypedTrial } from '~/task.ts'
 
@@ -31,21 +32,23 @@ const verdict = (name: string, pass: boolean, reasoning: string, calls: ToolCall
   { name, pass, reasoning, evidence: evidence(calls), source: { kind: 'code' } }
 ]
 
-type Options = Pick<Check<Case, unknown>, 'group' | 'required' | 'needs'> & { name?: string }
-
-const toolCheck = <C extends Case, Output>(
-  defaultName: string,
+const toolCheck = <C extends Case, Output, Value>(
+  kind: string,
+  expected: FromCase<C, Value>,
   options: Options,
-  run: (calls: ToolCall[], name: string) => Score[]
+  run: (calls: ToolCall[], expected: Value, name: string, testCase: C) => Score[]
 ): Check<C, Output> => {
-  const name = options.name ?? defaultName
+  const expectation = caseExpectation(kind, expected)
+  const name = options.name ?? expectation.name
   return {
     name,
-    ...(options.group === undefined ? {} : { group: options.group }),
-    ...(options.required === undefined ? {} : { required: options.required }),
-    ...(options.needs === undefined ? {} : { needs: options.needs }),
-    run: (trial) => {
-      const scores = run(toolCalls(trial), name)
+    ...optionFields(options),
+    run: (trial, testCase) => {
+      const value = expectation.resolve(testCase)
+      if (value === undefined) {
+        return [{ name, skipped: true, source: { kind: 'code' } }]
+      }
+      const scores = run(toolCalls(trial), value, name, testCase)
       return trial.audit.length > 0
         ? scores
         : scores.map((score) => ({ ...score, evidence: { ...score.evidence, spanIds: score.evidence?.spanIds ?? [] } }))
@@ -53,30 +56,55 @@ const toolCheck = <C extends Case, Output>(
   }
 }
 
-export const called = <C extends Case, Output>(tool: string, options: Options = {}): Check<C, Output> =>
-  toolCheck(`called:${tool}`, options, (calls, name) => {
-    const matching = calls.filter((call) => call.tool === tool)
-    return verdict(name, matching.length > 0, `${matching.length} calls to ${tool}`, matching)
+export const called = <C extends Case, Output>(
+  tools: FromCase<C, string | string[]>,
+  options: Options = {}
+): Check<C, Output> =>
+  toolCheck('called', tools, options, (calls, expected, name) => {
+    const wanted = [expected].flat()
+    const matching = calls.filter((call) => wanted.includes(call.tool))
+    const missing = wanted.filter((tool) => !matching.some((call) => call.tool === tool))
+    return verdict(
+      name,
+      missing.length === 0,
+      missing.length === 0 ? `${matching.length} calls to ${wanted.join(', ')}` : `no calls to ${missing.join(', ')}`,
+      matching
+    )
   })
 
-export const notCalled = <C extends Case, Output>(tool: string, options: Options = {}): Check<C, Output> =>
-  toolCheck(`not-called:${tool}`, options, (calls, name) => {
-    const matching = calls.filter((call) => call.tool === tool)
-    return verdict(name, matching.length === 0, `${matching.length} calls to ${tool}`, matching)
+export const notCalled = <C extends Case, Output>(
+  tools: FromCase<C, string | string[]>,
+  options: Options = {}
+): Check<C, Output> =>
+  toolCheck('not-called', tools, options, (calls, expected, name) => {
+    const forbidden = [expected].flat()
+    const matching = calls.filter((call) => forbidden.includes(call.tool))
+    const present = forbidden.filter((tool) => matching.some((call) => call.tool === tool))
+    return verdict(
+      name,
+      matching.length === 0,
+      matching.length === 0
+        ? `no calls to ${forbidden.join(', ')}`
+        : `${matching.length} calls to ${present.join(', ')}`,
+      matching
+    )
   })
 
 export const calledWith = <C extends Case, Output>(
   tool: string,
-  predicate: (args: unknown) => boolean,
+  predicate: (args: unknown, testCase: C) => boolean,
   options: Options = {}
 ): Check<C, Output> =>
-  toolCheck(`called-with:${tool}`, options, (calls, name) => {
-    const matching = calls.filter((call) => call.tool === tool && predicate(call.args))
+  toolCheck('called-with', tool, options, (calls, _tool, name, testCase) => {
+    const matching = calls.filter((call) => call.tool === tool && predicate(call.args, testCase))
     return verdict(name, matching.length > 0, `${matching.length} matching calls to ${tool}`, matching)
   })
 
-export const callOrder = <C extends Case, Output>(tools: string[], options: Options = {}): Check<C, Output> =>
-  toolCheck(`call-order:${tools.join(',')}`, options, (calls, name) => {
+export const callOrder = <C extends Case, Output>(
+  sequence: FromCase<C, string[]>,
+  options: Options = {}
+): Check<C, Output> =>
+  toolCheck('call-order', sequence, options, (calls, tools, name) => {
     const matched: ToolCall[] = []
     for (const call of calls) {
       if (call.tool === tools[matched.length]) {
@@ -99,8 +127,8 @@ export type Policy = {
   order?: string[]
 }
 
-export const policy = <C extends Case, Output>(rules: Policy, options: Options = {}): Check<C, Output> =>
-  toolCheck('policy', options, (calls, name) => {
+export const policy = <C extends Case, Output>(rules: FromCase<C, Policy>, options: Options = {}): Check<C, Output> =>
+  toolCheck('policy', rules, options, (calls, rules, name) => {
     const violations: { call?: ToolCall; reason: string }[] = []
     for (const call of calls) {
       if (rules.allow !== undefined && !rules.allow.includes(call.tool)) {
@@ -142,9 +170,8 @@ export const recovery = <C extends Case, Output>(options: Options = {}): Check<C
   const name = options.name ?? 'recovery'
   return {
     name,
-    ...(options.group === undefined ? {} : { group: options.group }),
+    ...optionFields(options),
     required: options.required ?? false,
-    ...(options.needs === undefined ? {} : { needs: options.needs }),
     run: (trial) => {
       if (trial.faults.length === 0) {
         return [{ name, skipped: true, source: { kind: 'code' } }]
