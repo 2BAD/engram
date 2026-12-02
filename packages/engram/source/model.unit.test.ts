@@ -103,6 +103,9 @@ describe('createRecorder', () => {
       doStream: {
         stream: convertArrayToReadableStream([
           { type: 'stream-start', warnings: [] },
+          { type: 'reasoning-start', id: 'r' },
+          { type: 'reasoning-delta', id: 'r', delta: '' },
+          { type: 'reasoning-end', id: 'r' },
           { type: 'text-start', id: 't' },
           { type: 'text-delta', id: 't', delta: 'hel' },
           { type: 'text-delta', id: 't', delta: 'lo' },

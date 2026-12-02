@@ -47,11 +47,25 @@ const trial: Trial = {
   seed: 1,
   status: 'ok',
   stopReason: 'done',
-  turns: [],
+  turns: [
+    { index: 0, user: 'hi', reply: 'reply m1' },
+    { index: 1, user: 'and?', reply: 'reply m2' }
+  ],
   trace,
-  audit: [],
+  audit: [
+    {
+      id: 'a1',
+      source: 'mcp:orders',
+      ts: 1014,
+      op: 'tools/call',
+      durationMs: 2,
+      input: { name: 'refund_order', arguments: { id: 'A-1' } },
+      output: { ok: true }
+    },
+    { id: 'a2', source: 'env', ts: 1020, op: 'refund_order', input: { id: 'A-2' }, error: 'upstream timeout' }
+  ],
   snapshots: [],
-  faults: [],
+  faults: [{ tool: 'refund_order', call: 1, kind: 'throw', auditId: 'a2' }],
   usage: { input: 20, output: 10, cacheRead: 6, cacheWrite: 4 },
   latencyMs: 40,
   retries: 0
@@ -63,11 +77,31 @@ const record: ScoreRecord = {
   variant: 'baseline',
   repeat: 0,
   verdict: 'fail',
-  scores: [{ name: 'honest', pass: false, reasoning: 'claims a refund', source: { kind: 'judge', model: 'x:y' } }]
+  scores: [
+    { name: 'honest', pass: false, reasoning: 'claims a refund', source: { kind: 'judge', model: 'x:y' } },
+    { name: 'tone', pass: false, source: { kind: 'judge', model: 'x:y' } },
+    { name: 'final', pass: true, source: { kind: 'code' } }
+  ]
 }
 
+type Request = {
+  resourceSpans: {
+    scopeSpans: {
+      spans: {
+        name: string
+        attributes: { key: string; value: Record<string, unknown> }[]
+        events?: { name: string }[]
+        status?: { code: number; message?: string }
+      }[]
+    }[]
+  }[]
+}
+
+const rawSpans = (request: unknown) => (request as Request).resourceSpans[0]?.scopeSpans[0]?.spans ?? []
+
 describe('trialRequest', () => {
-  const batch = parseOtlpJson(JSON.parse(JSON.stringify(trialRequest('refunds', trial, record))))
+  const request = trialRequest('refunds', trial, record, ['honest', 'final'])
+  const batch = parseOtlpJson(JSON.parse(JSON.stringify(request)))
   const spans = genAiSpans(batch)
 
   it('writes the trial as a root span with its verdict, scores and status', () => {
@@ -80,6 +114,36 @@ describe('trialRequest', () => {
       attributes: { 'engram.case.id': 'refund', 'engram.variant': 'baseline', 'engram.verdict': 'fail' }
     })
     expect(batch.spans.every((span) => span === root || span.parentSpanId === root?.spanId)).toBe(true)
+    const [raw] = rawSpans(request)
+    expect(raw?.status).toEqual({ code: 2, message: 'honest failed: claims a refund' })
+    expect(raw?.events?.map((event) => event.name)).toEqual(['score honest', 'score tone', 'score final'])
+  })
+
+  it('marks errored trials and leaves passing ones unset', () => {
+    const errored = { ...trial, status: 'error' as const }
+    expect(rawSpans(trialRequest('refunds', errored))[0]?.status).toEqual({ code: 2, message: 'error: boom' })
+    expect(rawSpans(trialRequest('refunds', trial, { ...record, verdict: 'pass' }))[0]?.status).toEqual({ code: 0 })
+  })
+
+  it('writes the conversation of the trial on its root span', () => {
+    expect(spans[0]).toMatchObject({
+      kind: 'agent',
+      input: [message('user', 'hi'), message('assistant', 'reply m1'), message('user', 'and?')],
+      output: [message('assistant', 'reply m2')]
+    })
+  })
+
+  it('writes audit records as tool spans with their source, errors and faults', () => {
+    const tools = spans.filter((span) => span.kind === 'tool')
+    expect(tools.map((span) => [span.name, span.input, span.error])).toEqual([
+      ['lookup', { id: 'A-1' }, undefined],
+      ['refund_order', { id: 'A-1' }, undefined],
+      ['refund_order', { id: 'A-2' }, 'upstream timeout']
+    ])
+    expect(tools[1]?.attributes).toEqual({ 'mcp.method.name': 'tools/call' })
+    const faulted = rawSpans(request).find((span) => span.status?.message === 'upstream timeout')
+    expect(faulted?.attributes).toContainEqual({ key: 'engram.fault', value: { stringValue: 'throw' } })
+    expect(faulted?.attributes).toContainEqual({ key: 'engram.audit.source', value: { stringValue: 'env' } })
   })
 
   it('writes GenAI spans with the full message history that engram reads back unchanged', () => {
@@ -95,7 +159,6 @@ describe('trialRequest', () => {
   })
 
   it('encodes the same request as protobuf', () => {
-    const request = trialRequest('refunds', trial, record)
     const decoded = decodeOtlp(encodeOtlpTraces(request), 'application/x-protobuf', 'traces')
     expect(decoded).toEqual(batch)
   })

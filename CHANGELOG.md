@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `snapshotMatches` now names each value that differs from the expected end state
 - Runs now record the models, request parameters, system prompt and tools of each variant from its calls
 - Model spans now store messages in the OpenTelemetry GenAI format
 

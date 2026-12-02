@@ -55,6 +55,7 @@ export const options = {
   markdown: { type: 'string' },
   to: { type: 'string' },
   endpoint: { type: 'string' },
+  failed: { type: 'boolean', default: false },
   'id-field': { type: 'string' },
   'input-field': { type: 'string' },
   'expected-field': { type: 'string' },

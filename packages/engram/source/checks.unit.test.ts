@@ -98,7 +98,19 @@ describe('snapshotMatches', () => {
       { name: 'snapshot:final', pass: true, evidence: { snapshots: ['final'] }, source: { kind: 'code' } }
     ])
     const fail = await check.run(stored(final), testCase({ final: { 'A-2': { status: 'refunded' } } }), ctx)
-    expect(fail[0]?.pass).toBe(false)
+    expect(fail[0]).toMatchObject({ pass: false, reasoning: 'final.A-2.status: expected "refunded", got "shipped"' })
+  })
+
+  it('names every difference, missing keys and array lengths', async () => {
+    const check = snapshotMatches('final')
+    const [score] = await check.run(
+      stored({ orders: [{ id: 'A-1' }], note: 'x' }),
+      testCase({ final: { orders: [{ id: 'A-1' }, { id: 'A-2' }], refund: { id: 'R-1' } } }),
+      ctx
+    )
+    expect(score?.reasoning).toBe(
+      'final.orders: expected 2 items, got 1; final.refund: expected an object, got nothing'
+    )
   })
 
   it('compares arrays by length and position', async () => {

@@ -77,6 +77,8 @@ const toPart = (part: Record<string, unknown>): Part => {
   }
 }
 
+const hasContent = (part: Part): boolean => part['type'] !== 'reasoning' || (part['content'] ?? '') !== ''
+
 const finishReasons: Record<string, string> = {
   stop: 'stop',
   length: 'length',
@@ -96,14 +98,19 @@ const promptMessages = (prompt: Prompt): { system: Part[]; messages: Message[] }
     .map((message) => ({
       role: message.role,
       parts:
-        typeof message.content === 'string' ? [{ type: 'text', content: message.content }] : message.content.map(toPart)
+        typeof message.content === 'string'
+          ? [{ type: 'text', content: message.content }]
+          : message.content.map(toPart).filter(hasContent)
     }))
 })
 
 const outputMessages = (content: Record<string, unknown>[], finishReason: string | undefined): Message[] => [
   {
     role: 'assistant',
-    parts: content.filter((part) => part['type'] !== 'source').map(toPart),
+    parts: content
+      .filter((part) => part['type'] !== 'source')
+      .map(toPart)
+      .filter(hasContent),
     ...(finishReason === undefined ? {} : { finish_reason: finishReasons[finishReason] ?? 'stop' })
   }
 ]

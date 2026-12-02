@@ -101,23 +101,26 @@ export const outputNotContains = <C extends Case, Output>(
   options: Options = {}
 ): Check<C, Output> => containment('not-contains', texts, options, false)
 
-const partialMatch = (actual: unknown, expected: unknown): boolean => {
+const shown = (value: unknown): string => (value === undefined ? 'nothing' : JSON.stringify(value))
+
+const differences = (actual: unknown, expected: unknown, path: string): string[] => {
   if (Array.isArray(expected)) {
-    return (
-      Array.isArray(actual) &&
-      actual.length === expected.length &&
-      expected.every((item, index) => partialMatch(actual[index], item))
-    )
+    if (!Array.isArray(actual) || actual.length !== expected.length) {
+      return [
+        `${path}: expected ${expected.length} items, got ${Array.isArray(actual) ? actual.length : shown(actual)}`
+      ]
+    }
+    return expected.flatMap((item, index) => differences(actual[index], item, `${path}[${index}]`))
   }
   if (expected !== null && typeof expected === 'object') {
-    return (
-      actual !== null &&
-      typeof actual === 'object' &&
-      !Array.isArray(actual) &&
-      Object.entries(expected).every(([key, value]) => partialMatch((actual as Record<string, unknown>)[key], value))
+    if (actual === null || typeof actual !== 'object' || Array.isArray(actual)) {
+      return [`${path}: expected an object, got ${shown(actual)}`]
+    }
+    return Object.entries(expected).flatMap(([key, value]) =>
+      differences((actual as Record<string, unknown>)[key], value, `${path}.${key}`)
     )
   }
-  return isDeepStrictEqual(actual, expected)
+  return isDeepStrictEqual(actual, expected) ? [] : [`${path}: expected ${shown(expected)}, got ${shown(actual)}`]
 }
 
 export const snapshotMatches = <C extends Case, Output>(
@@ -136,8 +139,19 @@ export const snapshotMatches = <C extends Case, Output>(
       if (stored === undefined) {
         return [{ name, pass: false, reasoning: `the trial has no '${snapshot}' snapshot`, source: code }]
       }
-      const pass = predicate === undefined ? partialMatch(stored.inline, expected) : predicate(stored.inline, testCase)
-      return [{ name, pass, evidence: { snapshots: [snapshot] }, source: code }]
+      if (predicate !== undefined) {
+        return [{ name, pass: predicate(stored.inline, testCase), evidence: { snapshots: [snapshot] }, source: code }]
+      }
+      const found = differences(stored.inline, expected, snapshot)
+      return [
+        {
+          name,
+          pass: found.length === 0,
+          ...(found.length === 0 ? {} : { reasoning: found.slice(0, 5).join('; ') }),
+          evidence: { snapshots: [snapshot] },
+          source: code
+        }
+      ]
     }
   }
 }

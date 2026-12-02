@@ -85,6 +85,10 @@ ci options (ci <run>):
 
 export options (export <run>):
   --endpoint <url>       send to this OTLP/HTTP endpoint instead of printing JSON lines
+                         (headers from OTEL_EXPORTER_OTLP_HEADERS)
+  --failed               only trials that failed or errored
+  --case <id>            only this case, repeatable
+  --subject <name>       only this variant, repeatable
   --score-set <id>       score set whose verdicts and scores to include (default: the latest)
 
 cases options:

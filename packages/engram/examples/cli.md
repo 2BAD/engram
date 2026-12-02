@@ -60,12 +60,19 @@ The output lists fixed and broken cases, configuration changes and the cost per 
 ## `export`
 
 ```sh
-npx engram export @ > run.jsonl
-npx engram export @ --endpoint http://localhost:6006
+npx engram export @ --failed --endpoint http://localhost:4318
 ```
 
-Each trial becomes one trace. Its root span holds the case, variant, status, verdict and scores.
-Without `--endpoint`, `export` prints OTLP JSON lines. `--endpoint` sends the traces to a viewer such as Phoenix or Jaeger.
+```text
+exported 1 trials of run 20261202-081741702-b11e to http://localhost:4318/v1/traces
+38c46c13c6f11b8af806e4b94a1cc2df  promoted-broken-order  baseline#0  fail
+```
+
+Each trial becomes one trace, listed with its trace id. Open the id in Jaeger, Phoenix or Langfuse.
+A failed trial is marked as an error with each failing check and its reason.
+The trace holds the conversation, every model and tool call, and the scores as events named after their checks.
+`--failed`, `--case` and `--subject` select trials. Without `--endpoint`, `export` prints OTLP JSON, one trace per line.
+For a viewer that needs a key, set `OTEL_EXPORTER_OTLP_HEADERS`, for example `Authorization=Basic%20<key>`.
 
 ## Lints
 

@@ -1,11 +1,12 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { createServer, type IncomingHttpHeaders } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Io } from '~/cli/context.ts'
 import { main } from '~/cli/main.ts'
-import { parseOtlpJson } from '~/otel.ts'
-import { openOtlpEndpoint } from '~/receiver.ts'
+import { decodeOtlp, parseOtlpJson } from '~/otel.ts'
 
 const repo = resolve(import.meta.dirname, '..', '..')
 const root = join(repo, 'fixtures', 'project')
@@ -238,14 +239,32 @@ describe('engram cli', () => {
     expect(root?.attributes).toMatchObject({ 'engram.variant': 'greet', 'engram.status': 'ok' })
     expect(['pass', 'fail']).toContain(root?.attributes['engram.verdict'])
 
-    const endpoint = await openOtlpEndpoint()
+    expect(await engram(['export', '--failed'])).toBe(0)
+    expect((out.at(-1) ?? '').split('\n')).toHaveLength(1)
+
+    const received: { headers: IncomingHttpHeaders; body: Buffer }[] = []
+    const server = createServer((request, response) => {
+      const chunks: Buffer[] = []
+      request.on('data', (chunk: Buffer) => chunks.push(chunk))
+      request.on('end', () => {
+        received.push({ headers: request.headers, body: Buffer.concat(chunks) })
+        response.writeHead(200).end()
+      })
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    process.env['OTEL_EXPORTER_OTLP_HEADERS'] = 'authorization=Basic%20abc,x-team=evals'
     try {
-      const url = endpoint.env['OTEL_EXPORTER_OTLP_TRACES_ENDPOINT']?.replace(/\/v1\/traces$/, '') ?? ''
-      expect(await engram(['export', '@', '--endpoint', url])).toBe(0)
-      expect(out.at(-1)).toMatch(/^exported 2 trials of run \S+ to http/)
-      expect(endpoint.collect().spans.filter((span) => span.name.startsWith('trial '))).toHaveLength(2)
+      const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+      expect(await engram(['export', '@', '--endpoint', url, '--case', 'greet'])).toBe(0)
+      const [summary, line] = (out.at(-1) ?? '').split('\n')
+      expect(summary).toMatch(/^exported 1 trials of run \S+ to http:\/\/127\.0\.0\.1:\d+\/v1\/traces$/)
+      expect(line).toMatch(/^[0-9a-f]{32} {2}greet {2}greet#0 {2}(pass|fail)$/)
+      expect(received[0]?.headers).toMatchObject({ authorization: 'Basic abc', 'x-team': 'evals' })
+      const batch = decodeOtlp(received[0]?.body ?? Buffer.alloc(0), 'application/x-protobuf', 'traces')
+      expect(batch.spans.find((span) => span.name === 'trial greet')?.traceId).toBe(line?.slice(0, 32))
     } finally {
-      endpoint.close()
+      delete process.env['OTEL_EXPORTER_OTLP_HEADERS']
+      server.close()
     }
   })
 

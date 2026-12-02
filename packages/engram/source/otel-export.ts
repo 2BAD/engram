@@ -1,6 +1,7 @@
 import { contentHash } from '~/hash.ts'
 import { expandSpans } from '~/model.ts'
 import type { ScoreRecord } from '~/store.ts'
+import { toolCalls } from '~/tools.ts'
 import type { Span, Trial } from '~/trial.ts'
 
 type AnyValue = { stringValue: string } | { intValue: string } | { doubleValue: number } | { boolValue: boolean }
@@ -86,7 +87,7 @@ const spanAttributes = (span: Span): { name: string; values: Record<string, unkn
 
 const scoreEvent = (score: ScoreRecord['scores'][number], timeMs: number) => ({
   timeUnixNano: nanos(timeMs),
-  name: 'engram.score',
+  name: `score ${score.name}`,
   attributes: attributes({
     'engram.score.name': score.name,
     'engram.score.pass': score.pass,
@@ -98,13 +99,82 @@ const scoreEvent = (score: ScoreRecord['scores'][number], timeMs: number) => ({
   })
 })
 
-export const trialRequest = (task: string, trial: Trial, record?: ScoreRecord): unknown => {
-  const traceId = contentHash(['trace', trial.runId, trial.id]).slice(0, 32)
+const firstPerCheck = (scores: ScoreRecord['scores']): ScoreRecord['scores'] =>
+  scores.filter((score, index) => scores.findIndex((other) => other.name === score.name) === index)
+
+const outcome = (trial: Trial, record: ScoreRecord | undefined, required: string[]) => {
+  if (trial.status !== 'ok') {
+    const error = trial.trace.find((span) => span.kind === 'event' && span.name === 'error')?.error
+    return { code: 2, message: error === undefined ? trial.status : `${trial.status}: ${error}` }
+  }
+  if (record?.verdict !== 'fail' && record?.verdict !== 'error') {
+    return { code: 0 }
+  }
+  const counted = record.scores.filter((score) => score.skipped !== true && required.includes(score.name))
+  const failed = firstPerCheck(counted.filter((score) => score.error === undefined && score.pass === false)).map(
+    (score) => `${score.name} failed${score.reasoning === undefined ? '' : `: ${score.reasoning}`}`
+  )
+  const errored = firstPerCheck(counted.filter((score) => score.error !== undefined)).map(
+    (score) => `${score.name} errored: ${score.error}`
+  )
+  return { code: 2, message: [...failed, ...errored].join('\n') }
+}
+
+const text = (value: unknown): string => (typeof value === 'string' ? value : (JSON.stringify(value) ?? ''))
+
+const conversation = (trial: Trial): Record<string, unknown> => {
+  const messages = trial.turns.flatMap((turn) => [
+    { role: 'user', parts: [{ type: 'text', content: text(turn.user) }] },
+    { role: 'assistant', parts: [{ type: 'text', content: text(turn.reply) }] }
+  ])
+  const last = messages.at(-1)
+  return last === undefined ? {} : { 'gen_ai.input.messages': messages.slice(0, -1), 'gen_ai.output.messages': [last] }
+}
+
+const auditSpans = (trial: Trial, traceId: string, rootId: string, ids: Set<string>) => {
+  const records = new Map(trial.audit.map((record) => [record.id, record]))
+  const faults = new Map(trial.faults.map((fault) => [fault.auditId, fault.kind]))
+  return toolCalls(trial)
+    .filter((call) => call.from === 'audit')
+    .flatMap((call) => {
+      const record = records.get(call.id)
+      if (record === undefined) {
+        return []
+      }
+      return [
+        {
+          traceId,
+          spanId: spanId(`audit/${record.id}`),
+          parentSpanId: record.spanId !== undefined && ids.has(record.spanId) ? spanId(record.spanId) : rootId,
+          name: `execute_tool ${call.tool}`,
+          kind: 1,
+          startTimeUnixNano: nanos(record.ts),
+          endTimeUnixNano: nanos(record.ts + (record.durationMs ?? 0)),
+          attributes: attributes({
+            'gen_ai.operation.name': 'execute_tool',
+            'gen_ai.tool.name': call.tool,
+            'gen_ai.tool.call.arguments': call.args,
+            'gen_ai.tool.call.result': record.output,
+            ...(record.op === 'tools/call' ? { 'mcp.method.name': record.op } : {}),
+            'engram.audit.source': record.source,
+            'engram.replayed': record.replayed,
+            'engram.fault': faults.get(record.id)
+          }),
+          ...(record.error === undefined ? {} : { status: { code: 2, message: record.error } })
+        }
+      ]
+    })
+}
+
+export const traceIdOf = (trial: Trial): string => contentHash(['trace', trial.runId, trial.id]).slice(0, 32)
+
+export const trialRequest = (task: string, trial: Trial, record?: ScoreRecord, required: string[] = []): unknown => {
+  const traceId = traceIdOf(trial)
   const rootId = spanId(`${trial.id}/trial`)
   const spans = expandSpans(trial.trace)
   const ids = new Set(spans.map((span) => span.id))
-  const startMs = Math.min(...spans.map((span) => span.startMs), Number.POSITIVE_INFINITY)
-  const rootStart = Number.isFinite(startMs) ? startMs : 0
+  const starts = [...spans.map((span) => span.startMs), ...trial.audit.map((entry) => entry.ts)]
+  const rootStart = starts.length === 0 ? 0 : Math.min(...starts)
   const rootEnd = Math.max(rootStart + trial.latencyMs, ...spans.map((span) => span.endMs))
   const root = {
     traceId,
@@ -114,6 +184,8 @@ export const trialRequest = (task: string, trial: Trial, record?: ScoreRecord): 
     startTimeUnixNano: nanos(rootStart),
     endTimeUnixNano: nanos(rootEnd),
     attributes: attributes({
+      'gen_ai.operation.name': 'invoke_agent',
+      ...conversation(trial),
       'engram.run.id': trial.runId,
       'engram.trial.id': trial.id,
       'engram.case.id': trial.caseId,
@@ -125,7 +197,7 @@ export const trialRequest = (task: string, trial: Trial, record?: ScoreRecord): 
       'engram.cost_usd': trial.costUsd
     }),
     events: (record?.scores ?? []).map((score) => scoreEvent(score, rootEnd)),
-    status: trial.status === 'ok' ? { code: 0 } : { code: 2, message: trial.status }
+    status: outcome(trial, record, required)
   }
   const children = spans.map((span) => {
     const { name, values } = spanAttributes(span)
@@ -146,7 +218,9 @@ export const trialRequest = (task: string, trial: Trial, record?: ScoreRecord): 
     resourceSpans: [
       {
         resource: { attributes: attributes({ 'service.name': task }) },
-        scopeSpans: [{ scope: { name: 'engram' }, spans: [root, ...children] }]
+        scopeSpans: [
+          { scope: { name: 'engram' }, spans: [root, ...children, ...auditSpans(trial, traceId, rootId, ids)] }
+        ]
       }
     ]
   }
