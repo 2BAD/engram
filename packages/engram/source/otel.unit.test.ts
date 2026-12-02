@@ -150,6 +150,35 @@ describe('genAiSpans', () => {
     ])
   })
 
+  it('keeps the MCP attributes of a tool call', () => {
+    const [tool] = genAiSpans({
+      spans: [
+        {
+          traceId: 't',
+          spanId: 's',
+          name: 'tools/call get_order',
+          startMs: 0,
+          endMs: 1,
+          resource: {},
+          attributes: {
+            'gen_ai.operation.name': 'execute_tool',
+            'gen_ai.tool.name': 'get_order',
+            'mcp.method.name': 'tools/call',
+            'mcp.session.id': 'session-1',
+            'network.transport': 'pipe'
+          }
+        }
+      ],
+      events: []
+    })
+    expect(tool).toMatchObject({
+      kind: 'tool',
+      name: 'get_order',
+      attributes: { 'mcp.method.name': 'tools/call', 'mcp.session.id': 'session-1' }
+    })
+    expect(tool?.attributes).not.toHaveProperty('network.transport')
+  })
+
   it('reads the cache write attribute under either name', () => {
     expect(models('claude-agent-sdk').map((span) => span.usage)).toContainEqual({
       input: 2,

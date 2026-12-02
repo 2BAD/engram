@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `calledWith` predicates now receive the case as a second argument
 - Added the `version` option to tool and output text checks
 - Spans now keep GenAI request parameters, system instructions and tool definitions in `attributes`
+- Spans from OpenTelemetry now keep MCP attributes such as `mcp.method.name` and `mcp.session.id`
 - `fromTraces` now reads GenAI message events, such as those of the official OpenAI instrumentation
 - `commandSubject` now records the OpenTelemetry GenAI traces the program sends
 - Added `engram export` to write runs as OpenTelemetry GenAI traces or send them to a trace viewer
@@ -37,6 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Model spans now store messages in the OpenTelemetry GenAI format
 
 ### Removed
+
+- Removed the unused `tool` field from trace spans. Audit records keep the source of each tool call.
 
 ## [0.1.2] - 2026-11-30
 

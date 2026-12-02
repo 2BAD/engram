@@ -443,7 +443,12 @@ const jsonAttributes = new Set(['gen_ai.system_instructions', 'gen_ai.tool.defin
 
 const extraAttributes = (attributes: Record<string, unknown>): Record<string, unknown> | undefined => {
   const kept = Object.entries(attributes)
-    .filter(([key]) => key.startsWith('gen_ai.') && !mappedAttributes.has(key) && !key.startsWith('gen_ai.usage.'))
+    .filter(
+      ([key]) =>
+        (key.startsWith('gen_ai.') || key.startsWith('mcp.')) &&
+        !mappedAttributes.has(key) &&
+        !key.startsWith('gen_ai.usage.')
+    )
     .map(([key, value]) => [key, jsonAttributes.has(key) ? parseJson(value) : value])
   return kept.length === 0 ? undefined : Object.fromEntries(kept)
 }

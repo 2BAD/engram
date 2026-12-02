@@ -25,8 +25,7 @@ const trial = {
       kind: 'tool',
       name: 'refund',
       startMs: 5,
-      endMs: 9,
-      tool: { source: 'mcp', server: 'billing' }
+      endMs: 9
     }
   ],
   audit: [{ id: 'a1', source: 'billing', ts: 6, op: 'refund', input: { amount: 10 }, spanId: 's2' }],

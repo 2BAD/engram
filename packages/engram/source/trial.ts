@@ -1,7 +1,5 @@
 import { z } from 'zod'
 
-export const toolSourceSchema = z.enum(['mcp', 'local', 'http'])
-
 export const usageSchema = z.object({
   input: z.int().nonnegative(),
   output: z.int().nonnegative(),
@@ -17,9 +15,6 @@ export const spanSchema = z.object({
   startMs: z.number(),
   endMs: z.number(),
   turn: z.int().nonnegative().optional(),
-  tool: z
-    .object({ source: toolSourceSchema, server: z.string().optional(), replayed: z.boolean().optional() })
-    .optional(),
   usage: usageSchema.optional(),
   input: z.unknown().optional(),
   output: z.unknown().optional(),
