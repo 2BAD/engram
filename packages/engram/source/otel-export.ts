@@ -1,7 +1,7 @@
 import { contentHash } from '~/hash.ts'
 import { expandSpans } from '~/model.ts'
 import type { ScoreRecord } from '~/store.ts'
-import { toolCalls } from '~/tools.ts'
+import { type ToolCall, toolCalls } from '~/tools.ts'
 import type { Span, Trial } from '~/trial.ts'
 
 type AnyValue = { stringValue: string } | { intValue: string } | { doubleValue: number } | { boolValue: boolean }
@@ -132,38 +132,31 @@ const conversation = (trial: Trial): Record<string, unknown> => {
 }
 
 const auditSpans = (trial: Trial, traceId: string, rootId: string, ids: Set<string>) => {
-  const records = new Map(trial.audit.map((record) => [record.id, record]))
   const faults = new Map(trial.faults.map((fault) => [fault.auditId, fault.kind]))
-  return toolCalls(trial)
-    .filter((call) => call.from === 'audit')
-    .flatMap((call) => {
-      const record = records.get(call.id)
-      if (record === undefined) {
-        return []
-      }
-      return [
-        {
-          traceId,
-          spanId: spanId(`audit/${record.id}`),
-          parentSpanId: record.spanId !== undefined && ids.has(record.spanId) ? spanId(record.spanId) : rootId,
-          name: `execute_tool ${call.tool}`,
-          kind: 1,
-          startTimeUnixNano: nanos(record.ts),
-          endTimeUnixNano: nanos(record.ts + (record.durationMs ?? 0)),
-          attributes: attributes({
-            'gen_ai.operation.name': 'execute_tool',
-            'gen_ai.tool.name': call.tool,
-            'gen_ai.tool.call.arguments': call.args,
-            'gen_ai.tool.call.result': record.output,
-            ...(record.op === 'tools/call' ? { 'mcp.method.name': record.op } : {}),
-            'engram.audit.source': record.source,
-            'engram.replayed': record.replayed,
-            'engram.fault': faults.get(record.id)
-          }),
-          ...(record.error === undefined ? {} : { status: { code: 2, message: record.error } })
-        }
-      ]
-    })
+  const calls = trial.audit.length === 0 ? [] : toolCalls(trial)
+  return trial.audit.map((record, index) => {
+    const call = calls[index] as ToolCall
+    return {
+      traceId,
+      spanId: spanId(`audit/${record.id}`),
+      parentSpanId: record.spanId !== undefined && ids.has(record.spanId) ? spanId(record.spanId) : rootId,
+      name: `execute_tool ${call.tool}`,
+      kind: 1,
+      startTimeUnixNano: nanos(record.ts),
+      endTimeUnixNano: nanos(record.ts + (record.durationMs ?? 0)),
+      attributes: attributes({
+        'gen_ai.operation.name': 'execute_tool',
+        'gen_ai.tool.name': call.tool,
+        'gen_ai.tool.call.arguments': call.args,
+        'gen_ai.tool.call.result': record.output,
+        ...(record.op === 'tools/call' ? { 'mcp.method.name': record.op } : {}),
+        'engram.audit.source': record.source,
+        'engram.replayed': record.replayed,
+        'engram.fault': faults.get(record.id)
+      }),
+      ...(record.error === undefined ? {} : { status: { code: 2, message: record.error } })
+    }
+  })
 }
 
 export const traceIdOf = (trial: Trial): string => contentHash(['trace', trial.runId, trial.id]).slice(0, 32)

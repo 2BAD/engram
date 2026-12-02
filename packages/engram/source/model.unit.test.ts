@@ -126,6 +126,109 @@ describe('createRecorder', () => {
     ])
   })
 
+  it('converts files, reasoning, tool calls and tool results in the prompt and the output', async () => {
+    const spans: Span[] = []
+    const recorder = createRecorder((span) => spans.push(span))
+    const base = new MockLanguageModelV4({
+      supportedUrls: { 'application/pdf': [/^https:\/\//] },
+      doGenerate: {
+        content: [
+          { type: 'reasoning', text: 'The order is open.' },
+          { type: 'text', text: 'Refunded.' }
+        ],
+        finishReason,
+        usage,
+        warnings: []
+      }
+    })
+    await generateText({
+      model: wrapLanguageModel({ model: base, middleware: recorder.middlewareFor('mock:model') }),
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: 'Refund this.' },
+            { type: 'file', data: new Uint8Array([1, 2, 3]), mediaType: 'image/png' },
+            { type: 'file', data: new URL('https://example.com/receipt.pdf'), mediaType: 'application/pdf' }
+          ]
+        },
+        {
+          role: 'assistant',
+          content: [
+            { type: 'reasoning', text: 'Look it up first.' },
+            { type: 'tool-call', toolCallId: 'c1', toolName: 'lookup', input: { id: 'A-1' } }
+          ]
+        },
+        {
+          role: 'tool',
+          content: [
+            {
+              type: 'tool-result',
+              toolCallId: 'c1',
+              toolName: 'lookup',
+              output: { type: 'json', value: { status: 'open' } }
+            }
+          ]
+        }
+      ]
+    })
+    expect(spans[0]?.input).toEqual([
+      {
+        role: 'user',
+        parts: [
+          { type: 'text', content: 'Refund this.' },
+          { type: 'blob', mime_type: 'image/png', content: 'AQID' },
+          { type: 'uri', mime_type: 'application/pdf', uri: 'https://example.com/receipt.pdf' }
+        ]
+      },
+      {
+        role: 'assistant',
+        parts: [
+          { type: 'reasoning', content: 'Look it up first.' },
+          { type: 'tool_call', id: 'c1', name: 'lookup', arguments: { id: 'A-1' } }
+        ]
+      },
+      { role: 'tool', parts: [{ type: 'tool_call_response', id: 'c1', response: { status: 'open' } }] }
+    ])
+    expect(spans[0]?.output).toEqual([
+      {
+        role: 'assistant',
+        parts: [
+          { type: 'reasoning', content: 'The order is open.' },
+          { type: 'text', content: 'Refunded.' }
+        ],
+        finish_reason: 'stop'
+      }
+    ])
+  })
+
+  it('records tool calls from a stream', async () => {
+    const spans: Span[] = []
+    const recorder = createRecorder((span) => spans.push(span))
+    const base = new MockLanguageModelV4({
+      doStream: {
+        stream: convertArrayToReadableStream([
+          { type: 'stream-start', warnings: [] },
+          { type: 'tool-call', toolCallId: 'c1', toolName: 'lookup', input: '{"id":"A-1"}' },
+          { type: 'finish', finishReason: { unified: 'tool-calls', raw: 'tool_use' }, usage }
+        ])
+      }
+    })
+    const result = streamText({
+      model: wrapLanguageModel({ model: base, middleware: recorder.middlewareFor('mock:model') }),
+      prompt: 'x',
+      tools: { lookup: tool({ inputSchema: z.object({ id: z.string() }) }) }
+    })
+    await result.consumeStream()
+    expect(spans[0]?.output).toEqual([
+      {
+        role: 'assistant',
+        parts: [{ type: 'tool_call', id: 'c1', name: 'lookup', arguments: { id: 'A-1' } }],
+        finish_reason: 'tool_call'
+      }
+    ])
+  })
+
   it('counts retries and records failed calls', async () => {
     const spans: Span[] = []
     const recorder = createRecorder((span) => spans.push(span))

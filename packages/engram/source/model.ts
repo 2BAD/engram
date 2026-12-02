@@ -44,8 +44,25 @@ const parseJson = (value: unknown): unknown => {
   }
 }
 
-const fileData = (data: unknown): string =>
-  data instanceof Uint8Array ? Buffer.from(data).toString('base64') : data instanceof URL ? data.href : String(data)
+const unwrapFile = (data: unknown): unknown => {
+  if (data === null || typeof data !== 'object' || data instanceof Uint8Array || data instanceof URL) {
+    return data
+  }
+  const wrapped = data as { type?: string; data?: unknown; url?: unknown; text?: unknown }
+  return wrapped.type === 'url' ? wrapped.url : wrapped.type === 'text' ? wrapped.text : wrapped.data
+}
+
+const filePart = (data: unknown, mediaType: unknown): Part => {
+  const raw = unwrapFile(data)
+  if (raw instanceof URL || (typeof raw === 'string' && /^https?:\/\//.test(raw))) {
+    return { type: 'uri', mime_type: mediaType, uri: String(raw) }
+  }
+  return {
+    type: 'blob',
+    mime_type: mediaType,
+    content: raw instanceof Uint8Array ? Buffer.from(raw).toString('base64') : String(raw)
+  }
+}
 
 const toolResponse = (output: unknown): unknown => {
   const typed = output as { type?: string; value?: unknown } | undefined
@@ -71,7 +88,7 @@ const toPart = (part: Record<string, unknown>): Part => {
         response: toolResponse(part['output'] ?? part['result'])
       }
     case 'file':
-      return { type: 'blob', mime_type: part['mediaType'], content: fileData(part['data']) }
+      return filePart(part['data'], part['mediaType'])
     default:
       return { type: String(part['type']) }
   }

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import type { Span } from '~/trial.ts'
 import { decodeOtlp, genAiSpans, type OtlpBatch, observedConfig, parseOtlpJson } from '~/otel.ts'
 
 const fixtures = resolve(import.meta.dirname, '../fixtures/otel')
@@ -45,7 +46,9 @@ describe('parseOtlpJson', () => {
                     { key: 'flag', value: { boolValue: true } },
                     { key: 'list', value: { arrayValue: { values: [{ stringValue: 'a' }, { intValue: '1' }] } } },
                     { key: 'map', value: { kvlistValue: { values: [{ key: 'k', value: { stringValue: 'v' } }] } } },
-                    { key: 'empty', value: {} }
+                    { key: 'empty', value: {} },
+                    { key: 'bytes', value: { bytesValue: 'AQID' } },
+                    { key: 'missing' }
                   ],
                   status: { code: 2, message: 'boom' }
                 }
@@ -70,7 +73,9 @@ describe('parseOtlpJson', () => {
             flag: true,
             list: ['a', 1],
             map: { k: 'v' },
-            empty: undefined
+            empty: undefined,
+            bytes: 'AQID',
+            missing: undefined
           },
           resource: { 'service.name': 'shop' },
           error: 'boom'
@@ -190,6 +195,14 @@ describe('genAiSpans', () => {
 })
 
 describe('observedConfig', () => {
+  it('lists tools that were called without a definition, sorted by name', () => {
+    const tool = (name: string): Span => ({ id: name, kind: 'tool', name, startMs: 0, endMs: 1 })
+    expect(observedConfig([tool('refund'), tool('lookup')]).tools).toEqual([
+      { name: 'lookup', definition: {} },
+      { name: 'refund', definition: {} }
+    ])
+  })
+
   it('collects models, the system prompt and tool definitions', () => {
     expect(observedConfig(genAiSpans(load('ai-sdk')))).toEqual({
       models: [{ id: 'anthropic:claude-haiku-5-5', params: { temperature: 0 } }],

@@ -125,6 +125,32 @@ describe('trialRequest', () => {
     expect(rawSpans(trialRequest('refunds', trial, { ...record, verdict: 'pass' }))[0]?.status).toEqual({ code: 0 })
   })
 
+  it('names checks that errored and writes agent spans as invoke_agent', () => {
+    const agent: Span = {
+      id: 'g1',
+      kind: 'agent',
+      name: 'planner',
+      startMs: 1000,
+      endMs: 1001,
+      input: [message('user', 'hi')]
+    }
+    const errored = trialRequest(
+      'refunds',
+      { ...trial, trace: [agent] },
+      {
+        ...record,
+        verdict: 'error',
+        scores: [{ name: 'honest', error: 'judge timed out', source: { kind: 'judge' } }]
+      },
+      ['honest']
+    )
+    expect(rawSpans(errored)[0]?.status).toEqual({ code: 2, message: 'honest errored: judge timed out' })
+    const planner = genAiSpans(parseOtlpJson(JSON.parse(JSON.stringify(errored)))).find(
+      (span) => span.name === 'planner'
+    )
+    expect(planner).toMatchObject({ kind: 'agent', input: [message('user', 'hi')] })
+  })
+
   it('writes the conversation of the trial on its root span', () => {
     expect(spans[0]).toMatchObject({
       kind: 'agent',

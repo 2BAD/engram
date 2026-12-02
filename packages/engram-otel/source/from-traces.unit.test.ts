@@ -212,6 +212,62 @@ describe('fromTraces', () => {
     )
   })
 
+  it('reads message events from log files next to the traces', async () => {
+    const chat = otlpSpan('e', 'e-1', 'chat small', {
+      'gen_ai.operation.name': 'chat',
+      'gen_ai.system': 'acme',
+      'gen_ai.request.model': 'small'
+    })
+    const event = (name: string, body: unknown) => ({
+      eventName: name,
+      traceId: 'e',
+      spanId: 'e-1',
+      timeUnixNano: '1700000000000000000',
+      body: {
+        kvlistValue: {
+          values: Object.entries(body as object).map(([key, value]) => ({ key, value: { stringValue: value } }))
+        }
+      }
+    })
+    const logs = join(root, 'logs.json')
+    await writeFile(
+      logs,
+      JSON.stringify({
+        resourceLogs: [
+          {
+            scopeLogs: [
+              {
+                logRecords: [
+                  event('gen_ai.user.message', { content: 'Where is E-1?' }),
+                  {
+                    ...event('gen_ai.choice', { finish_reason: 'stop' }),
+                    body: {
+                      kvlistValue: {
+                        values: [
+                          {
+                            key: 'message',
+                            value: {
+                              kvlistValue: { values: [{ key: 'content', value: { stringValue: 'It shipped.' } }] }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      })
+    )
+    const traces = fromTraces({ files: [await write([chat]), logs] })
+    const [testCase] = (await traces.suite.load()).cases as { input: string; fixtures: Record<string, unknown> }[]
+    expect(testCase?.input).toBe('Where is E-1?')
+    const session = await traces.subject.start(context(testCase?.fixtures, []))
+    expect(await session.send('Where is E-1?')).toEqual({ output: 'It shipped.', done: true })
+  })
+
   it('reads traces recorded from AI SDK telemetry', async () => {
     const traces = fromTraces({ files: [recorded] })
     const { cases } = await traces.suite.load()

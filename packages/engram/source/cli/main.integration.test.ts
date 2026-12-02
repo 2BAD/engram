@@ -248,7 +248,7 @@ describe('engram cli', () => {
       request.on('data', (chunk: Buffer) => chunks.push(chunk))
       request.on('end', () => {
         received.push({ headers: request.headers, body: Buffer.concat(chunks) })
-        response.writeHead(200).end()
+        response.writeHead(request.url?.startsWith('/broken/') === true ? 500 : 200).end()
       })
     })
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
@@ -262,6 +262,8 @@ describe('engram cli', () => {
       expect(received[0]?.headers).toMatchObject({ authorization: 'Basic abc', 'x-team': 'evals' })
       const batch = decodeOtlp(received[0]?.body ?? Buffer.alloc(0), 'application/x-protobuf', 'traces')
       expect(batch.spans.find((span) => span.name === 'trial greet')?.traceId).toBe(line?.slice(0, 32))
+      expect(await engram(['export', '@', '--endpoint', `${url}/broken`])).toBe(1)
+      expect(err.at(-1)).toBe(`engram: ${url}/broken/v1/traces answered 500 Internal Server Error`)
     } finally {
       delete process.env['OTEL_EXPORTER_OTLP_HEADERS']
       server.close()
