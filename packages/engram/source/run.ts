@@ -19,6 +19,7 @@ import {
   writeRunCases,
   writeScoreSetMeta
 } from '~/store.ts'
+import { observedConfig } from '~/otel.ts'
 import type { SuiteCase } from '~/suite.ts'
 import type { AuditRecord, Fault, SnapshotRef, Span, Trial, Usage } from '~/trial.ts'
 import type { Response, TaskInfo, TrialEvent } from '~/worker/protocol.ts'
@@ -279,7 +280,7 @@ const prepare = async (
   }
   const git = await gitState(options.root)
   const meta: RunMeta = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     id: newRunId(),
     task: options.task,
     ...(options.label === undefined ? {} : { label: options.label }),
@@ -334,7 +335,17 @@ export const executeRun = async (options: RunOptions): Promise<{ meta: RunMeta; 
   await Promise.all(Array.from({ length: options.pool.size }, runner))
   const stopped = queue.length > 0 ? { stoppedReason: 'max_cost' as const, skipped: queue.length } : {}
   const { stoppedReason: _, skipped: __, ...base } = meta
-  return { meta: await completeRun(runDir, { ...base, ...stopped }), trials: ran }
+  const trials = await readTrials(runDir)
+  const observed = Object.fromEntries(
+    Object.entries(meta.subjects).map(([variant, described]) => [
+      variant,
+      {
+        ...described,
+        ...observedConfig(trials.filter((trial) => trial.variant === variant).flatMap((trial) => trial.trace))
+      }
+    ])
+  )
+  return { meta: await completeRun(runDir, { ...base, ...stopped, subjects: observed }), trials: ran }
 }
 
 export type ScoreResult = {

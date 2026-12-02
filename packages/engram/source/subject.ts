@@ -1,5 +1,5 @@
 import type { LanguageModel, ToolSet } from 'ai'
-import type { SystemConfig } from '~/system-config.ts'
+import type { SubjectDescription } from '~/system-config.ts'
 import type { AuditRecord, Span } from '~/trial.ts'
 
 export type TrialContext<Input> = {
@@ -25,15 +25,15 @@ export type Session<Output> = {
 }
 
 export type Subject<Input, Output> = {
-  describe: () => SystemConfig
+  describe?: () => SubjectDescription
   start: (ctx: TrialContext<Input>) => Promise<Session<Output>>
 }
 
 export const fromFunction = <Input, Output>(
-  describe: () => SystemConfig,
-  run: (ctx: TrialContext<Input>) => Promise<Output>
+  run: (ctx: TrialContext<Input>) => Promise<Output>,
+  describe?: () => SubjectDescription
 ): Subject<Input, Output> => ({
-  describe,
+  ...(describe === undefined ? {} : { describe }),
   start: async (ctx) => ({
     send: async () => ({ output: await run(ctx), done: true }),
     close: async () => {}

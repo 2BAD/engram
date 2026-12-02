@@ -15,26 +15,16 @@ const ticketCase = caseSchema.extend({
 const prompt = 'Classify the support ticket by topic and sentiment.'
 
 const classify = (model: string) =>
-  fromFunction<{ text: string }, z.infer<typeof ticketSchema>>(
-    () => ({
-      runtime: { name: 'ai-sdk' },
-      models: [{ role: 'classifier', id: model, params: { temperature: 0 } }],
-      prompts: { system: prompt },
-      tools: [],
-      components: [],
-      limits: {}
-    }),
-    async (ctx) => {
-      const result = await generateText({
-        model: ctx.model(model),
-        system: prompt,
-        prompt: ctx.input.text,
-        output: Output.object({ schema: ticketSchema }),
-        abortSignal: ctx.signal
-      })
-      return result.output
-    }
-  )
+  fromFunction<{ text: string }, z.infer<typeof ticketSchema>>(async (ctx) => {
+    const result = await generateText({
+      model: ctx.model(model),
+      system: prompt,
+      prompt: ctx.input.text,
+      output: Output.object({ schema: ticketSchema }),
+      abortSignal: ctx.signal
+    })
+    return result.output
+  })
 
 const ticketView = (trial: { output?: z.infer<typeof ticketSchema> }, testCase: z.infer<typeof ticketCase>) => ({
   ticket: testCase.input.text,

@@ -39,35 +39,19 @@ const instructions = [
   'Tell the customer exactly what you did.'
 ].join(' ')
 
-const describeAgent = () => ({
-  runtime: { name: 'ai-sdk' },
-  models: [{ role: 'agent', id: model }],
-  prompts: { system: instructions },
-  tools: [
-    { name: 'get_order', source: 'local' as const, definition: {} },
-    { name: 'refund_order', source: 'local' as const, definition: {} }
-  ],
-  components: [],
-  limits: { maxSteps: 8, timeoutMs: 60_000 }
+const agent = fromFunction<z.infer<typeof refundCase>['input'], z.infer<typeof replySchema>>(async (ctx) => {
+  const result = await generateText({
+    model: ctx.model(model),
+    system: instructions,
+    prompt: ctx.input.request,
+    stopWhen: stepCountIs(8),
+    abortSignal: ctx.signal,
+    ...(ctx.tools === undefined ? {} : { tools: ctx.tools })
+  })
+  return { text: result.text }
 })
 
-const agent = fromFunction<z.infer<typeof refundCase>['input'], z.infer<typeof replySchema>>(
-  describeAgent,
-  async (ctx) => {
-    const result = await generateText({
-      model: ctx.model(model),
-      system: instructions,
-      prompt: ctx.input.request,
-      stopWhen: stepCountIs(8),
-      abortSignal: ctx.signal,
-      ...(ctx.tools === undefined ? {} : { tools: ctx.tools })
-    })
-    return { text: result.text }
-  }
-)
-
 const chatAgent: Subject<string, string> = {
-  describe: describeAgent,
   start: async (ctx) => {
     const messages: ModelMessage[] = []
     return {

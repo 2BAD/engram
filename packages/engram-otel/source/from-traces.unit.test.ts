@@ -151,14 +151,11 @@ describe('fromTraces', () => {
     ])
     expect(spans[2]?.usage).toEqual({ input: 50, output: 10, cacheRead: 30, cacheWrite: 20 })
     expect(spans[3]).toMatchObject({ input: { id: 'A-1' }, output: { ok: true } })
-    expect(traces.subject.describe()).toEqual({
-      runtime: { name: 'shop', version: '2.0' },
-      models: [{ role: 'agent', id: 'acme:small' }],
-      prompts: { system: 'Be helpful.' },
-      tools: [{ name: 'lookup', source: 'local', definition: { type: 'function', name: 'lookup' } }],
-      components: [],
-      limits: {}
+    expect(spans[2]?.attributes).toEqual({
+      'gen_ai.system_instructions': [{ type: 'text', content: 'Be helpful.' }],
+      'gen_ai.tool.definitions': [{ type: 'function', name: 'lookup' }]
     })
+    expect(traces.subject.describe?.()).toEqual({ runtime: { name: 'shop', version: '2.0' } })
   })
 
   it('skips and counts incomplete traces, broken conversations and traces without a GenAI call', async () => {
@@ -222,10 +219,6 @@ describe('fromTraces', () => {
     expect(
       cases.map((testCase) => (testCase as { scenario?: { maxTurns: number } }).scenario?.maxTurns ?? 1).toSorted()
     ).toEqual([1, 2, 2, 2])
-    expect(traces.subject.describe()).toMatchObject({
-      runtime: { name: 'shop-support', version: '1.4.0' },
-      models: [{ role: 'agent', id: 'anthropic:claude-haiku-5-5' }],
-      tools: [{ name: 'get_order' }, { name: 'refund_order' }]
-    })
+    expect(traces.subject.describe?.()).toEqual({ runtime: { name: 'shop-support', version: '1.4.0' } })
   })
 })

@@ -163,12 +163,11 @@ describe('genAiSpans', () => {
 describe('observedConfig', () => {
   it('collects models, the system prompt and tool definitions', () => {
     expect(observedConfig(genAiSpans(load('ai-sdk')))).toEqual({
-      models: [{ role: 'agent', id: 'anthropic:claude-haiku-5-5' }],
+      models: [{ id: 'anthropic:claude-haiku-5-5', params: { temperature: 0 } }],
       prompts: { system: 'You are a support agent. Use tools.' },
       tools: [
         {
           name: 'get_order',
-          source: 'local',
           definition: expect.objectContaining({ name: 'get_order', description: 'Look up an order by id.' })
         }
       ]

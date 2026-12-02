@@ -76,14 +76,10 @@ describe('toolSelectionSubject', () => {
     })
   })
 
-  it('describes its model, prompt and description overrides', () => {
-    const subject = toolSelectionSubject({ server, model: 'a:b', system: 'pick', descriptions: { x: 'y' } })
-    expect(subject.describe()).toMatchObject({
-      models: [{ role: 'selector', id: 'a:b' }],
-      prompts: { system: 'pick' },
-      components: [{ kind: 'tool-descriptions' }]
-    })
-    expect(toolSelectionSubject({ server, model: 'a:b' }).describe().components).toEqual([])
+  it('describes its description overrides', () => {
+    const subject = toolSelectionSubject({ server, model: 'a:b', descriptions: { x: 'y' } })
+    expect(subject.describe?.().components).toMatchObject([{ kind: 'tool-descriptions' }])
+    expect(toolSelectionSubject({ server, model: 'a:b' }).describe?.().components).toEqual([])
   })
 
   it('approximates tokens from serialized size', () => {

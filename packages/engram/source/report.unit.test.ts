@@ -8,7 +8,7 @@ import type { Trial } from '~/trial.ts'
 
 const config = {
   runtime: { name: 'agent', version: '1' },
-  models: [{ role: 'agent', id: 'a:small' }],
+  models: [{ id: 'a:small' }],
   prompts: {},
   tools: [],
   components: [],
@@ -16,7 +16,7 @@ const config = {
 }
 
 const meta: RunMeta = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   id: 'r1',
   task: 'refunds',
   label: 'nightly',
@@ -28,7 +28,7 @@ const meta: RunMeta = {
   cases: ['a', 'b', 'c'].map((id) => ({ id, inputHash: id, labelHash: id, tags: id === 'a' ? ['critical'] : [] })),
   subjects: {
     base: config,
-    next: { ...config, models: [{ role: 'agent', id: 'a:large' }], prompts: { system: 'x'.repeat(100) } }
+    next: { ...config, models: [{ id: 'a:large' }], prompts: { system: 'x'.repeat(100) } }
   },
   stoppedReason: 'max_cost',
   skipped: 2

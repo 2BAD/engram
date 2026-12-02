@@ -1,4 +1,4 @@
-import { contentHash, type Subject, type SystemConfig } from '@2bad/engram'
+import { contentHash, type Subject, type SubjectDescription } from '@2bad/engram'
 import { generateText, jsonSchema, type ToolSet, tool } from 'ai'
 import type { McpServer } from '~/client.ts'
 import type { Recording } from '~/recording.ts'
@@ -20,16 +20,12 @@ export const approximateTokens = (value: unknown): number => Math.ceil((JSON.str
 
 export const toolSelectionSubject = (options: ToolSelectionOptions): Subject<{ request: string }, ToolSelection> => {
   const system = options.system ?? defaultSystem
-  const describe = (): SystemConfig => ({
+  const describe = (): SubjectDescription => ({
     runtime: { name: 'engram-mcp tool selection' },
-    models: [{ role: 'selector', id: options.model }],
-    prompts: { system },
-    tools: [],
     components:
       options.descriptions === undefined
         ? []
-        : [{ kind: 'tool-descriptions', name: 'overrides', hash: contentHash(options.descriptions) }],
-    limits: {}
+        : [{ kind: 'tool-descriptions', name: 'overrides', hash: contentHash(options.descriptions) }]
   })
   return {
     describe,

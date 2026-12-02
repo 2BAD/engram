@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { caseSchema, hashCase } from '~/case.ts'
 import { executeRun, scoreRun, selectCases, trialSeed } from '~/run.ts'
-import { readRunCases, readTrials, writeMeta } from '~/store.ts'
+import { readMeta, readRunCases, readTrials, writeMeta } from '~/store.ts'
 import { createPool, type Pool } from '~/worker/supervisor.ts'
 
 const repo = resolve(import.meta.dirname, '..')
@@ -167,6 +167,18 @@ describe('model limits and budgets', () => {
     expect(calls).toHaveLength(4)
     const overlaps = calls.slice(1).filter((call, index) => call.startMs < (calls[index]?.endMs ?? 0))
     expect(overlaps).toEqual([])
+  })
+
+  it('stores the models, parameters and prompts each variant used', async () => {
+    const { meta } = await executeRun({ pool: open('models.config.ts'), root, runsDir, task: 'models' })
+    expect(meta.subjects['callsModel']).toEqual({
+      models: [{ id: 'mock:slow', params: { temperature: 0 } }],
+      prompts: { system: 'Reply briefly.' },
+      tools: [],
+      components: [],
+      limits: {}
+    })
+    expect((await readMeta(join(runsDir, meta.id))).subjects).toEqual(meta.subjects)
   })
 
   it('stops starting trials once the budget is spent', async () => {

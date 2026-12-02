@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `outputContains` and `outputNotContains` now take the text first and the name in options. Write `outputContains(text, { name })`.
 - Runs stored by earlier versions no longer load. Rerun them.
 - Removed `ENGRAM_TRACE` from command subjects. Send OpenTelemetry traces instead.
+- `fromFunction` now takes the function first and an optional description second. Write `fromFunction(run, describe)`.
+- `describe` now returns only `runtime`, `components`, `limits` and `extra`. Remove models, prompts and tools from it.
 
 ### Added
 
@@ -29,6 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed `fromTraces` missing cache write tokens in traces from Claude Code and the Anthropic SDK
 
 ### Changed
+
+- Runs now record the models, request parameters, system prompt and tools of each variant from its calls
+- Model spans now store messages in the OpenTelemetry GenAI format
 
 ### Removed
 

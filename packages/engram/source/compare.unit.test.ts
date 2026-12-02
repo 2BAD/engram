@@ -8,7 +8,7 @@ import type { Trial } from '~/trial.ts'
 
 const config: SystemConfig = {
   runtime: { name: 'agent', version: '1' },
-  models: [{ role: 'agent', id: 'a:small' }],
+  models: [{ id: 'a:small' }],
   prompts: {},
   tools: [],
   components: [],
@@ -16,7 +16,7 @@ const config: SystemConfig = {
 }
 
 const meta = (id: string, subjects: Record<string, SystemConfig>, cases: [string, string][]): RunMeta => ({
-  schemaVersion: 1,
+  schemaVersion: 2,
   id,
   task: 't',
   createdAt: '2026-11-26T00:00:00.000Z',

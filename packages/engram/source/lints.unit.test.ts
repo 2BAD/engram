@@ -5,7 +5,7 @@ import type { RunMeta, ScoreRecord } from '~/store.ts'
 import type { Trial } from '~/trial.ts'
 
 const meta = (k: number, extra: Partial<RunMeta> = {}): RunMeta => ({
-  schemaVersion: 1,
+  schemaVersion: 2,
   id: 'r',
   task: 't',
   createdAt: '2026-11-26T00:00:00.000Z',
@@ -17,7 +17,7 @@ const meta = (k: number, extra: Partial<RunMeta> = {}): RunMeta => ({
   subjects: {
     base: {
       runtime: { name: 'agent' },
-      models: [{ role: 'agent', id: 'anthropic:claude-haiku-5-5' }],
+      models: [{ id: 'anthropic:claude-haiku-5-5' }],
       prompts: {},
       tools: [],
       components: [],

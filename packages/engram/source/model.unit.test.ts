@@ -1,7 +1,8 @@
-import { APICallError, generateText, RetryError, streamText, wrapLanguageModel } from 'ai'
+import { APICallError, generateText, RetryError, streamText, tool, wrapLanguageModel } from 'ai'
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test'
 import { describe, expect, it } from 'vitest'
-import { createRecorder, isInfraError, normalizeUsage } from '~/model.ts'
+import { z } from 'zod'
+import { createCompactor, createRecorder, isInfraError, normalizeUsage } from '~/model.ts'
 import type { Span } from '~/trial.ts'
 
 const usage = {
@@ -54,25 +55,45 @@ describe('isInfraError', () => {
 })
 
 describe('createRecorder', () => {
-  it('records one model span per call with new messages only', async () => {
+  it('records each call as GenAI messages with the system prompt, tools and request parameters', async () => {
     const spans: Span[] = []
     const recorder = createRecorder((span) => spans.push(span))
     const base = new MockLanguageModelV4({
       modelId: 'mock-model',
-      doGenerate: { content: [{ type: 'text', text: 'hi' }], finishReason, usage, warnings: [] }
+      doGenerate: {
+        content: [{ type: 'tool-call', toolCallId: 'c1', toolName: 'lookup', input: '{"id":"A-1"}' }],
+        finishReason: { unified: 'tool-calls', raw: 'tool_use' },
+        usage,
+        warnings: []
+      }
     })
     const model = wrapLanguageModel({ model: base, middleware: recorder.middlewareFor('mock:model') })
-    await generateText({ model, prompt: 'first' })
     await generateText({
       model,
-      messages: [
-        { role: 'user', content: 'first' },
-        { role: 'user', content: 'second' }
-      ]
+      system: 'Be brief.',
+      prompt: 'Where is A-1?',
+      temperature: 0.2,
+      tools: { lookup: tool({ description: 'Look up an order.', inputSchema: z.object({ id: z.string() }) }) }
     })
-    expect(spans).toHaveLength(2)
-    expect(spans[0]).toMatchObject({ kind: 'model', name: 'mock:model', usage: { input: 20, cacheRead: 80 } })
-    expect(spans[1]?.input).toMatchObject({ keep: 1, messages: [{ role: 'user' }] })
+    expect(spans).toHaveLength(1)
+    expect(spans[0]).toMatchObject({
+      kind: 'model',
+      name: 'mock:model',
+      usage: { input: 20, cacheRead: 80 },
+      input: [{ role: 'user', parts: [{ type: 'text', content: 'Where is A-1?' }] }],
+      output: [
+        {
+          role: 'assistant',
+          parts: [{ type: 'tool_call', id: 'c1', name: 'lookup', arguments: { id: 'A-1' } }],
+          finish_reason: 'tool_call'
+        }
+      ],
+      attributes: {
+        'gen_ai.request.temperature': 0.2,
+        'gen_ai.system_instructions': [{ type: 'text', content: 'Be brief.' }],
+        'gen_ai.tool.definitions': [{ type: 'function', name: 'lookup', description: 'Look up an order.' }]
+      }
+    })
   })
 
   it('records streamed calls when the stream finishes', async () => {
@@ -83,7 +104,8 @@ describe('createRecorder', () => {
         stream: convertArrayToReadableStream([
           { type: 'stream-start', warnings: [] },
           { type: 'text-start', id: 't' },
-          { type: 'text-delta', id: 't', delta: 'hello' },
+          { type: 'text-delta', id: 't', delta: 'hel' },
+          { type: 'text-delta', id: 't', delta: 'lo' },
           { type: 'text-end', id: 't' },
           { type: 'finish', finishReason, usage }
         ])
@@ -96,7 +118,9 @@ describe('createRecorder', () => {
     expect(await result.text).toBe('hello')
     expect(spans).toHaveLength(1)
     expect(spans[0]?.usage).toEqual({ input: 20, output: 15, cacheRead: 80, cacheWrite: 20 })
-    expect(spans[0]?.output).toHaveLength(3)
+    expect(spans[0]?.output).toEqual([
+      { role: 'assistant', parts: [{ type: 'text', content: 'hello' }], finish_reason: 'stop' }
+    ])
   })
 
   it('counts retries and records failed calls', async () => {
@@ -135,5 +159,36 @@ describe('createRecorder', () => {
     await expect(result.text).rejects.toThrow('No output generated')
     expect(recorder.retries()).toBe(0)
     expect(spans[0]?.error).toBe('status 400')
+  })
+})
+
+describe('createCompactor', () => {
+  const call = (messages: string[], system = 'Be brief.'): Span => ({
+    id: messages.join(),
+    kind: 'model',
+    name: 'mock:model',
+    startMs: 0,
+    endMs: 1,
+    input: messages.map((text) => ({ role: 'user', parts: [{ type: 'text', content: text }] })),
+    attributes: { 'gen_ai.system_instructions': [{ type: 'text', content: system }], 'gen_ai.request.seed': 1 }
+  })
+
+  it('keeps only new messages and changed instructions of each model', () => {
+    const compact = createCompactor()
+    const first = compact(call(['a']))
+    const second = compact(call(['a', 'b']))
+    const third = compact(call(['a', 'b', 'c'], 'Be thorough.'))
+    expect(first.input).toEqual({ keep: 0, messages: [{ role: 'user', parts: [{ type: 'text', content: 'a' }] }] })
+    expect(second.input).toEqual({ keep: 1, messages: [{ role: 'user', parts: [{ type: 'text', content: 'b' }] }] })
+    expect(second.attributes).toEqual({ 'gen_ai.request.seed': 1 })
+    expect(third.attributes?.['gen_ai.system_instructions']).toEqual([{ type: 'text', content: 'Be thorough.' }])
+  })
+
+  it('leaves other spans and other models alone', () => {
+    const compact = createCompactor()
+    compact(call(['a']))
+    expect(compact({ ...call(['a']), name: 'mock:other' }).input).toMatchObject({ keep: 0 })
+    const tool: Span = { id: 't', kind: 'tool', name: 'lookup', startMs: 0, endMs: 1, input: ['x'] }
+    expect(compact(tool)).toBe(tool)
   })
 })

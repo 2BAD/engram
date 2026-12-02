@@ -203,13 +203,9 @@ describe('skillSubject', () => {
       mode: 'on',
       model: 'claude-haiku-5-5',
       distractors: []
-    }).describe()
-    expect(config).toMatchObject({
-      runtime: { name: 'claude-agent-sdk' },
-      models: [{ id: 'anthropic:claude-haiku-5-5' }],
-      extra: { mode: 'on' }
-    })
-    expect(config.components.map((component) => component.name)).toEqual(['changelog'])
+    }).describe?.()
+    expect(config).toMatchObject({ runtime: { name: 'claude-agent-sdk' }, extra: { mode: 'on' } })
+    expect(config?.components?.map((component) => component.name)).toEqual(['changelog'])
   })
 
   it('rejects unknown targets and bad fixture files', async () => {

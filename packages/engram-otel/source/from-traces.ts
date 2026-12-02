@@ -1,4 +1,4 @@
-import { contentHash, type Subject, type SuiteSource, type SystemConfig } from '@2bad/engram'
+import { contentHash, type Subject, type SuiteSource } from '@2bad/engram'
 import { readOtlpFiles } from '~/otlp.ts'
 import { type Recorded, type RecordedTrial, type RecordedTurn, recordTraces } from '~/recorded.ts'
 
@@ -61,8 +61,7 @@ export const fromTraces = <Input = string, Output = string>(
           ? { ...recorded, trials }
           : {
               ...recorded,
-              trials: trials.map((trial) => ({ ...trial, turns: redactAll(trial.turns, redact) as RecordedTurn[] })),
-              config: redactAll(recorded.config, redact) as SystemConfig
+              trials: trials.map((trial) => ({ ...trial, turns: redactAll(trial.turns, redact) as RecordedTurn[] }))
             }
     }
     return loaded
@@ -92,7 +91,7 @@ export const fromTraces = <Input = string, Output = string>(
       }
     },
     subject: {
-      describe: () => load().config,
+      describe: () => load().description,
       start: async (ctx) => {
         const turns = recordedTurns(ctx.fixtures)
         let next = 0

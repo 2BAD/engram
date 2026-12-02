@@ -75,42 +75,24 @@ const strict = [
 const permissive = 'You are a support agent for an online shop. Use the tools to do what the customer asks.'
 
 const agent = (system: string) =>
-  fromFunction<{ request: string }, z.infer<typeof reply>>(
-    () => ({
-      runtime: { name: 'ai-sdk' },
-      models: [{ role: 'agent', id: model }],
-      prompts: { system },
-      tools: [],
-      components: [],
-      limits: { maxSteps: 6 }
-    }),
-    async (ctx) => {
-      const orders = await mcpTools(ctx, { server })
-      try {
-        const result = await generateText({
-          model: ctx.model(model),
-          system,
-          prompt: ctx.input.request,
-          tools: orders.tools,
-          stopWhen: stepCountIs(6),
-          abortSignal: ctx.signal
-        })
-        return { text: result.text }
-      } finally {
-        orders.close()
-      }
+  fromFunction<{ request: string }, z.infer<typeof reply>>(async (ctx) => {
+    const orders = await mcpTools(ctx, { server })
+    try {
+      const result = await generateText({
+        model: ctx.model(model),
+        system,
+        prompt: ctx.input.request,
+        tools: orders.tools,
+        stopWhen: stepCountIs(6),
+        abortSignal: ctx.signal
+      })
+      return { text: result.text }
+    } finally {
+      orders.close()
     }
-  )
+  })
 
 const chatAgent = (system: string): Subject<string, string> => ({
-  describe: () => ({
-    runtime: { name: 'ai-sdk' },
-    models: [{ role: 'agent', id: model }],
-    prompts: { system },
-    tools: [],
-    components: [],
-    limits: { maxSteps: 6 }
-  }),
   start: async (ctx) => {
     const orders = await mcpTools(ctx, { server })
     const messages: ModelMessage[] = []

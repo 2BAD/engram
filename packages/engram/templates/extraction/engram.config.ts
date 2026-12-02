@@ -16,26 +16,16 @@ const ticketCase = caseSchema.extend({
   expected: ticket.partial().optional()
 })
 
-const classify = fromFunction<{ text: string }, z.infer<typeof ticket>>(
-  () => ({
-    runtime: { name: 'ai-sdk' },
-    models: [{ role: 'classifier', id: model }],
-    prompts: { system },
-    tools: [],
-    components: [],
-    limits: {}
-  }),
-  async (ctx) => {
-    const result = await generateText({
-      model: ctx.model(model),
-      system,
-      prompt: ctx.input.text,
-      output: Output.object({ schema: ticket }),
-      abortSignal: ctx.signal
-    })
-    return result.output
-  }
-)
+const classify = fromFunction<{ text: string }, z.infer<typeof ticket>>(async (ctx) => {
+  const result = await generateText({
+    model: ctx.model(model),
+    system,
+    prompt: ctx.input.text,
+    output: Output.object({ schema: ticket }),
+    abortSignal: ctx.signal
+  })
+  return result.output
+})
 
 export default {
   models: experimental_createProviderRegistry({ anthropic }),

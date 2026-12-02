@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Subject, TrialContext } from '~/subject.ts'
-import type { SystemConfig } from '~/system-config.ts'
+import type { SubjectDescription } from '~/system-config.ts'
 import { genAiSpans } from '~/otel.ts'
 import { openOtlpEndpoint } from '~/receiver.ts'
 
@@ -11,17 +11,8 @@ export type CommandSubjectOptions = {
   cmd: [string, ...string[]]
   cwd?: string
   env?: Record<string, string>
-  describe?: () => SystemConfig
+  describe?: () => SubjectDescription
 }
-
-const defaultDescribe = (cmd: string[]) => (): SystemConfig => ({
-  runtime: { name: cmd.join(' ') },
-  models: [],
-  prompts: {},
-  tools: [],
-  components: [],
-  limits: {}
-})
 
 const tail = (text: string): string => (text.length > 2000 ? `...${text.slice(-2000)}` : text)
 
@@ -94,7 +85,7 @@ const runOnce = async <Input, Output>(
 export const commandSubject = <Input = unknown, Output = unknown>(
   options: CommandSubjectOptions
 ): Subject<Input, Output> => ({
-  describe: options.describe ?? defaultDescribe(options.cmd),
+  describe: options.describe ?? (() => ({ runtime: { name: options.cmd.join(' ') } })),
   start: async (ctx) => {
     const history: { user: unknown; reply: Output }[] = []
     return {

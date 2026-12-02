@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { toolSourceSchema } from '~/system-config.ts'
+
+export const toolSourceSchema = z.enum(['mcp', 'local', 'http'])
 
 export const usageSchema = z.object({
   input: z.int().nonnegative(),

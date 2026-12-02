@@ -8,30 +8,20 @@ import { generateText, stepCountIs } from 'ai'
 const server = { command: 'node', args: ['server.mjs'], name: 'orders' }
 const model = 'anthropic:claude-haiku-5-5'
 
-const agent = fromFunction<{ request: string }, { text: string }>(
-  () => ({
-    runtime: { name: 'ai-sdk' },
-    models: [{ role: 'agent', id: model }],
-    prompts: {},
-    tools: [],
-    components: [],
-    limits: { maxSteps: 6 }
-  }),
-  async (ctx) => {
-    const orders = await mcpTools(ctx, { server })
-    try {
-      const result = await generateText({
-        model: ctx.model(model),
-        prompt: ctx.input.request,
-        tools: orders.tools,
-        stopWhen: stepCountIs(6)
-      })
-      return { text: result.text }
-    } finally {
-      orders.close()
-    }
+const agent = fromFunction<{ request: string }, { text: string }>(async (ctx) => {
+  const orders = await mcpTools(ctx, { server })
+  try {
+    const result = await generateText({
+      model: ctx.model(model),
+      prompt: ctx.input.request,
+      tools: orders.tools,
+      stopWhen: stepCountIs(6)
+    })
+    return { text: result.text }
+  } finally {
+    orders.close()
   }
-)
+})
 ```
 
 `mcpTools` starts the server for the trial. `tools` holds its tools for the AI SDK.

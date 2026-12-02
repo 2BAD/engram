@@ -17,17 +17,13 @@ const slow = new MockLanguageModelV4({
   }
 })
 
-const describe = () => ({
-  runtime: { name: 'fixture' },
-  models: [],
-  prompts: {},
-  tools: [],
-  components: [],
-  limits: {}
-})
-
-const callsModel = fromFunction<unknown, { text: string }>(describe, async (ctx) => {
-  const result = await generateText({ model: ctx.model('mock:slow'), prompt: 'hi' })
+const callsModel = fromFunction<unknown, { text: string }>(async (ctx) => {
+  const result = await generateText({
+    model: ctx.model('mock:slow'),
+    system: 'Reply briefly.',
+    prompt: 'hi',
+    temperature: 0
+  })
   return { text: result.text }
 })
 

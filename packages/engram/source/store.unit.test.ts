@@ -30,7 +30,7 @@ afterEach(async () => {
 })
 
 const meta = (id: string): RunMeta => ({
-  schemaVersion: 1,
+  schemaVersion: 2,
   id,
   task: 'greeting',
   createdAt: '2026-11-26T00:00:00.000Z',

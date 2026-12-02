@@ -11,7 +11,7 @@ import { systemConfigSchema } from '~/system-config.ts'
 import { type Trial, trialSchema } from '~/trial.ts'
 
 export const runMetaSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2, { error: 'stored by an older engram, rerun it' }),
   id: z.string(),
   task: z.string(),
   label: z.string().optional(),

@@ -10,7 +10,7 @@ export {
 export { contentHash } from '~/hash.ts'
 export { type Score, scoreSchema } from '~/score.ts'
 export { loadSuite, type Suite, type SuiteCase, type SuiteSource } from '~/suite.ts'
-export { type SystemConfig, systemConfigSchema } from '~/system-config.ts'
+export { type SubjectDescription, type SystemConfig, systemConfigSchema } from '~/system-config.ts'
 export {
   type AuditRecord,
   auditRecordSchema,

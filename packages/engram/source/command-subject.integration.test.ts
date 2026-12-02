@@ -108,11 +108,8 @@ describe('commandSubject', () => {
   })
 
   it('describes itself by its command unless told otherwise', () => {
-    expect(node('x').describe().runtime.name).toContain('subject.mjs x')
-    const described = commandSubject({
-      cmd: ['agent'],
-      describe: () => ({ runtime: { name: 'custom' }, models: [], prompts: {}, tools: [], components: [], limits: {} })
-    })
-    expect(described.describe().runtime.name).toBe('custom')
+    expect(node('x').describe?.().runtime?.name).toContain('subject.mjs x')
+    const described = commandSubject({ cmd: ['agent'], describe: () => ({ runtime: { name: 'custom' } }) })
+    expect(described.describe?.().runtime?.name).toBe('custom')
   })
 })

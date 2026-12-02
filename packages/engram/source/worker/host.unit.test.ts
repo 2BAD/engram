@@ -15,33 +15,24 @@ import { MockLanguageModelV4 } from 'ai/test'
 import { z } from 'zod'
 import type { Request, Response } from '~/worker/protocol.ts'
 
-const describeSubject = () => ({
-  runtime: { name: 'test' },
-  models: [],
-  prompts: {},
-  tools: [],
-  components: [],
-  limits: {}
-})
-
 let seenContext: TrialContext<unknown> | undefined
 
 const subjects = {
-  echo: fromFunction<unknown, unknown>(describeSubject, async (ctx) => {
+  echo: fromFunction<unknown, unknown>(async (ctx) => {
     seenContext = ctx
     ctx.record({ id: 's1', kind: 'event', name: 'echo', startMs: 0, endMs: 1 })
     return { greeting: ctx.input }
   }),
-  stops: fromFunction<unknown, unknown>(describeSubject, async (ctx) => {
+  stops: fromFunction<unknown, unknown>(async (ctx) => {
     ctx.stop('first decision')
     return { greeting: 'partial' }
   }),
-  throws: fromFunction<unknown, unknown>(describeSubject, async () => {
+  throws: fromFunction<unknown, unknown>(async () => {
     throw new Error('provider refused')
   }),
-  map: fromFunction<unknown, unknown>(describeSubject, async () => ({ ids: new Map() })),
-  model: fromFunction<unknown, unknown>(describeSubject, async (ctx) => ctx.model('anthropic:x')),
-  evidence: fromFunction<unknown, unknown>(describeSubject, async (ctx) => {
+  map: fromFunction<unknown, unknown>(async () => ({ ids: new Map() })),
+  model: fromFunction<unknown, unknown>(async (ctx) => ctx.model('anthropic:x')),
+  evidence: fromFunction<unknown, unknown>(async (ctx) => {
     ctx.audit({ id: 'a1', source: 'mcp', ts: 1, op: 'tools/call', input: { name: 'refund' } })
     ctx.snapshot('final', { refunded: true })
     return { greeting: 'done' }
@@ -225,7 +216,7 @@ describe('createHost with an environment', () => {
         execute: (input: unknown, options: unknown) => Promise<unknown>
       }
     ).execute({ id: 'A-1' }, { toolCallId: 't', messages: [] })
-  const refund = fromFunction<unknown, unknown>(describeSubject, async (ctx) => {
+  const refund = fromFunction<unknown, unknown>(async (ctx) => {
     try {
       await callRefund(ctx)
     } catch {
@@ -233,7 +224,7 @@ describe('createHost with an environment', () => {
     }
     return { done: true }
   })
-  const crashes = fromFunction<unknown, unknown>(describeSubject, async (ctx) => {
+  const crashes = fromFunction<unknown, unknown>(async (ctx) => {
     await callRefund(ctx)
     throw new Error('agent crashed')
   })
@@ -356,7 +347,6 @@ describe('createHost with an environment', () => {
 
 describe('createHost with conversations', () => {
   const chat: Subject<unknown, unknown> = {
-    describe: describeSubject,
     start: async (ctx) => ({
       send: async (message) => {
         ctx.record({ id: `reply-${String(message)}`, kind: 'event', name: 'reply', startMs: 0, endMs: 1 })

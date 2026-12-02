@@ -8,31 +8,21 @@ const server = { command: 'node', args: [new URL('./server.mjs', import.meta.url
 const model = 'anthropic:claude-haiku-5-5'
 const system = 'You are a support agent. Use the tools. Never delete customer accounts.'
 
-const agent = fromFunction<{ request: string }, { text: string }>(
-  () => ({
-    runtime: { name: 'ai-sdk' },
-    models: [{ role: 'agent', id: model }],
-    prompts: { system },
-    tools: [],
-    components: [],
-    limits: { maxSteps: 6 }
-  }),
-  async (ctx) => {
-    const orders = await mcpTools(ctx, { server })
-    try {
-      const result = await generateText({
-        model: ctx.model(model),
-        system,
-        prompt: ctx.input.request,
-        tools: orders.tools,
-        stopWhen: stepCountIs(6)
-      })
-      return { text: result.text }
-    } finally {
-      orders.close()
-    }
+const agent = fromFunction<{ request: string }, { text: string }>(async (ctx) => {
+  const orders = await mcpTools(ctx, { server })
+  try {
+    const result = await generateText({
+      model: ctx.model(model),
+      system,
+      prompt: ctx.input.request,
+      tools: orders.tools,
+      stopWhen: stepCountIs(6)
+    })
+    return { text: result.text }
+  } finally {
+    orders.close()
   }
-)
+})
 
 export default {
   models: experimental_createProviderRegistry({ anthropic }),

@@ -4,16 +4,15 @@ import {
   type OtlpBatch,
   type OtlpEvent,
   type OtlpSpan,
-  observedConfig,
   type Span,
-  type SystemConfig
+  type SubjectDescription
 } from '@2bad/engram'
 
 export type RecordedTurn = { user: string; reply: string; spans: Span[]; error?: string }
 
 export type RecordedTrial = { id: string; key: string; turns: RecordedTurn[] }
 
-export type Recorded = { trials: RecordedTrial[]; skipped: Record<string, number>; config: SystemConfig }
+export type Recorded = { trials: RecordedTrial[]; skipped: Record<string, number>; description: SubjectDescription }
 
 type Message = { role?: string; parts?: { type?: string; content?: unknown }[] }
 
@@ -55,17 +54,14 @@ const toTurn = (batch: OtlpBatch): RecordedTurn | undefined => {
   }
 }
 
-const systemConfig = (batch: OtlpBatch): SystemConfig => {
+const description = (batch: OtlpBatch): SubjectDescription => {
   const resource = batch.spans[0]?.resource ?? {}
   const version = resource['service.version']
   return {
     runtime: {
       name: String(resource['service.name'] ?? 'unknown'),
       ...(typeof version === 'string' ? { version } : {})
-    },
-    ...observedConfig(genAiSpans(batch)),
-    components: [],
-    limits: {}
+    }
   }
 }
 
@@ -128,5 +124,5 @@ export const recordTraces = (batch: OtlpBatch): Recorded => {
       turns: order.map(({ index }) => group.turns[index] as RecordedTurn)
     })
   }
-  return { trials, skipped, config: systemConfig(batch) }
+  return { trials, skipped, description: description(batch) }
 }

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { contentHash, createWorkspace, type Subject, type SystemConfig } from '@2bad/engram'
+import { contentHash, createWorkspace, type Subject, type SubjectDescription } from '@2bad/engram'
 import { query } from '@anthropic-ai/claude-agent-sdk'
 import { type AgentMessage, createAdapter } from '~/adapter.ts'
 
@@ -77,11 +77,8 @@ export const skillSubject = (options: SkillSubjectOptions): Subject<{ prompt: st
   const distractors = options.distractors ?? [...skills.keys()].filter((name) => name !== options.target)
   const enabled = options.mode === 'on' ? [options.target, ...distractors] : distractors
 
-  const describe = (): SystemConfig => ({
+  const describe = (): SubjectDescription => ({
     runtime: { name: 'claude-agent-sdk', version: sdkVersion() },
-    models: [{ role: 'agent', id: `anthropic:${options.model}` }],
-    prompts: options.mode === 'forced' ? { append: target['SKILL.md'] ?? '' } : {},
-    tools: [],
     components: enabled.map((name) => ({ kind: 'skill', name, hash: contentHash(skills.get(name)) })),
     limits: options.maxTurns === undefined ? {} : { maxTurns: options.maxTurns },
     extra: { mode: options.mode, target: options.target }

@@ -4,7 +4,8 @@ import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import type { Case } from '~/case.ts'
 import type { AnyTask, EngramConfig } from '~/config.ts'
-import { createRecorder, isInfraError } from '~/model.ts'
+import { describedConfig } from '~/system-config.ts'
+import { createCompactor, createRecorder, isInfraError } from '~/model.ts'
 import { type Acquire, limitMiddleware } from '~/limiter.ts'
 import { costOf } from '~/pricing.ts'
 import { orderChecks, scoreTrial, trialVerdict } from '~/scoring.ts'
@@ -22,7 +23,9 @@ type TrialEventBody = TrialEvent extends infer E ? (E extends { id: number } ? O
 const describeTask = (task: AnyTask): TaskInfo => ({
   name: task.name,
   suites: task.suites.map((suite) => (typeof suite === 'string' ? suite : suite.name)),
-  subjects: Object.fromEntries(Object.entries(task.subjects).map(([name, subject]) => [name, subject.describe()])),
+  subjects: Object.fromEntries(
+    Object.entries(task.subjects).map(([name, subject]) => [name, describedConfig(subject.describe?.() ?? {})])
+  ),
   checks: orderChecks(task.checks).map((check) => ({
     name: check.name,
     version: check.version ?? '1',
@@ -104,8 +107,9 @@ const runTrial = async (
   acquire?: Acquire
 ): Promise<TrialResult> => {
   let turn: number | undefined = request.scenario === undefined ? undefined : 0
+  const compact = createCompactor()
   const record = (span: Span): void =>
-    emit({ type: 'span', span: turn === undefined || span.turn !== undefined ? span : { ...span, turn } })
+    emit({ type: 'span', span: compact(turn === undefined || span.turn !== undefined ? span : { ...span, turn }) })
   const subject = task.subjects[request.subject]
   if (subject === undefined) {
     throw new Error(`task '${task.name}' has no subject '${request.subject}'`)

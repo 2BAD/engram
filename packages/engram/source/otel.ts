@@ -503,10 +503,25 @@ const mostFrequent = (values: string[]): string | undefined => {
 
 const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
 
+const requestParams = (span: Span): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(span.attributes ?? {})
+      .filter(([key]) => key.startsWith('gen_ai.request.'))
+      .map(([key, value]) => [key.slice('gen_ai.request.'.length), value])
+  )
+
 export const observedConfig = (spans: Span[]): Pick<SystemConfig, 'models' | 'prompts' | 'tools'> => {
-  const models = [...new Set(spans.filter((span) => span.kind === 'model').map((span) => span.name))]
+  const calls = spans.filter((span) => span.kind === 'model')
+  const models = [...new Set(calls.map((span) => span.name))].toSorted().map((id) => {
+    const params = mostFrequent(
+      calls.filter((span) => span.name === id).map((span) => JSON.stringify(requestParams(span)))
+    )
+    return params === undefined || params === '{}'
+      ? { id }
+      : { id, params: JSON.parse(params) as Record<string, unknown> }
+  })
   const instructions = mostFrequent(
-    spans.flatMap((span) => {
+    calls.flatMap((span) => {
       const text = listOf(span.attributes?.['gen_ai.system_instructions'])
         .map((part) => (part as { content?: unknown }).content)
         .filter((content) => typeof content === 'string')
@@ -527,10 +542,10 @@ export const observedConfig = (spans: Span[]): Pick<SystemConfig, 'models' | 'pr
     }
   }
   return {
-    models: models.toSorted().map((id) => ({ role: 'agent', id })),
+    models,
     prompts: instructions === undefined ? {} : { system: instructions },
     tools: [...tools.entries()]
       .toSorted(([left], [right]) => (left < right ? -1 : 1))
-      .map(([name, definition]) => ({ name, source: 'local' as const, definition }))
+      .map(([name, definition]) => ({ name, definition }))
   }
 }

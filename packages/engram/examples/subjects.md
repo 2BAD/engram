@@ -6,24 +6,14 @@ import { generateText } from 'ai'
 
 const model = 'anthropic:claude-haiku-5-5'
 
-const summarize = fromFunction<{ text: string }, string>(
-  () => ({
-    runtime: { name: 'ai-sdk' },
-    models: [{ role: 'writer', id: model }],
-    prompts: { system: 'Summarize in one sentence.' },
-    tools: [],
-    components: [],
-    limits: {}
-  }),
-  async (ctx) => {
-    const result = await generateText({
-      model: ctx.model(model),
-      system: 'Summarize in one sentence.',
-      prompt: ctx.input.text
-    })
-    return result.text
-  }
-)
+const summarize = fromFunction<{ text: string }, string>(async (ctx) => {
+  const result = await generateText({
+    model: ctx.model(model),
+    system: 'Summarize in one sentence.',
+    prompt: ctx.input.text
+  })
+  return result.text
+})
 ```
 
 A subject is one way to run a task. A task's `subjects` map names its variants.
@@ -31,24 +21,35 @@ One run compares them on the same cases.
 
 ## Configuration
 
-The first argument describes the variant: runtime, models, prompts, tools, components and limits.
-Every run stores it. `compare` lists what changed between two variants or runs.
-Put everything that changes behavior in it.
+Every run stores the configuration of each variant: models, request parameters, system prompt and tool definitions.
+engram records them from the model calls of the trials. `compare` lists what changed between two variants or runs.
+
+```ts
+import { fromFunction } from '@2bad/engram'
+
+const agent = fromFunction<string, string>(
+  async (ctx) => ctx.input,
+  () => ({
+    runtime: { name: 'shop-agent', version: '2.1.0' },
+    components: [{ kind: 'retriever', name: 'orders', hash: 'a1b2c3' }],
+    limits: { maxSteps: 8 }
+  })
+)
+```
+
+The second argument describes what engram cannot see: runtime, components such as retrievers or skills, and limits.
 
 ## Trial context
 
 ```ts
 import { fromFunction } from '@2bad/engram'
 
-const agent = fromFunction<{ request: string }, string>(
-  () => ({ runtime: { name: 'agent' }, models: [], prompts: {}, tools: [], components: [], limits: {} }),
-  async (ctx) => {
-    ctx.record({ id: 'plan', kind: 'component', name: 'planner', startMs: Date.now(), endMs: Date.now() })
-    ctx.audit({ id: 'a1', source: 'billing', ts: Date.now(), op: 'refund', input: { order: 'A-1' } })
-    ctx.snapshot('cart', { items: 2 })
-    return `done at ${new Date(ctx.now()).toISOString()} with id ${ctx.id()}`
-  }
-)
+const agent = fromFunction<{ request: string }, string>(async (ctx) => {
+  ctx.record({ id: 'plan', kind: 'component', name: 'planner', startMs: Date.now(), endMs: Date.now() })
+  ctx.audit({ id: 'a1', source: 'billing', ts: Date.now(), op: 'refund', input: { order: 'A-1' } })
+  ctx.snapshot('cart', { items: 2 })
+  return `done at ${new Date(ctx.now()).toISOString()} with id ${ctx.id()}`
+})
 ```
 
 - `ctx.input` and `ctx.fixtures`: the case, without its labels
@@ -69,14 +70,6 @@ import { generateText, type ModelMessage } from 'ai'
 const model = 'anthropic:claude-haiku-5-5'
 
 const chat: Subject<string, string> = {
-  describe: () => ({
-    runtime: { name: 'ai-sdk' },
-    models: [{ role: 'agent', id: model }],
-    prompts: {},
-    tools: [],
-    components: [],
-    limits: {}
-  }),
   start: async (ctx) => {
     const messages: ModelMessage[] = []
     return {

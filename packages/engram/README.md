@@ -4,7 +4,7 @@ Eval runner for LLM calls, MCP servers, Agent Skills and agents.
 
 - Checks over the output, tool calls, audit records and end state of every trial
 - Repeats with pass^k, confidence intervals and paired comparison of variants
-- The configuration of each variant stored with every run
+- The models, prompts and tools of each variant recorded from its calls
 - Subjects in any language over stdin and stdout
 - Runs stored as files, no server
 
@@ -30,24 +30,14 @@ import { z } from 'zod'
 const model = 'anthropic:claude-haiku-5-5'
 const ticket = z.object({ topic: z.enum(['billing', 'shipping', 'other']) })
 
-const classify = fromFunction<{ text: string }, z.infer<typeof ticket>>(
-  () => ({
-    runtime: { name: 'ai-sdk' },
-    models: [{ role: 'classifier', id: model }],
-    prompts: {},
-    tools: [],
-    components: [],
-    limits: {}
-  }),
-  async (ctx) => {
-    const result = await generateText({
-      model: ctx.model(model),
-      prompt: ctx.input.text,
-      output: Output.object({ schema: ticket })
-    })
-    return result.output
-  }
-)
+const classify = fromFunction<{ text: string }, z.infer<typeof ticket>>(async (ctx) => {
+  const result = await generateText({
+    model: ctx.model(model),
+    prompt: ctx.input.text,
+    output: Output.object({ schema: ticket })
+  })
+  return result.output
+})
 
 export default {
   models: experimental_createProviderRegistry({ anthropic }),
@@ -102,8 +92,8 @@ lints
 
 ```ts
 task(definition: Task): Task
-fromFunction(describe: () => SystemConfig, run: (ctx: TrialContext) => Promise<Output>): Subject
-commandSubject(options: { cmd: string[]; cwd?: string; env?: Record<string, string>; describe?: () => SystemConfig }): Subject
+fromFunction(run: (ctx: TrialContext) => Promise<Output>, describe?: () => SubjectDescription): Subject
+commandSubject(options: { cmd: string[]; cwd?: string; env?: Record<string, string>; describe?: () => SubjectDescription }): Subject
 simulatedUser(options: { model: string; prompt?: string }): SimulatedUser
 createWorkspace(files: Record<string, string>): Promise<Workspace>
 
