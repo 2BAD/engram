@@ -62,3 +62,4 @@ export {
   type SimulatorConfig,
   type SimulatorContext
 } from '~/simulator.ts'
+export { genAiSpans, type OtlpBatch, type OtlpEvent, type OtlpSpan, observedConfig, parseOtlpJson } from '~/otel.ts'

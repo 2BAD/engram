@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Breaking Changes
 
 - `outputContains` and `outputNotContains` now take the text first and the name in options. Write `outputContains(text, { name })`.
+- Runs stored by earlier versions no longer load. Rerun them.
 
 ### Added
 
@@ -17,8 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `called`, `notCalled`, `outputContains` and `outputNotContains` now accept a list of tools or texts
 - `calledWith` predicates now receive the case as a second argument
 - Added the `version` option to tool and output text checks
+- Spans now keep GenAI request parameters, system instructions and tool definitions in `attributes`
+- `fromTraces` now reads GenAI message events, such as those of the official OpenAI instrumentation
 
 ### Fixed
+
+- Fixed `fromTraces` counting cost twice when two instrumentations record the same model call
+- Fixed `fromTraces` missing cache write tokens in traces from Claude Code and the Anthropic SDK
 
 ### Changed
 

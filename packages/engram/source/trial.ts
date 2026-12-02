@@ -22,7 +22,8 @@ export const spanSchema = z.object({
   usage: usageSchema.optional(),
   input: z.unknown().optional(),
   output: z.unknown().optional(),
-  error: z.string().optional()
+  error: z.string().optional(),
+  attributes: z.record(z.string(), z.unknown()).optional()
 })
 
 export const auditRecordSchema = z.object({
@@ -55,7 +56,7 @@ export const faultSchema = z.object({
 })
 
 export const trialSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2, { error: 'stored by an older engram, rerun it' }),
   id: z.string(),
   runId: z.string(),
   variant: z.string(),

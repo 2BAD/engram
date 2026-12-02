@@ -24,6 +24,13 @@ export const handle = (conversationId: string, reply: () => Promise<string>) =>
 engram reads the OpenTelemetry GenAI conventions that AI SDK's `OpenTelemetry` integration writes.
 It does not read the `ai.*` attributes of `LegacyOpenTelemetry`.
 
+## Other instrumentations
+
+Messages recorded as log events, such as `gen_ai.user.message` and `gen_ai.choice`, are read too.
+Export the logs to the same files as the traces.
+Python instrumentations record messages only with `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true`.
+A model call recorded by two instrumentations counts once.
+
 ## Conversations
 
 Set `gen_ai.conversation.id` on a span around each turn. Traces with the same id become one trial with one turn per trace.
@@ -31,7 +38,7 @@ Without a context manager the AI SDK spans start their own trace and lose the id
 
 ## Files
 
-Export spans as OTLP JSON: one request per file, or one per line as the collector file exporter writes them.
+Export traces and logs as OTLP JSON: one request per file, or one per line as the collector file exporter writes them.
 Pass files or directories to `files`. Directories are read for `.json` and `.jsonl` files.
 
 ## Skipped traces

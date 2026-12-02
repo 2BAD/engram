@@ -160,7 +160,7 @@ const executeTrial = async (
   const started = Date.now()
   const seed = trialSeed(meta.seed, planned.testCase.id, planned.repeat)
   const base = {
-    schemaVersion: 1 as const,
+    schemaVersion: 2 as const,
     id: planned.id,
     runId: meta.id,
     variant: planned.subject,

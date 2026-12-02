@@ -35,7 +35,7 @@ const meta: RunMeta = {
 }
 
 const trial = (caseId: string, variant: string, repeat: number, extra: Partial<Trial> = {}): Trial => ({
-  schemaVersion: 1,
+  schemaVersion: 2,
   id: `${caseId}/${variant}/${repeat}`,
   runId: 'r1',
   variant,

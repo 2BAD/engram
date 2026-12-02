@@ -1,5 +1,5 @@
 import { contentHash, type Subject, type SuiteSource, type SystemConfig } from '@2bad/engram'
-import { readSpans } from '~/otlp.ts'
+import { readOtlpFiles } from '~/otlp.ts'
 import { type Recorded, type RecordedTrial, type RecordedTurn, recordTraces } from '~/recorded.ts'
 
 export type FromTracesOptions<Input, Output> = {
@@ -53,7 +53,7 @@ export const fromTraces = <Input = string, Output = string>(
   let loaded: Recorded | undefined
   const load = (): Recorded => {
     if (loaded === undefined) {
-      const recorded = recordTraces(readSpans(options.files))
+      const recorded = recordTraces(readOtlpFiles(options.files))
       const trials = select(recorded.trials, options.sample, options.limit)
       const redact = options.redact
       loaded =

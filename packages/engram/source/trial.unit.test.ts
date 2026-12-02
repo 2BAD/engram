@@ -5,7 +5,7 @@ import { trialSchema } from '~/trial.ts'
 const usage = { input: 10, output: 5, cacheRead: 0, cacheWrite: 0 }
 
 const trial = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   id: 't1',
   runId: 'r1',
   variant: 'baseline',
@@ -43,8 +43,9 @@ describe('trialSchema', () => {
     expect(trialSchema.parse(trial).audit[0]?.spanId).toBe('s2')
   })
 
-  it('rejects other schema versions', () => {
-    expect(trialSchema.safeParse({ ...trial, schemaVersion: 2 }).success).toBe(false)
+  it('rejects trials from older versions with a message to rerun', () => {
+    const result = trialSchema.safeParse({ ...trial, schemaVersion: 1 })
+    expect(result.error?.issues[0]?.message).toBe('stored by an older engram, rerun it')
   })
 
   it('rejects an unknown status', () => {

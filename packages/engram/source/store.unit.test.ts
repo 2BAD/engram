@@ -43,7 +43,7 @@ const meta = (id: string): RunMeta => ({
 })
 
 const trial = (id: string): Trial => ({
-  schemaVersion: 1,
+  schemaVersion: 2,
   id,
   runId: 'r',
   variant: 'greet',
