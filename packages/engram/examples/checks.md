@@ -58,11 +58,13 @@ import type { Case, Checks } from '@2bad/engram'
 
 const checks = ({ outputContains, outputNotContains }: Checks<Case, string>) => [
   outputContains('privacy@example.com', { name: 'mentions-policy' }),
-  outputNotContains(['sorry', 'apologize'], { name: 'no-apology' })
+  outputContains(/refund(ed)?/i, { name: 'mentions-refund' }),
+  outputNotContains(['sorry', /apologi[sz]e/i], { name: 'no-apology' })
 ]
 ```
 
 A list means every text for `outputContains` and none of them for `outputNotContains`.
+A regular expression matches anywhere in the output. The `i` flag ignores case.
 
 ## Tool calls
 

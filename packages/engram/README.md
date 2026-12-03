@@ -98,8 +98,8 @@ createWorkspace(files: Record<string, string>): Promise<Workspace>
 
 // the constructors that task() passes to checks
 expect(key?: string, options?: { scorer?: Scorer }): Check
-outputContains(text: string | string[] | ((testCase) => string | string[] | undefined), options?): Check
-outputNotContains(text: string | string[] | ((testCase) => string | string[] | undefined), options?): Check
+outputContains(text: string | RegExp | (string | RegExp)[] | ((testCase) => ...), options?): Check
+outputNotContains(text: string | RegExp | (string | RegExp)[] | ((testCase) => ...), options?): Check
 snapshotMatches(name: string, predicate?: (value, testCase) => boolean): Check
 called(tools: string | string[] | ((testCase) => string | string[] | undefined), options?): Check
 notCalled(tools: string | string[] | ((testCase) => string | string[] | undefined), options?): Check

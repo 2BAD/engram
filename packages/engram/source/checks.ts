@@ -60,7 +60,7 @@ export const caseExpectation = <C, Value>(
     }
     return {
       name:
-        typeof expectation === 'string' || Array.isArray(expectation)
+        typeof expectation === 'string' || expectation instanceof RegExp || Array.isArray(expectation)
           ? `${kind}:${[expectation].flat().join(',')}`
           : kind,
       resolve: () => expectation
@@ -75,9 +75,14 @@ export const caseExpectation = <C, Value>(
   }
 }
 
+type Text = string | RegExp
+
+const contains = (output: string, text: Text): boolean =>
+  typeof text === 'string' ? output.includes(text) : output.search(text) !== -1
+
 const containment = <C extends Case, Output>(
   kind: string,
-  texts: FromCase<C, string | string[]>,
+  texts: FromCase<C, Text | Text[]>,
   options: Options,
   wanted: boolean
 ): Check<C, Output> => {
@@ -92,7 +97,7 @@ const containment = <C extends Case, Output>(
         return [{ name, skipped: true, source: code }]
       }
       const output = outputText(trial.output)
-      const wrong = [expected].flat().filter((text) => output.includes(text) !== wanted)
+      const wrong = [expected].flat().filter((text) => contains(output, text) !== wanted)
       return [
         {
           name,
@@ -106,12 +111,12 @@ const containment = <C extends Case, Output>(
 }
 
 export const outputContains = <C extends Case, Output>(
-  texts: FromCase<C, string | string[]>,
+  texts: FromCase<C, Text | Text[]>,
   options: Options = {}
 ): Check<C, Output> => containment('contains', texts, options, true)
 
 export const outputNotContains = <C extends Case, Output>(
-  texts: FromCase<C, string | string[]>,
+  texts: FromCase<C, Text | Text[]>,
   options: Options = {}
 ): Check<C, Output> => containment('not-contains', texts, options, false)
 

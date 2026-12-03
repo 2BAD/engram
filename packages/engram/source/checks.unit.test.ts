@@ -92,6 +92,24 @@ describe('output text checks', () => {
     })
   })
 
+  it('matches regular expressions, alone or mixed with texts', async () => {
+    const refunded = outputContains(/refund(ed)?/i)
+    expect(refunded.name).toBe('contains:/refund(ed)?/i')
+    expect((await refunded.run(trial('REFUNDED today'), testCase(), ctx))[0]?.pass).toBe(true)
+    expect((await refunded.run(trial('shipped'), testCase(), ctx))[0]).toMatchObject({
+      pass: false,
+      reasoning: 'missing /refund(ed)?/i'
+    })
+    const mixed = outputNotContains(['sorry', /apologi[sz]e/i])
+    expect((await mixed.run(trial('We Apologize'), testCase(), ctx))[0]).toMatchObject({
+      pass: false,
+      reasoning: 'contains /apologi[sz]e/i'
+    })
+    const global = outputContains(/order/g)
+    expect((await global.run(trial('order A-1'), testCase(), ctx))[0]?.pass).toBe(true)
+    expect((await global.run(trial('order A-2'), testCase(), ctx))[0]?.pass).toBe(true)
+  })
+
   it('reads texts from the case and skips cases without them', async () => {
     const mentions = outputContains((testCase) => labels(testCase)['mentions'] as string[] | undefined)
     expect(mentions.name).toBe('contains')

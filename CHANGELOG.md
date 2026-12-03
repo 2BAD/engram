@@ -54,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added the `expectedKey` check field to get the same validation for custom checks
 - Added `--split` to `engram run` to select cases by split
 - Checks inside `task` now get the case and output types without type arguments
+- `outputContains` and `outputNotContains` now accept regular expressions, such as `/refund/i` for any case
 
 ### Fixed
 
