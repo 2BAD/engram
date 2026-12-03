@@ -34,7 +34,7 @@ export const options = {
   json: { type: 'boolean', default: false },
   task: { type: 'string' },
   subject: { type: 'string', multiple: true },
-  k: { type: 'string', short: 'k', default: '1' },
+  k: { type: 'string', short: 'k', default: '3' },
   seed: { type: 'string', default: '0' },
   timeout: { type: 'string', default: '120000' },
   case: { type: 'string', multiple: true },

@@ -64,7 +64,7 @@ The suite goes in `suites/tickets.jsonl`.
 Add `"engram": { "nodeArgs": ["--import", "tsx"] }` to `package.json`. Then run and score.
 
 ```sh
-npx engram run -k 3
+npx engram run
 npx engram score
 ```
 

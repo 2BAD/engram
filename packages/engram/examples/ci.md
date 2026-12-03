@@ -1,7 +1,7 @@
 # CI
 
 ```sh
-npx engram run -k 3 --label "$GITHUB_SHA"
+npx engram run --label "$GITHUB_SHA"
 npx engram score
 npx engram ci @ --must-pass tag:critical --junit engram.xml --markdown engram.md
 ```
@@ -23,7 +23,7 @@ npx engram ci @ --must-pass tag:critical --junit engram.xml --markdown engram.md
 ## Baselines
 
 ```sh
-npx engram run -k 3
+npx engram run
 npx engram score
 npx engram baseline save
 git add baselines/tickets.json

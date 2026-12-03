@@ -21,7 +21,7 @@ changes the descriptions, so a description edit becomes a paired comparison on t
 ```sh
 engram validate          # load the config and suites
 engram subject check     # run one case and look at the output
-engram run -k 3          # run every case three times
+engram run               # run every case three times
 engram score             # apply the checks
 engram show              # the report with intervals and lints
 engram compare           # compare the first two variants case by case

@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ci` non-inferiority and cost rules now apply per variant and end with its name. Match `non-inferiority <variant>` in tools that read `--json`.
 - Renamed `field` to `expect`, which takes the scorer in options. Write `expect('topic', { scorer })`.
 - `expected` on the base `caseSchema` is now `unknown`. Extend `caseSchema` to give it a shape.
+- `engram run` now repeats each case 3 times by default. Pass `-k 1` for one try per case.
 
 ### Added
 

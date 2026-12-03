@@ -3,7 +3,7 @@
 An AI SDK agent uses the tools of `server.mjs` through `mcpTools()`. Every call is written to the trial audit log,
 so checks see what the agent did, not what it says it did. `notCalled()` turns a forbidden call into a risk check.
 
-- Agents vary between runs: use `-k 3` or more and read pass^k next to pass@1.
+- Agents vary between runs: keep `-k` at 3 or more and read pass^k next to pass@1.
 - Record a session with `recording: { file, mode: "record" }` and replay it offline with `mode: "replay"`.
 
 ## Working with this eval
@@ -21,7 +21,7 @@ so checks see what the agent did, not what it says it did. `notCalled()` turns a
 ```sh
 engram validate          # load the config and suites
 engram subject check     # run one case and look at the output
-engram run -k 3          # run every case three times
+engram run               # run every case three times
 engram score             # apply the checks
 engram show              # the report with intervals and lints
 engram compare           # compare the first two variants case by case

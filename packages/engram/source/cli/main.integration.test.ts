@@ -71,10 +71,10 @@ describe('engram cli', () => {
 
   it('prints JSON when asked', async () => {
     expect(await engram(['run', '--subject', 'greet', '--case', 'greet'], true)).toBe(0)
-    expect(JSON.parse(out[0] ?? '')).toMatchObject({ shortId: 1, trials: 1 })
+    expect(JSON.parse(out[0] ?? '')).toMatchObject({ shortId: 1, trials: 3 })
     expect(await engram(['show', '@', '--json'])).toBe(0)
     const report = JSON.parse(out[1] ?? '')
-    expect(report).toMatchObject({ variants: [{ variant: 'greet', trials: 1 }] })
+    expect(report).toMatchObject({ variants: [{ variant: 'greet', trials: 3 }] })
     expect(report).not.toHaveProperty('scoreSetId')
   })
 
@@ -144,7 +144,7 @@ describe('engram cli', () => {
   })
 
   it('compares two score sets of one run', async () => {
-    expect(await engram(['run', '--subject', 'greet'])).toBe(0)
+    expect(await engram(['run', '-k', '1', '--subject', 'greet'])).toBe(0)
     expect(await engram(['score', '1'])).toBe(0)
     expect(await engram(['score', '1', '--config', 'rescore.config.ts'], true)).toBe(0)
     const relaxed = JSON.parse(out.at(-1) ?? '{}').scoreSetId as string
@@ -154,7 +154,7 @@ describe('engram cli', () => {
   })
 
   it('fails ci on a must-pass case and writes JUnit and markdown', async () => {
-    expect(await engram(['run', '--subject', 'greet'])).toBe(0)
+    expect(await engram(['run', '-k', '1', '--subject', 'greet'])).toBe(0)
     expect(await engram(['score', '1'])).toBe(0)
     const junitFile = join(runs, 'ci.xml')
     const markdownFile = join(runs, 'ci.md')
@@ -170,7 +170,7 @@ describe('engram cli', () => {
 
   it('saves a baseline and checks later runs against it in ci', async () => {
     const baselines = join(runs, 'baselines')
-    expect(await engram(['run', '--subject', 'greet', '--subject', 'shouts'])).toBe(0)
+    expect(await engram(['run', '-k', '1', '--subject', 'greet', '--subject', 'shouts'])).toBe(0)
     expect(await engram(['baseline', 'save', '1', '--baselines', baselines])).toBe(1)
     expect(err.at(-1)).toContain('is not scored: run engram score first')
     expect(await engram(['score', '1'])).toBe(0)
@@ -183,7 +183,7 @@ describe('engram cli', () => {
     expect(saved.variants.greet.outcomes).toEqual({ greet: { passes: 1, trials: 1 }, shout: { passes: 0, trials: 1 } })
 
     expect(await engram(['ci', '1', '--baselines', baselines], true)).toBe(0)
-    expect(await engram(['run', '--subject', 'shouts'])).toBe(0)
+    expect(await engram(['run', '-k', '1', '--subject', 'shouts'])).toBe(0)
     expect(await engram(['score', '2'])).toBe(0)
     expect(await engram(['ci', '2', '--baselines', baselines, '--max-cost-increase', '0.5'], true)).toBe(0)
     const results = JSON.parse(out.at(-1) ?? '{}').results as { rule: string; pass: boolean }[]
@@ -193,7 +193,7 @@ describe('engram cli', () => {
       ['cost per passing trial shouts', true]
     ])
 
-    expect(await engram(['run', '--subject', 'evidence'])).toBe(0)
+    expect(await engram(['run', '-k', '1', '--subject', 'evidence'])).toBe(0)
     expect(await engram(['score', '3'])).toBe(0)
     expect(await engram(['ci', '3', '--baselines', baselines])).toBe(1)
     expect(err.at(-1)).toBe('engram: ci failed: baseline evidence')
@@ -240,7 +240,7 @@ describe('engram cli', () => {
       ])
     ).toBe(0)
     expect(out.at(-1)).toBe('imported 1 cases, skipped 0 with existing ids')
-    expect(await engram(['run', '--subject', 'greet'])).toBe(0)
+    expect(await engram(['run', '-k', '1', '--subject', 'greet'])).toBe(0)
     expect(await engram(['score', '1'])).toBe(0)
     expect(await engram(['cases', 'promote', '1', '--to', suite])).toBe(0)
     expect(out.at(-1)).toContain('promoted 1 failing cases')
@@ -274,7 +274,7 @@ describe('engram cli', () => {
   })
 
   it('exports a scored run as OTLP JSON lines or to an OTLP endpoint', async () => {
-    expect(await engram(['run', '--subject', 'greet'])).toBe(0)
+    expect(await engram(['run', '-k', '1', '--subject', 'greet'])).toBe(0)
     expect(await engram(['score'])).toBe(0)
     expect(await engram(['export'])).toBe(0)
     const requests = (out.at(-1) ?? '').split('\n').map((line) => parseOtlpJson(JSON.parse(line)))

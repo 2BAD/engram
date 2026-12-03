@@ -55,7 +55,7 @@ common options:
 run options:
   --task <name>          task to run (default: the only task)
   --subject <name>       subject to run, repeatable (default: all)
-  -k <n>                 repeats per case (default 1)
+  -k <n>                 repeats per case (default 3)
   --seed <n>             run seed (default 0)
   --timeout <ms>         per trial timeout (default 120000)
   --case <id>            case to run, repeatable
