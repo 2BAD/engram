@@ -190,7 +190,7 @@ const checks = ({ classifier }: Checks<Case, string>) => [
 ]
 ```
 
-Needs `models` from `experimental_createProviderRegistry` and a provider with a decision model.
+Needs `models` from `createProviderRegistry` and a provider with a decision model.
 Like a judge, it is diagnostic until you set `required: true`.
 
 ## `ensemble`

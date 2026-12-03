@@ -9,7 +9,7 @@ import { fromFunction, type Variant, type TrialContext } from '~/variant.ts'
 import { task } from '~/task.ts'
 import type { Trial } from '~/trial.ts'
 import { createHost } from '~/worker/host.ts'
-import { customProvider, experimental_createProviderRegistry, tool } from 'ai'
+import { customProvider, createProviderRegistry, tool } from 'ai'
 import { MockLanguageModelV4 } from 'ai/test'
 import { z } from 'zod'
 import type { Request, Response } from '~/worker/protocol.ts'
@@ -460,7 +460,7 @@ describe('createHost with conversations', () => {
   })
 
   it('records simulator calls as user spans with their own cost', async () => {
-    const models = experimental_createProviderRegistry({
+    const models = createProviderRegistry({
       mock: customProvider({
         languageModels: {
           user: new MockLanguageModelV4({

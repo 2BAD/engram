@@ -11,7 +11,7 @@ import {
   type TrialContext
 } from '@2bad/engram'
 import { fromTraces } from '@2bad/engram-otel'
-import { experimental_createProviderRegistry, generateText, type ModelMessage, stepCountIs, tool } from 'ai'
+import { createProviderRegistry, generateText, type ModelMessage, stepCountIs, tool } from 'ai'
 import { z } from 'zod'
 
 const model = 'anthropic:claude-haiku-5-5'
@@ -137,7 +137,7 @@ const asksBeforeActing = <C extends Case, Output>({ judge }: Checks<C, Output>) 
   })
 
 export default {
-  models: experimental_createProviderRegistry({ anthropic }),
+  models: createProviderRegistry({ anthropic }),
   prices: {
     [model]: { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
     [judgeModel]: { input: 3, output: 15, cacheRead: 0.3, cacheWrite: 3.75 }

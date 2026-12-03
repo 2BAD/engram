@@ -24,7 +24,7 @@ Node.js 26 or later. ESM only.
 // engram.config.ts
 import { anthropic } from '@ai-sdk/anthropic'
 import { caseSchema, fromFunction, task } from '@2bad/engram'
-import { experimental_createProviderRegistry, generateText, Output } from 'ai'
+import { createProviderRegistry, generateText, Output } from 'ai'
 import { z } from 'zod'
 
 const model = 'anthropic:claude-haiku-5-5'
@@ -40,7 +40,7 @@ const classify = fromFunction<{ text: string }, z.infer<typeof ticket>>(async (c
 })
 
 export default {
-  models: experimental_createProviderRegistry({ anthropic }),
+  models: createProviderRegistry({ anthropic }),
   tasks: [
     task({
       name: 'tickets',

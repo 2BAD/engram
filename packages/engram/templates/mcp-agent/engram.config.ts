@@ -1,7 +1,7 @@
 import { anthropic } from '@ai-sdk/anthropic'
 import { caseSchema, fromFunction, task } from '@2bad/engram'
 import { mcpTools } from '@2bad/engram-mcp'
-import { experimental_createProviderRegistry, generateText, stepCountIs } from 'ai'
+import { createProviderRegistry, generateText, stepCountIs } from 'ai'
 import { z } from 'zod'
 
 const server = { command: 'node', args: [new URL('./server.mjs', import.meta.url).pathname], name: 'orders' }
@@ -25,7 +25,7 @@ const agent = fromFunction<{ request: string }, { text: string }>(async (ctx) =>
 })
 
 export default {
-  models: experimental_createProviderRegistry({ anthropic }),
+  models: createProviderRegistry({ anthropic }),
   prices: { [model]: { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 } },
   tasks: [
     task({

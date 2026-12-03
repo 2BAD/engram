@@ -88,7 +88,7 @@ const createScoreContext = (config: EngramConfig, configPath: string, acquire?: 
     model: (id) => languageModel(config, id, acquire),
     decisionModel: (id) => {
       if (config.models === undefined || !('decisionModel' in config.models)) {
-        throw new Error('classifiers need models from experimental_createProviderRegistry in engram.config.ts')
+        throw new Error('classifiers need models from createProviderRegistry in engram.config.ts')
       }
       return config.models.decisionModel(id as `${string}:${string}`)
     },

@@ -1,4 +1,4 @@
-import { customProvider, experimental_createProviderRegistry, generateText } from 'ai'
+import { customProvider, createProviderRegistry, generateText } from 'ai'
 import { MockLanguageModelV4 } from 'ai/test'
 import { caseSchema, fromFunction, task } from '../../source/index.ts'
 
@@ -28,7 +28,7 @@ const callsModel = fromFunction<unknown, { text: string }>(async (ctx) => {
 })
 
 export default {
-  models: experimental_createProviderRegistry({ mock: customProvider({ languageModels: { slow } }) }),
+  models: createProviderRegistry({ mock: customProvider({ languageModels: { slow } }) }),
   prices: { 'mock:slow': { input: 1, output: 10 } },
   concurrency: { 'mock:slow': 1 },
   tasks: [

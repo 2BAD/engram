@@ -73,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `run --max-cost` now covers scoring as well as the trials
 - `engram init` no longer adds tsx. Node.js loads `engram.config.ts` without it.
 - A local import without an extension now fails with a message that names the fix
+- Templates now use the AI SDK's `createProviderRegistry` instead of its deprecated `experimental_createProviderRegistry`
 
 ### Removed
 

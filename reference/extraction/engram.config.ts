@@ -1,6 +1,6 @@
 import { caseSchema, fromFunction, task } from '@2bad/engram'
 import { anthropic } from '@ai-sdk/anthropic'
-import { experimental_createProviderRegistry, generateText, Output } from 'ai'
+import { createProviderRegistry, generateText, Output } from 'ai'
 import { z } from 'zod'
 
 const topics = ['billing', 'shipping', 'account', 'other'] as const
@@ -27,7 +27,7 @@ const classify = (model: string) =>
   })
 
 export default {
-  models: experimental_createProviderRegistry({ anthropic }),
+  models: createProviderRegistry({ anthropic }),
   prices: {
     'anthropic:claude-haiku-5-5': {
       input: 0.1,

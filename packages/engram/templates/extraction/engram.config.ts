@@ -1,6 +1,6 @@
 import { anthropic } from '@ai-sdk/anthropic'
 import { caseSchema, fromFunction, task } from '@2bad/engram'
-import { experimental_createProviderRegistry, generateText, Output } from 'ai'
+import { createProviderRegistry, generateText, Output } from 'ai'
 import { z } from 'zod'
 
 const model = 'anthropic:claude-haiku-5-5'
@@ -28,7 +28,7 @@ const classify = fromFunction<{ text: string }, z.infer<typeof ticket>>(async (c
 })
 
 export default {
-  models: experimental_createProviderRegistry({ anthropic }),
+  models: createProviderRegistry({ anthropic }),
   prices: { [model]: { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 } },
   tasks: [
     task({

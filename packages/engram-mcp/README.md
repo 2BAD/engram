@@ -22,14 +22,14 @@ Node.js 26 or later. ESM only.
 import { anthropic } from '@ai-sdk/anthropic'
 import { caseSchema, task } from '@2bad/engram'
 import { toolSelectionVariant } from '@2bad/engram-mcp'
-import { experimental_createProviderRegistry } from 'ai'
+import { createProviderRegistry } from 'ai'
 import { z } from 'zod'
 
 const server = { command: 'node', args: ['server.mjs'], name: 'orders' }
 const model = 'anthropic:claude-haiku-5-5'
 
 export default {
-  models: experimental_createProviderRegistry({ anthropic }),
+  models: createProviderRegistry({ anthropic }),
   tasks: [
     task({
       name: 'tool-selection',
