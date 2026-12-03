@@ -1,4 +1,4 @@
-import { caseSchema, expect, fromFunction, judge, task } from '@2bad/engram'
+import { caseSchema, fromFunction, task } from '@2bad/engram'
 import { anthropic } from '@ai-sdk/anthropic'
 import { experimental_createProviderRegistry, generateText, Output } from 'ai'
 import { z } from 'zod'
@@ -26,18 +26,6 @@ const classify = (model: string) =>
     return result.output
   })
 
-const ticketView = (trial: { output?: z.infer<typeof ticketSchema> }, testCase: z.infer<typeof ticketCase>) => ({
-  ticket: testCase.input.text,
-  predictedSentiment: trial.output?.sentiment
-})
-
-const sentimentFits = judge({
-  name: 'sentiment-fits',
-  model: 'anthropic:claude-sonnet-5-5',
-  rubric: 'The predicted sentiment describes how the customer feels in the ticket.',
-  view: ticketView
-})
-
 export default {
   models: experimental_createProviderRegistry({ anthropic }),
   prices: {
@@ -61,7 +49,16 @@ export default {
         small: classify('anthropic:claude-haiku-5-5'),
         large: classify('anthropic:claude-sonnet-5-5')
       },
-      checks: [expect('topic'), expect('sentiment'), sentimentFits]
+      checks: ({ expect, judge }) => [
+        expect('topic'),
+        expect('sentiment'),
+        judge({
+          name: 'sentiment-fits',
+          model: 'anthropic:claude-sonnet-5-5',
+          rubric: 'The predicted sentiment describes how the customer feels in the ticket.',
+          view: (trial, testCase) => ({ ticket: testCase.input.text, predictedSentiment: trial.output?.sentiment })
+        })
+      ]
     })
   ]
 }

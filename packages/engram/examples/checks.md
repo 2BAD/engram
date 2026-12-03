@@ -1,18 +1,29 @@
 # Checks
 
 ```ts
-import { called, expect, judge, notCalled, policy } from '@2bad/engram'
+import { caseSchema, type Subject, task } from '@2bad/engram'
+import { z } from 'zod'
 
-const checks = [
-  expect('topic'),
-  called('lookup_order', { group: 'process' }),
-  notCalled('delete_customer', { name: 'no-deletion', group: 'risk' }),
-  policy({ order: ['lookup_order', 'refund_order'] }, { name: 'looks-up-first' }),
-  judge({ name: 'polite', model: 'anthropic:claude-sonnet-5-5', rubric: 'The reply is polite and specific.' })
-]
+export const support = (agent: Subject<string, string>) =>
+  task({
+    name: 'support',
+    case: caseSchema.extend({ input: z.string() }),
+    output: z.string(),
+    suites: ['suites/support.jsonl'],
+    subjects: { baseline: agent },
+    checks: ({ called, judge, notCalled, policy }) => [
+      called('lookup_order', { group: 'process' }),
+      notCalled('delete_customer', { name: 'no-deletion', group: 'risk' }),
+      policy({ order: ['lookup_order', 'refund_order'] }, { name: 'looks-up-first' }),
+      judge({ name: 'polite', model: 'anthropic:claude-sonnet-5-5', rubric: 'The reply is polite and specific.' })
+    ]
+  })
 ```
 
+`checks` gets the check constructors, typed for the task's case and output. It returns the task's checks.
 A check scores a stored trial. `engram score` runs the current checks again without running the subjects.
+
+The examples below are `checks` functions. `Checks` types one outside a task.
 
 ## Trial verdict
 
@@ -23,13 +34,15 @@ A diagnostic check is reported but never fails a trial. `required` sets it eithe
 ## `expect`
 
 ```ts
-import { expect } from '@2bad/engram'
+import type { Case, Checks } from '@2bad/engram'
 
-const answer = expect()
-const topic = expect('topic')
-const name = expect('name', {
-  scorer: (actual, wanted) => String(actual).trim().toLowerCase() === String(wanted).toLowerCase()
-})
+const checks = ({ expect }: Checks<Case, unknown>) => [
+  expect(),
+  expect('topic'),
+  expect('name', {
+    scorer: (actual, wanted) => String(actual).trim().toLowerCase() === String(wanted).toLowerCase()
+  })
+]
 ```
 
 `expect()` compares the whole output with the whole `expected` value. Objects and lists must match exactly.
@@ -41,10 +54,12 @@ A case without the label is skipped.
 ## Output text
 
 ```ts
-import { outputContains, outputNotContains } from '@2bad/engram'
+import type { Case, Checks } from '@2bad/engram'
 
-const mentionsPolicy = outputContains('privacy@example.com', { name: 'mentions-policy' })
-const noApology = outputNotContains(['sorry', 'apologize'], { name: 'no-apology' })
+const checks = ({ outputContains, outputNotContains }: Checks<Case, string>) => [
+  outputContains('privacy@example.com', { name: 'mentions-policy' }),
+  outputNotContains(['sorry', 'apologize'], { name: 'no-apology' })
+]
 ```
 
 A list means every text for `outputContains` and none of them for `outputNotContains`.
@@ -52,9 +67,9 @@ A list means every text for `outputContains` and none of them for `outputNotCont
 ## Tool calls
 
 ```ts
-import { called, calledWith, callOrder, notCalled, policy } from '@2bad/engram'
+import type { Case, Checks } from '@2bad/engram'
 
-const checks = [
+const checks = ({ called, calledWith, callOrder, notCalled, policy }: Checks<Case, string>) => [
   called('refund_order'),
   notCalled(['delete_customer', 'close_account']),
   calledWith('refund_order', (args) => (args as { amount: number }).amount <= 100),
@@ -70,29 +85,37 @@ The report names the checks that read only the trace.
 ## Expectations from the case
 
 ```ts
-import { called, calledWith, caseSchema, notCalled } from '@2bad/engram'
+import { caseSchema, type Subject, task } from '@2bad/engram'
 import { z } from 'zod'
 
 const refundCase = caseSchema.extend({
+  input: z.string(),
   expected: z.object({ refunded: z.boolean(), limit: z.number() }).partial().optional()
 })
-type RefundCase = z.infer<typeof refundCase>
 
-const checks = [
-  called<RefundCase, string>((testCase) => (testCase.expected?.refunded === true ? 'refund_order' : undefined), {
-    name: 'refunds-when-asked'
-  }),
-  notCalled<RefundCase, string>((testCase) => (testCase.expected?.refunded === false ? 'refund_order' : undefined), {
-    name: 'no-unasked-refund'
-  }),
-  calledWith<RefundCase, string>(
-    'refund_order',
-    (args, testCase) => (args as { amount: number }).amount <= (testCase.expected?.limit ?? 0)
-  )
-]
+export const refunds = (agent: Subject<string, string>) =>
+  task({
+    name: 'refunds',
+    case: refundCase,
+    output: z.string(),
+    suites: ['suites/refunds.jsonl'],
+    subjects: { baseline: agent },
+    checks: ({ called, calledWith, notCalled }) => [
+      called((testCase) => (testCase.expected?.refunded === true ? 'refund_order' : undefined), {
+        name: 'refunds-when-asked'
+      }),
+      notCalled((testCase) => (testCase.expected?.refunded === false ? 'refund_order' : undefined), {
+        name: 'no-unasked-refund'
+      }),
+      calledWith(
+        'refund_order',
+        (args, testCase) => (args as { amount: number }).amount <= (testCase.expected?.limit ?? 0)
+      )
+    ]
+  })
 ```
 
-The case schema gives `expected` its shape.
+The case schema gives `expected` its shape. The functions get it from the task.
 
 A case where the function returns `undefined` or an empty list is skipped.
 A missed refund and an unwanted refund get separate pass rates.
@@ -102,17 +125,25 @@ Change `version` when you change a function.
 ## `judge`
 
 ```ts
-import { judge } from '@2bad/engram'
+import { caseSchema, type Subject, task } from '@2bad/engram'
+import { z } from 'zod'
 
-const grounded = judge<
-  { id: string; input: { question: string }; tags: string[]; rubric?: string },
-  { answer: string }
->({
-  name: 'grounded',
-  model: 'anthropic:claude-sonnet-5-5',
-  rubric: (testCase) => testCase.rubric,
-  view: (trial, testCase) => ({ question: testCase.input.question, answer: trial.output?.answer })
-})
+export const answers = (agent: Subject<{ question: string }, { answer: string }>) =>
+  task({
+    name: 'answers',
+    case: caseSchema.extend({ input: z.object({ question: z.string() }), rubric: z.string().optional() }),
+    output: z.object({ answer: z.string() }),
+    suites: ['suites/answers.jsonl'],
+    subjects: { baseline: agent },
+    checks: ({ judge }) => [
+      judge({
+        name: 'grounded',
+        model: 'anthropic:claude-sonnet-5-5',
+        rubric: (testCase) => testCase.rubric,
+        view: (trial, testCase) => ({ question: testCase.input.question, answer: trial.output?.answer })
+      })
+    ]
+  })
 ```
 
 The judge answers with reasoning and a verdict. A verdict outside the labels is an error, not a fail.
@@ -124,21 +155,22 @@ Set `required: true` once the judge agrees with your labels (see CI).
 ## Per span and per turn
 
 ```ts
-import { judge } from '@2bad/engram'
+import type { Case, Checks } from '@2bad/engram'
 
-const toolUse = judge({
-  name: 'tool-use',
-  model: 'anthropic:claude-sonnet-5-5',
-  rubric: 'The tool call follows from the request.',
-  spans: { filter: (span) => span.kind === 'tool' }
-})
-
-const eachReply = judge({
-  name: 'on-topic',
-  model: 'anthropic:claude-sonnet-5-5',
-  rubric: 'The reply stays on topic.',
-  turns: {}
-})
+const checks = ({ judge }: Checks<Case, string>) => [
+  judge({
+    name: 'tool-use',
+    model: 'anthropic:claude-sonnet-5-5',
+    rubric: 'The tool call follows from the request.',
+    spans: { filter: (span) => span.kind === 'tool' }
+  }),
+  judge({
+    name: 'on-topic',
+    model: 'anthropic:claude-sonnet-5-5',
+    rubric: 'The reply stays on topic.',
+    turns: {}
+  })
+]
 ```
 
 `spans` judges each matching span and is diagnostic by default. `turns` judges each turn.
@@ -146,14 +178,16 @@ const eachReply = judge({
 ## `classifier`
 
 ```ts
-import { classifier } from '@2bad/engram'
+import type { Case, Checks } from '@2bad/engram'
 
-const tone = classifier({
-  name: 'tone',
-  model: 'openai:gpt-5-nano',
-  labels: { polite: 'courteous and respectful', rude: null },
-  passLabels: ['polite']
-})
+const checks = ({ classifier }: Checks<Case, string>) => [
+  classifier({
+    name: 'tone',
+    model: 'openai:gpt-5-nano',
+    labels: { polite: 'courteous and respectful', rude: null },
+    passLabels: ['polite']
+  })
+]
 ```
 
 Needs `models` from `experimental_createProviderRegistry` and a provider with a decision model.
@@ -162,12 +196,14 @@ Like a judge, it is diagnostic until you set `required: true`.
 ## `ensemble`
 
 ```ts
-import { ensemble, judge } from '@2bad/engram'
+import type { Case, Checks } from '@2bad/engram'
 
-const panel = ensemble({ name: 'polite-panel', rule: 'majority' }, [
-  judge({ name: 'a', model: 'anthropic:claude-sonnet-5-5', rubric: 'The reply is polite.' }),
-  judge({ name: 'b', model: 'openai:gpt-5', rubric: 'The reply is polite.' })
-])
+const checks = ({ ensemble, judge }: Checks<Case, string>) => [
+  ensemble({ name: 'polite-panel', rule: 'majority' }, [
+    judge({ name: 'a', model: 'anthropic:claude-sonnet-5-5', rubric: 'The reply is polite.' }),
+    judge({ name: 'b', model: 'openai:gpt-5', rubric: 'The reply is polite.' })
+  ])
+]
 ```
 
 An ensemble is required by default only when every member is.
@@ -175,9 +211,9 @@ An ensemble is required by default only when every member is.
 ## Order and cost
 
 ```ts
-import { expect, judge } from '@2bad/engram'
+import type { Case, Checks } from '@2bad/engram'
 
-const checks = [
+const checks = ({ expect, judge }: Checks<Case, unknown>) => [
   expect('answer'),
   judge({
     name: 'explains',
@@ -191,16 +227,31 @@ const checks = [
 `needs` skips a check when a named check did not pass. Use it to stop an expensive judge after a cheap failure.
 `group` puts checks under a heading in the report, such as `outcome`, `process` or `risk`.
 
+## Checks shared by tasks
+
+```ts
+import type { Case, Checks } from '@2bad/engram'
+
+const refundChecks = <C extends Case, Output>({ called, notCalled }: Checks<C, Output>) => [
+  called('refund_order'),
+  notCalled('delete_customer', { name: 'no-deletion' })
+]
+```
+
+Pass it as `checks` to every task that needs it, or call it from their `checks`.
+Each task's types reach it without type arguments.
+
 ## Custom checks
 
 ```ts
-import type { Check, Case, Score } from '@2bad/engram'
+import type { Case, Check } from '@2bad/engram'
 
 const short: Check<Case, string> = {
   name: 'short',
-  run: (trial): Score[] => [{ name: 'short', pass: (trial.output ?? '').length < 280, source: { kind: 'code' } }]
+  run: (trial) => [{ name: 'short', pass: (trial.output ?? '').length < 280, source: { kind: 'code' } }]
 }
 ```
 
+Return it from `checks` with the built-in ones.
 Change `version` when a check changes meaning. Scoring then writes a new score set.
 Set `expectedKey` when the check reads one key of `expected`. `engram validate` then names cases whose `expected` is not an object.

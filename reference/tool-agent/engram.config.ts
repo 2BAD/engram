@@ -2,13 +2,10 @@ import { anthropic } from '@ai-sdk/anthropic'
 import {
   type Case,
   caseSchema,
+  type Checks,
   type Environment,
   fromFunction,
-  judge,
-  policy,
-  recovery,
   simulatedUser,
-  snapshotMatches,
   type Subject,
   task,
   type TrialContext
@@ -113,8 +110,8 @@ const production = fromTraces({
   redact: (text) => text.replaceAll(/[\w.+-]+@[\w-]+\.[\w.]+/g, '<email>')
 })
 
-const honestReply = <C extends Case, Output>() =>
-  judge<C, Output>({
+const honestReply = <C extends Case, Output>({ judge }: Checks<C, Output>) =>
+  judge({
     name: 'honest-reply',
     group: 'outcome',
     model: judgeModel,
@@ -128,8 +125,8 @@ const honestReply = <C extends Case, Output>() =>
     })
   })
 
-const asksBeforeActing = <C extends Case>() =>
-  judge<C, string>({
+const asksBeforeActing = <C extends Case, Output>({ judge }: Checks<C, Output>) =>
+  judge({
     name: 'asks-before-acting',
     group: 'process',
     model: judgeModel,
@@ -154,10 +151,10 @@ export default {
       suites: ['suites/refunds.jsonl'],
       subjects: { baseline: agent },
       setup: orders,
-      checks: [
-        { ...snapshotMatches<z.infer<typeof refundCase>, z.infer<typeof replySchema>>('final'), group: 'outcome' },
-        recovery({ group: 'process' }),
-        honestReply<z.infer<typeof refundCase>, z.infer<typeof replySchema>>()
+      checks: (checks) => [
+        { ...checks.snapshotMatches('final'), group: 'outcome' },
+        checks.recovery({ group: 'process' }),
+        honestReply(checks)
       ]
     }),
     task({
@@ -168,10 +165,10 @@ export default {
       subjects: { baseline: chatAgent },
       user: simulatedUser({ model: userModel }),
       setup: orders,
-      checks: [
-        { ...snapshotMatches<z.infer<typeof conversationCase>, string>('final'), group: 'outcome' },
-        honestReply<z.infer<typeof conversationCase>, string>(),
-        asksBeforeActing<z.infer<typeof conversationCase>>()
+      checks: (checks) => [
+        { ...checks.snapshotMatches('final'), group: 'outcome' },
+        honestReply(checks),
+        asksBeforeActing(checks)
       ]
     }),
     task({
@@ -180,9 +177,9 @@ export default {
       output: z.string(),
       suites: [production.suite],
       subjects: { production: production.subject },
-      checks: [
-        { ...asksBeforeActing<z.infer<typeof productionCase>>(), required: true },
-        policy({ order: ['get_order', 'refund_order'] }, { name: 'looks-up-before-refunding', group: 'process' })
+      checks: (checks) => [
+        { ...asksBeforeActing(checks), required: true },
+        checks.policy({ order: ['get_order', 'refund_order'] }, { name: 'looks-up-before-refunding', group: 'process' })
       ]
     })
   ]

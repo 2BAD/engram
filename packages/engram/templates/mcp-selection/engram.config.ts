@@ -1,5 +1,5 @@
 import { anthropic } from '@ai-sdk/anthropic'
-import { caseSchema, expect, task } from '@2bad/engram'
+import { caseSchema, task } from '@2bad/engram'
 import { toolSelectionSubject } from '@2bad/engram-mcp'
 import { experimental_createProviderRegistry } from 'ai'
 import { z } from 'zod'
@@ -25,7 +25,7 @@ export default {
         current: toolSelectionSubject({ server, model }),
         shorter: toolSelectionSubject({ server, model, descriptions: { refund_order: 'Refund an order.' } })
       },
-      checks: [expect('tool')]
+      checks: ({ expect }) => [expect('tool')]
     })
   ]
 }

@@ -1,5 +1,5 @@
 import { anthropic } from '@ai-sdk/anthropic'
-import { caseSchema, expect, fromFunction, judge, task } from '@2bad/engram'
+import { caseSchema, fromFunction, task } from '@2bad/engram'
 import { experimental_createProviderRegistry, generateText, Output } from 'ai'
 import { z } from 'zod'
 
@@ -37,10 +37,10 @@ export default {
       output: ticket,
       suites: ['suites/tickets.jsonl'],
       subjects: { baseline: classify },
-      checks: [
+      checks: ({ expect, judge }) => [
         expect('topic'),
         expect('sentiment'),
-        judge<z.infer<typeof ticketCase>, z.infer<typeof ticket>>({
+        judge({
           name: 'sentiment-fits',
           model: 'anthropic:claude-sonnet-5-5',
           rubric: 'The predicted sentiment describes how the customer feels in the ticket.',

@@ -19,7 +19,7 @@ Node.js 26 or later. ESM only.
 
 ```ts
 // engram.config.ts
-import { caseSchema, judge, policy, task } from '@2bad/engram'
+import { caseSchema, task } from '@2bad/engram'
 import { fromTraces } from '@2bad/engram-otel'
 import { z } from 'zod'
 
@@ -38,7 +38,7 @@ export default {
       output: z.string(),
       suites: [production.suite],
       subjects: { production: production.subject },
-      checks: [
+      checks: ({ judge, policy }) => [
         policy({ order: ['get_order', 'refund_order'] }, { name: 'looks-up-before-refunding' }),
         judge({
           name: 'asks-before-acting',

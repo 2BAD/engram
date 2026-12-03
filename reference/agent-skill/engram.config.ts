@@ -115,10 +115,10 @@ export default {
       output: reply,
       suites: ['suites/trigger.jsonl'],
       subjects: { on: subject('on', true) },
-      checks: [
+      checks: () => [
         {
           name: 'triggered',
-          run: (trial, testCase): Score[] => {
+          run: (trial, testCase) => {
             const loaded = trial.output?.decision === 'changelog'
             const expected = testCase.expected?.triggers
             return [
@@ -139,7 +139,7 @@ export default {
       output: reply,
       suites: ['suites/uplift.jsonl'],
       subjects: { off: subject('off', false), on: subject('on', false), forced: subject('forced', false) },
-      checks: upliftChecks
+      checks: () => upliftChecks
     })
   ]
 }

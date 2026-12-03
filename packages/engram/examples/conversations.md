@@ -34,7 +34,7 @@ export const conversations = (chat: Subject<string, string>) =>
     suites: ['suites/conversations.jsonl'],
     subjects: { baseline: chat },
     user: simulatedUser({ model: 'openai:gpt-5-mini' }),
-    checks: []
+    checks: () => []
   })
 ```
 
@@ -55,14 +55,16 @@ Above 5% of trials the variant is marked invalid.
 ## Per-turn scores
 
 ```ts
-import { judge } from '@2bad/engram'
+import type { Case, Checks } from '@2bad/engram'
 
-const asks = judge({
-  name: 'asks-before-acting',
-  model: 'anthropic:claude-sonnet-5-5',
-  rubric: 'The reply asks for missing information instead of guessing it.',
-  turns: {}
-})
+const checks = ({ judge }: Checks<Case, string>) => [
+  judge({
+    name: 'asks-before-acting',
+    model: 'anthropic:claude-sonnet-5-5',
+    rubric: 'The reply asks for missing information instead of guessing it.',
+    turns: {}
+  })
+]
 ```
 
 The trial verdict counts every turn score.

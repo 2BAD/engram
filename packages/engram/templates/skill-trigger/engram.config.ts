@@ -1,4 +1,4 @@
-import { caseSchema, type Score, task } from '@2bad/engram'
+import { caseSchema, task } from '@2bad/engram'
 import { skillSubject } from '@2bad/engram-skills'
 import { z } from 'zod'
 
@@ -19,10 +19,10 @@ export default {
       subjects: {
         on: skillSubject({ skillsDir, target: 'example', mode: 'on', model, maxTurns: 3, stopAtFirstDecision: true })
       },
-      checks: [
+      checks: () => [
         {
           name: 'triggered',
-          run: (trial, testCase): Score[] => [
+          run: (trial, testCase) => [
             {
               name: 'triggered',
               label: trial.output?.decision ?? 'none',

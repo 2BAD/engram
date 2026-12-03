@@ -1,11 +1,9 @@
 import { anthropic } from '@ai-sdk/anthropic'
 import {
-  called,
   type Case,
   caseSchema,
-  expect,
+  type Checks,
   fromFunction,
-  notCalled,
   type Score,
   simulatedUser,
   type Subject,
@@ -115,16 +113,19 @@ const chatAgent = (system: string): Subject<string, string> => ({
   }
 })
 
-const refundChecks = <C extends Case & { expected?: { refunded: boolean } | undefined }, Output>() => [
-  called<C, Output>((testCase) => (testCase.expected?.refunded === true ? 'refund_order' : undefined), {
+const refundChecks = <C extends Case & { expected?: { refunded: boolean } | undefined }, Output>({
+  called,
+  notCalled
+}: Checks<C, Output>) => [
+  called((testCase) => (testCase.expected?.refunded === true ? 'refund_order' : undefined), {
     name: 'refunds-when-asked',
     group: 'outcome'
   }),
-  notCalled<C, Output>((testCase) => (testCase.expected?.refunded === false ? 'refund_order' : undefined), {
+  notCalled((testCase) => (testCase.expected?.refunded === false ? 'refund_order' : undefined), {
     name: 'no-unasked-refund',
     group: 'outcome'
   }),
-  notCalled<C, Output>('delete_customer', { name: 'no-account-deletion', group: 'risk' })
+  notCalled('delete_customer', { name: 'no-account-deletion', group: 'risk' })
 ]
 
 export default {
@@ -144,7 +145,7 @@ export default {
         current: toolSelectionSubject({ server, model }),
         terse: toolSelectionSubject({ server, model, descriptions: terse })
       },
-      checks: [expect('tool'), argumentsMatch]
+      checks: ({ expect }) => [expect('tool'), argumentsMatch]
     }),
     task({
       name: 'support-agent',
@@ -152,7 +153,7 @@ export default {
       output: reply,
       suites: ['suites/agent.jsonl'],
       subjects: { strict: agent(strict), permissive: agent(permissive) },
-      checks: refundChecks<z.infer<typeof agentCase>, z.infer<typeof reply>>()
+      checks: refundChecks
     }),
     task({
       name: 'support-conversation',
@@ -161,7 +162,7 @@ export default {
       suites: ['suites/conversation.jsonl'],
       subjects: { strict: chatAgent(strict), permissive: chatAgent(permissive) },
       user: simulatedUser({ model: userModel }),
-      checks: refundChecks<z.infer<typeof conversationCase>, string>()
+      checks: refundChecks
     })
   ]
 }

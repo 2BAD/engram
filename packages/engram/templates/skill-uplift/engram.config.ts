@@ -1,4 +1,4 @@
-import { caseSchema, type Score, task } from '@2bad/engram'
+import { caseSchema, task } from '@2bad/engram'
 import { type SkillMode, skillSubject } from '@2bad/engram-skills'
 import { z } from 'zod'
 
@@ -23,10 +23,10 @@ export default {
       output: z.object({ text: z.string(), loadedSkills: z.array(z.string()), decision: z.string() }),
       suites: ['suites/uplift.jsonl'],
       subjects: { off: subject('off'), on: subject('on'), forced: subject('forced') },
-      checks: [
+      checks: () => [
         {
           name: 'right-section',
-          run: (trial, testCase): Score[] => {
+          run: (trial, testCase) => {
             const diff = trial.snapshots.find((snapshot) => snapshot.name === 'workspace.diff')?.inline as
               | Diff
               | undefined

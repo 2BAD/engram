@@ -39,6 +39,9 @@ export const loadConfig = async (path: string): Promise<EngramConfig> => {
       throw new Error(`${path}: duplicate task name '${task.name}'`)
     }
     names.add(task.name)
+    if (!Array.isArray(task.checks)) {
+      throw new Error(`${path}: task '${task.name}' was not created with task()`)
+    }
     try {
       orderChecks(task.checks)
     } catch (error) {

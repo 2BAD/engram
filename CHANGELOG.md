@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `engram run` now leaves out holdout cases. Pass `--split holdout` to run them.
 - Removed `passWhen` from tasks. Decide verdicts with `required`, `needs` and `ensemble`.
 - Removed `crossTables` from tasks. Check a judge against human labels with `engram judge calibrate`.
+- `task` now takes `checks` as a function that gets the check constructors. Write `checks: ({ expect }) => [expect('topic')]`.
+- Check constructors such as `expect`, `called` and `judge` are no longer exported. Take them from the `checks` function.
 
 ### Added
 
@@ -47,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `engram validate` now names cases whose `expected` is not an object when a check reads one key
 - Added the `expectedKey` check field to get the same validation for custom checks
 - Added `--split` to `engram run` to select cases by split
+- Checks inside `task` now get the case and output types without type arguments
 
 ### Fixed
 

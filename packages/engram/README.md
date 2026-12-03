@@ -23,7 +23,7 @@ Node.js 26 or later. ESM only.
 ```ts
 // engram.config.ts
 import { anthropic } from '@ai-sdk/anthropic'
-import { caseSchema, expect, fromFunction, task } from '@2bad/engram'
+import { caseSchema, fromFunction, task } from '@2bad/engram'
 import { experimental_createProviderRegistry, generateText, Output } from 'ai'
 import { z } from 'zod'
 
@@ -48,7 +48,7 @@ export default {
       output: ticket,
       suites: ['suites/tickets.jsonl'],
       subjects: { baseline: classify },
-      checks: [expect('topic')]
+      checks: ({ expect }) => [expect('topic')]
     })
   ]
 }
@@ -90,12 +90,13 @@ lints
 ## API
 
 ```ts
-task(definition: Task): Task
+task(definition: Task & { checks: (checks: Checks) => Check[] }): Task
 fromFunction(run: (ctx: TrialContext) => Promise<Output>, describe?: () => SubjectDescription): Subject
 commandSubject(options: { cmd: string[]; cwd?: string; env?: Record<string, string>; describe?: () => SubjectDescription }): Subject
 simulatedUser(options: { model: string; prompt?: string }): SimulatedUser
 createWorkspace(files: Record<string, string>): Promise<Workspace>
 
+// the constructors that task() passes to checks
 expect(key?: string, options?: { scorer?: Scorer }): Check
 outputContains(text: string | string[] | ((testCase) => string | string[] | undefined), options?): Check
 outputNotContains(text: string | string[] | ((testCase) => string | string[] | undefined), options?): Check

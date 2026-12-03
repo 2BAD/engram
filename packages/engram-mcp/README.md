@@ -20,7 +20,7 @@ Node.js 26 or later. ESM only.
 ```ts
 // engram.config.ts
 import { anthropic } from '@ai-sdk/anthropic'
-import { caseSchema, expect, task } from '@2bad/engram'
+import { caseSchema, task } from '@2bad/engram'
 import { toolSelectionSubject } from '@2bad/engram-mcp'
 import { experimental_createProviderRegistry } from 'ai'
 import { z } from 'zod'
@@ -40,7 +40,7 @@ export default {
         current: toolSelectionSubject({ server, model }),
         terse: toolSelectionSubject({ server, model, descriptions: { refund_order: 'Refund.' } })
       },
-      checks: [expect('tool')]
+      checks: ({ expect }) => [expect('tool')]
     })
   ]
 }

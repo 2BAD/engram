@@ -19,7 +19,7 @@ Node.js 26 or later. ESM only. The Claude Agent SDK needs `ANTHROPIC_API_KEY`.
 
 ```ts
 // engram.config.ts
-import { caseSchema, type Score, task } from '@2bad/engram'
+import { caseSchema, task } from '@2bad/engram'
 import { skillSubject } from '@2bad/engram-skills'
 import { z } from 'zod'
 
@@ -45,10 +45,10 @@ export default {
           stopAtFirstDecision: true
         })
       },
-      checks: [
+      checks: () => [
         {
           name: 'triggered',
-          run: (trial, testCase): Score[] => [
+          run: (trial, testCase) => [
             {
               name: 'triggered',
               label: trial.output?.decision ?? 'none',

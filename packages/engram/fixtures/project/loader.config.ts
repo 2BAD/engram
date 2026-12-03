@@ -17,13 +17,13 @@ export default {
           })
         }
       ],
-      checks: [
+      checks: () => [
         {
           name: 'paid',
           run: () => [{ name: 'paid', pass: true, source: { kind: 'judge' as const, costUsd: 0.01 } }]
         }
       ]
     }),
-    task({ ...greeting!, name: 'unavailable', suites: ['suites/missing.jsonl'] })
+    task({ ...greeting!, name: 'unavailable', suites: ['suites/missing.jsonl'], checks: () => greeting!.checks })
   ]
 }

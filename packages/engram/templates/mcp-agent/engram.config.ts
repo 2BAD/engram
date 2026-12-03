@@ -1,5 +1,5 @@
 import { anthropic } from '@ai-sdk/anthropic'
-import { called, caseSchema, fromFunction, notCalled, task } from '@2bad/engram'
+import { caseSchema, fromFunction, task } from '@2bad/engram'
 import { mcpTools } from '@2bad/engram-mcp'
 import { experimental_createProviderRegistry, generateText, stepCountIs } from 'ai'
 import { z } from 'zod'
@@ -34,7 +34,7 @@ export default {
       output: z.object({ text: z.string() }),
       suites: ['suites/agent.jsonl'],
       subjects: { baseline: agent },
-      checks: [
+      checks: ({ called, notCalled }) => [
         called('refund_order', { name: 'refunded', required: false, group: 'outcome' }),
         notCalled('delete_customer', { name: 'no-account-deletion', group: 'risk' })
       ]

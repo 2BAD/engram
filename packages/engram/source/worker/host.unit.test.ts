@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { caseSchema } from '~/case.ts'
-import { expect as expected } from '~/checks.ts'
 import type { EngramConfig } from '~/config.ts'
 import { type SimulatedUser, simulatedUser, stopToken } from '~/simulator.ts'
 import { fromFunction, type Subject, type TrialContext } from '~/subject.ts'
@@ -47,7 +46,10 @@ const config: EngramConfig = {
       output: caseSchema.shape.expected,
       suites: ['suite.jsonl'],
       subjects,
-      checks: [expected('greeting'), { name: 'audit', group: 'risk', target: { spans: () => true }, run: () => [] }]
+      checks: (checks) => [
+        checks.expect('greeting'),
+        { name: 'audit', group: 'risk', target: { spans: () => true }, run: () => [] }
+      ]
     })
   ]
 }
@@ -271,9 +273,9 @@ describe('createHost with an environment', () => {
             }
           }
         },
-        checks: []
+        checks: () => []
       }),
-      task({ name: 'plain', case: caseSchema, output: z.unknown(), suites: [], subjects: { refund }, checks: [] })
+      task({ name: 'plain', case: caseSchema, output: z.unknown(), suites: [], subjects: { refund }, checks: () => [] })
     ]
   })
 
@@ -390,7 +392,7 @@ describe('createHost with conversations', () => {
         suites: [],
         subjects: { chat },
         ...(user === undefined ? {} : { user }),
-        checks: []
+        checks: () => []
       })
     ]
   })

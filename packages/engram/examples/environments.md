@@ -1,7 +1,7 @@
 # Environments
 
 ```ts
-import { caseSchema, recovery, snapshotMatches, type Subject, task } from '@2bad/engram'
+import { caseSchema, type Subject, task } from '@2bad/engram'
 import { tool } from 'ai'
 import { z } from 'zod'
 
@@ -39,7 +39,7 @@ export const refunds = (agent: Subject<{ request: string }, string>) =>
         snapshot: () => ({ orders: Object.fromEntries(orders) })
       }
     },
-    checks: [snapshotMatches('final'), recovery()]
+    checks: ({ recovery, snapshotMatches }) => [snapshotMatches('final'), recovery()]
   })
 ```
 

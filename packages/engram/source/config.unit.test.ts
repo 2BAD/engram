@@ -39,6 +39,11 @@ describe('loadConfig', () => {
     await expect(loadConfig(path)).rejects.toThrow("duplicate task name 'a'")
   })
 
+  it('rejects tasks not created with task()', async () => {
+    const path = await write(`export default { tasks: [{ name: 'a', checks: () => [] }] }`)
+    await expect(loadConfig(path)).rejects.toThrow("task 'a' was not created with task()")
+  })
+
   it('rejects broken check dependencies', async () => {
     const path = await write(`export default { tasks: [{ name: 'a', checks: [${check('x', ['y'])}] }] }`)
     await expect(loadConfig(path)).rejects.toThrow("task 'a': check 'x' needs unknown check 'y'")
