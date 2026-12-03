@@ -9,17 +9,30 @@ export const exactMatch: Scorer = (predicted, expected) => isDeepStrictEqual(pre
 
 const code = { kind: 'code' } as const
 
-export const field = <C extends Case, Output>(name: string, scorer: Scorer = exactMatch): Check<C, Output> => ({
-  name,
-  run: (trial, testCase) => {
-    const expected = testCase.expected?.[name]
-    if (expected === undefined) {
-      return [{ name, skipped: true, source: code }]
+const valueAt = (value: unknown, key: string): unknown =>
+  value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)[key]
+    : undefined
+
+export const expect = <C extends Case, Output>(
+  key?: string,
+  options: Options & { scorer?: Scorer } = {}
+): Check<C, Output> => {
+  const name = options.name ?? key ?? 'expected'
+  const scorer = options.scorer ?? exactMatch
+  return {
+    name,
+    ...optionFields(options),
+    run: (trial, testCase) => {
+      const wanted = key === undefined ? testCase.expected : valueAt(testCase.expected, key)
+      if (wanted === undefined) {
+        return [{ name, skipped: true, source: code }]
+      }
+      const actual = key === undefined ? trial.output : valueAt(trial.output, key)
+      return [{ name, pass: scorer(actual, wanted), source: code }]
     }
-    const predicted = (trial.output as Record<string, unknown> | undefined)?.[name]
-    return [{ name, pass: scorer(predicted, expected), source: code }]
   }
-})
+}
 
 const outputText = (output: unknown): string => (typeof output === 'string' ? output : (JSON.stringify(output) ?? ''))
 
@@ -131,7 +144,7 @@ export const snapshotMatches = <C extends Case, Output>(
   return {
     name,
     run: (trial, testCase): Score[] => {
-      const expected = testCase.expected?.[snapshot]
+      const expected = valueAt(testCase.expected, snapshot)
       if (predicate === undefined && expected === undefined) {
         return [{ name, skipped: true, source: code }]
       }

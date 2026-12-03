@@ -37,11 +37,31 @@ describe('parseRows and mapRows', () => {
     expect(cases[1]?.id).toMatch(/^imported-[0-9a-f]{12}$/)
   })
 
-  it('rejects rows without input or with non-object labels', () => {
-    expect(() => mapRows([{ other: 1 }], { input: 'ticket' })).toThrow("row 1 has no 'ticket' field")
-    expect(() => mapRows([{ ticket: 1, labels: 'x' }], { input: 'ticket', expected: 'labels' })).toThrow(
-      'must be an object of labels'
-    )
+  it('reads Braintrust rows with the default fields, a plain expected value, metadata and tags', () => {
+    const rows = [
+      { id: 'q1', input: 'Capital of France?', expected: 'Paris', metadata: { source: 'wiki' }, tags: ['geo'] }
+    ]
+    expect(mapRows(rows, { input: 'input', id: 'id', expected: 'expected' })).toEqual([
+      {
+        id: 'q1',
+        input: 'Capital of France?',
+        expected: 'Paris',
+        labelSource: 'import',
+        metadata: { source: 'wiki' },
+        tags: ['geo'],
+        origin: 'imported'
+      }
+    ])
+    expect(
+      mapRows([{ input: 'q', target: ['A', 'B'] }], { input: 'input', id: 'id', expected: 'target' })[0]?.expected
+    ).toEqual(['A', 'B'])
+  })
+
+  it('rejects rows without input, with metadata that is not an object or tags that are not strings', () => {
+    const fields = { input: 'ticket', id: 'id', expected: 'expected' }
+    expect(() => mapRows([{ other: 1 }], fields)).toThrow("row 1 has no 'ticket' field")
+    expect(() => mapRows([{ ticket: 1, metadata: 'x' }], fields)).toThrow("row 1: 'metadata' must be an object")
+    expect(() => mapRows([{ ticket: 1, tags: [1] }], fields)).toThrow("row 1: 'tags' must be a list of strings")
   })
 })
 

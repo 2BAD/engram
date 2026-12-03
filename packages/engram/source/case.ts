@@ -26,11 +26,12 @@ export type Scenario = z.infer<typeof scenarioSchema>
 export const caseSchema = z.object({
   id: z.string().min(1),
   input: z.unknown().refine((value) => value !== undefined, 'input is required'),
-  expected: z.record(z.string(), z.unknown()).optional(),
+  expected: z.unknown().optional(),
   rubric: z.union([z.string(), z.record(z.string(), z.string())]).optional(),
   fixtures: z.record(z.string(), z.unknown()).optional(),
   faults: z.array(faultRuleSchema).optional(),
   scenario: scenarioSchema.optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
   tags: z.array(z.string()).default([]),
   split: z.enum(['dev', 'test', 'holdout']).optional(),
   labelSource: z.enum(['human', 'judge', 'classifier', 'import']).optional(),

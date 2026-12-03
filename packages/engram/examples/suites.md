@@ -13,11 +13,12 @@ A suite is a `.jsonl` file or a directory of `.json` files, one case each. In a 
 ```text
 id            unique within the task
 input         what the subject receives
-expected      labels, read by checks such as field and snapshotMatches
+expected      any JSON value, or an object of labels read by checks such as expect and snapshotMatches
 rubric        text that a judge rubric can read
 fixtures      data the subject and the environment setup receive
 faults        tool faults to inject (see Environments)
 scenario      makes the case a conversation (see Conversations)
+metadata      an object of any values, such as source or difficulty
 tags          for --tag selection and --must-pass rules
 split         dev, test or holdout
 labelSource   human, judge, classifier or import
@@ -25,7 +26,7 @@ origin        written, imported or promoted
 ```
 
 Labels are optional. A check whose label is missing skips the case.
-Subjects never see `expected` or `rubric`.
+Subjects never see `expected`, `rubric` or `metadata`.
 
 ## Case schema
 
@@ -69,12 +70,17 @@ Otherwise it uses the copy.
 ## Importing rows
 
 ```sh
-npx engram cases import tickets.jsonl --to suites/tickets.jsonl --input-field ticket.text --id-field id --expected-field labels
+npx engram cases import tickets.jsonl --to suites/tickets.jsonl
 ```
 
 ```text
 imported 120 cases, skipped 3 with existing ids
 ```
+
+Rows are read the way Braintrust datasets are written: `id`, `input`, `expected`, `metadata` and `tags`.
+A row without `id` gets an id from its input.
+`--input-field`, `--id-field` and `--expected-field` read other fields, with dots for nested ones.
+For an Inspect dataset, use `--expected-field target`.
 
 ## Promoting failures
 

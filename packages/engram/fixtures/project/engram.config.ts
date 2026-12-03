@@ -1,7 +1,7 @@
 import { APICallError } from 'ai'
 import { existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { caseSchema, field, fromFunction, task } from '../../source/index.ts'
+import { caseSchema, expect, fromFunction, task } from '../../source/index.ts'
 
 const greet = fromFunction<{ name: string }, { greeting: string }>(async (ctx) => {
   console.log('subject output on stdout')
@@ -56,7 +56,7 @@ export default {
       output: caseSchema.shape.expected,
       suites: ['suites/basic.jsonl'],
       subjects: { greet, shouts, evidence, exits, hangs, outage, recovers },
-      checks: [field('greeting')]
+      checks: [expect('greeting')]
     })
   ]
 }

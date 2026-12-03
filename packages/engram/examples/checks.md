@@ -1,10 +1,10 @@
 # Checks
 
 ```ts
-import { called, field, judge, notCalled, policy } from '@2bad/engram'
+import { called, expect, judge, notCalled, policy } from '@2bad/engram'
 
 const checks = [
-  field('topic'),
+  expect('topic'),
   called('lookup_order', { group: 'process' }),
   notCalled('delete_customer', { name: 'no-deletion', group: 'risk' }),
   policy({ order: ['lookup_order', 'refund_order'] }, { name: 'looks-up-first' }),
@@ -20,19 +20,22 @@ A trial passes when every required check passes. Skipped scores do not count.
 Checks are required by default. `required: false` makes a check diagnostic: it is reported but never fails a trial.
 `passWhen(scores)` on the task replaces the rule.
 
-## `field`
+## `expect`
 
 ```ts
-import { field } from '@2bad/engram'
+import { expect } from '@2bad/engram'
 
-const topic = field('topic')
-const name = field(
-  'name',
-  (predicted, expected) => String(predicted).trim().toLowerCase() === String(expected).toLowerCase()
-)
+const answer = expect()
+const topic = expect('topic')
+const name = expect('name', {
+  scorer: (actual, wanted) => String(actual).trim().toLowerCase() === String(wanted).toLowerCase()
+})
 ```
 
-Compares `output[name]` with `expected[name]`. A case without that label is skipped.
+`expect()` compares the whole output with the whole `expected` value. Objects and lists must match exactly.
+`expect(key)` compares `output[key]` with `expected[key]`.
+A case without the label is skipped.
+`scorer` replaces the exact comparison.
 
 ## Output text
 
@@ -66,21 +69,29 @@ The report names the checks that read only the trace.
 ## Expectations from the case
 
 ```ts
-import { called, calledWith, notCalled } from '@2bad/engram'
+import { called, calledWith, caseSchema, notCalled } from '@2bad/engram'
+import { z } from 'zod'
+
+const refundCase = caseSchema.extend({
+  expected: z.object({ refunded: z.boolean(), limit: z.number() }).partial().optional()
+})
+type RefundCase = z.infer<typeof refundCase>
 
 const checks = [
-  called((testCase) => (testCase.expected?.['refunded'] === true ? 'refund_order' : undefined), {
+  called<RefundCase, string>((testCase) => (testCase.expected?.refunded === true ? 'refund_order' : undefined), {
     name: 'refunds-when-asked'
   }),
-  notCalled((testCase) => (testCase.expected?.['refunded'] === false ? 'refund_order' : undefined), {
+  notCalled<RefundCase, string>((testCase) => (testCase.expected?.refunded === false ? 'refund_order' : undefined), {
     name: 'no-unasked-refund'
   }),
-  calledWith(
+  calledWith<RefundCase, string>(
     'refund_order',
-    (args, testCase) => (args as { amount: number }).amount <= Number(testCase.expected?.['limit'])
+    (args, testCase) => (args as { amount: number }).amount <= (testCase.expected?.limit ?? 0)
   )
 ]
 ```
+
+The case schema gives `expected` its shape.
 
 A case where the function returns `undefined` or an empty list is skipped.
 A missed refund and an unwanted refund get separate pass rates.
@@ -159,10 +170,10 @@ const panel = ensemble({ name: 'polite-panel', rule: 'majority' }, [
 ## Order and cost
 
 ```ts
-import { field, judge } from '@2bad/engram'
+import { expect, judge } from '@2bad/engram'
 
 const checks = [
-  field('answer'),
+  expect('answer'),
   judge({
     name: 'explains',
     model: 'anthropic:claude-sonnet-5-5',

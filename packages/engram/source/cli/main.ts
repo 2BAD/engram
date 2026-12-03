@@ -99,8 +99,8 @@ export options (export <run>):
 cases options:
   --to <suite>.jsonl     suite file to append to
   --input-field <path>   field holding the case input (default input)
-  --id-field <path>      field holding the case id (default: a hash of the input)
-  --expected-field <path>  field holding the labels
+  --id-field <path>      field holding the case id (default id, else a hash of the input)
+  --expected-field <path>  field holding the expected value (default expected)
 
 label and calibration options:
   --check <name>         check to label

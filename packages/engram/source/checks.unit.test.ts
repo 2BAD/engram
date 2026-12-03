@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { caseSchema } from '~/case.ts'
-import { exactMatch, field, outputContains, outputNotContains, snapshotMatches } from '~/checks.ts'
+import { exactMatch, expect as expected, outputContains, outputNotContains, snapshotMatches } from '~/checks.ts'
 import type { ScoreContext, TypedTrial } from '~/task.ts'
 
 const ctx = {} as ScoreContext
 
+const labels = (testCase: { expected?: unknown }) => (testCase.expected ?? {}) as Record<string, unknown>
+
 const trial = (output: unknown) => ({ output }) as TypedTrial<unknown>
 
-const testCase = (expected?: Record<string, unknown>) =>
-  caseSchema.parse({ id: 'c', input: 'x', ...(expected === undefined ? {} : { expected }) })
+const testCase = (labels?: unknown) =>
+  caseSchema.parse({ id: 'c', input: 'x', ...(labels === undefined ? {} : { expected: labels }) })
 
 describe('exactMatch', () => {
   it('compares values structurally', () => {
@@ -17,27 +19,45 @@ describe('exactMatch', () => {
   })
 })
 
-describe('field', () => {
-  it('passes when the field matches the label', async () => {
-    const scores = await field('topic').run(trial({ topic: 'billing' }), testCase({ topic: 'billing' }), ctx)
+describe('expect', () => {
+  it('passes when the named value matches the label', async () => {
+    const scores = await expected('topic').run(trial({ topic: 'billing' }), testCase({ topic: 'billing' }), ctx)
     expect(scores).toEqual([{ name: 'topic', pass: true, source: { kind: 'code' } }])
   })
 
-  it('fails when the field differs or is missing', async () => {
-    expect((await field('topic').run(trial({ topic: 'other' }), testCase({ topic: 'billing' }), ctx))[0]?.pass).toBe(
-      false
-    )
-    expect((await field('topic').run(trial(undefined), testCase({ topic: 'billing' }), ctx))[0]?.pass).toBe(false)
+  it('fails when the named value differs or is missing', async () => {
+    const topic = expected('topic')
+    expect((await topic.run(trial({ topic: 'other' }), testCase({ topic: 'billing' }), ctx))[0]?.pass).toBe(false)
+    expect((await topic.run(trial(undefined), testCase({ topic: 'billing' }), ctx))[0]?.pass).toBe(false)
   })
 
   it('skips when the label is missing', async () => {
-    const scores = await field('topic').run(trial({ topic: 'billing' }), testCase({ sentiment: 'neutral' }), ctx)
-    expect(scores[0]?.skipped).toBe(true)
-    expect((await field('topic').run(trial({}), testCase(), ctx))[0]?.skipped).toBe(true)
+    const topic = expected('topic')
+    expect((await topic.run(trial({ topic: 'billing' }), testCase({ sentiment: 'neutral' }), ctx))[0]?.skipped).toBe(
+      true
+    )
+    expect((await topic.run(trial({}), testCase(), ctx))[0]?.skipped).toBe(true)
+    expect((await topic.run(trial({ topic: 'Paris' }), testCase('Paris'), ctx))[0]?.skipped).toBe(true)
   })
 
-  it('uses a custom scorer', async () => {
-    const caseless = field('topic', (predicted, expected) => String(predicted).toLowerCase() === String(expected))
+  it('compares the whole output with the whole expected value without a name', async () => {
+    const whole = expected()
+    expect(whole.name).toBe('expected')
+    expect((await whole.run(trial('Paris'), testCase('Paris'), ctx))[0]?.pass).toBe(true)
+    expect((await whole.run(trial('Lyon'), testCase('Paris'), ctx))[0]?.pass).toBe(false)
+    expect((await whole.run(trial(['A', 'B']), testCase(['A', 'B']), ctx))[0]?.pass).toBe(true)
+    expect((await whole.run(trial('A'), testCase(['A', 'B']), ctx))[0]?.pass).toBe(false)
+    expect((await whole.run(trial({ a: 1 }), testCase({ a: 1 }), ctx))[0]?.pass).toBe(true)
+    expect((await whole.run(trial('Paris'), testCase(), ctx))[0]?.skipped).toBe(true)
+  })
+
+  it('takes a custom scorer and the common options', async () => {
+    const caseless = expected('topic', {
+      scorer: (actual, wanted) => String(actual).toLowerCase() === String(wanted),
+      name: 'topic-any-case',
+      group: 'outcome'
+    })
+    expect(caseless).toMatchObject({ name: 'topic-any-case', group: 'outcome' })
     expect((await caseless.run(trial({ topic: 'BILLING' }), testCase({ topic: 'billing' }), ctx))[0]?.pass).toBe(true)
   })
 })
@@ -73,7 +93,7 @@ describe('output text checks', () => {
   })
 
   it('reads texts from the case and skips cases without them', async () => {
-    const mentions = outputContains((testCase) => testCase.expected?.['mentions'] as string[] | undefined)
+    const mentions = outputContains((testCase) => labels(testCase)['mentions'] as string[] | undefined)
     expect(mentions.name).toBe('contains')
     expect((await mentions.run(trial('A-1'), testCase({ mentions: ['A-1'] }), ctx))[0]?.pass).toBe(true)
     expect((await mentions.run(trial('A-1'), testCase({ mentions: ['A-2'] }), ctx))[0]?.pass).toBe(false)

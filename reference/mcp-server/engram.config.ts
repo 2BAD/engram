@@ -3,7 +3,7 @@ import {
   called,
   type Case,
   caseSchema,
-  field,
+  expect,
   fromFunction,
   notCalled,
   type Score,
@@ -144,7 +144,7 @@ export default {
         current: toolSelectionSubject({ server, model }),
         terse: toolSelectionSubject({ server, model, descriptions: terse })
       },
-      checks: [field('tool'), argumentsMatch]
+      checks: [expect('tool'), argumentsMatch]
     }),
     task({
       name: 'support-agent',

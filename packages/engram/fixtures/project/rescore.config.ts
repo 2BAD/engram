@@ -1,5 +1,5 @@
 import config from './engram.config.ts'
-import { field, task } from '../../source/index.ts'
+import { expect, task } from '../../source/index.ts'
 
 const [greeting] = config.tasks
 
@@ -8,7 +8,9 @@ export default {
     task({
       ...greeting!,
       checks: [
-        field('greeting', (predicted, expected) => String(predicted).toLowerCase() === String(expected).toLowerCase())
+        expect('greeting', {
+          scorer: (actual, wanted) => String(actual).toLowerCase() === String(wanted).toLowerCase()
+        })
       ]
     })
   ]

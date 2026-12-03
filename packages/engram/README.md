@@ -23,7 +23,7 @@ Node.js 26 or later. ESM only.
 ```ts
 // engram.config.ts
 import { anthropic } from '@ai-sdk/anthropic'
-import { caseSchema, field, fromFunction, task } from '@2bad/engram'
+import { caseSchema, expect, fromFunction, task } from '@2bad/engram'
 import { experimental_createProviderRegistry, generateText, Output } from 'ai'
 import { z } from 'zod'
 
@@ -48,7 +48,7 @@ export default {
       output: ticket,
       suites: ['suites/tickets.jsonl'],
       subjects: { baseline: classify },
-      checks: [field('topic')]
+      checks: [expect('topic')]
     })
   ]
 }
@@ -81,7 +81,7 @@ lints
 ## Examples
 
 - [Subjects](examples/subjects.md): functions, sessions and programs in any language
-- [Checks](examples/checks.md): field, tool, end state, judge and classifier checks
+- [Checks](examples/checks.md): expected value, tool, end state, judge and classifier checks
 - [Suites](examples/suites.md): case files, loaders, importing and promoting cases
 - [Environments](examples/environments.md): simulated tools, end state and injected faults
 - [Conversations](examples/conversations.md): scripted and simulated users, per-turn scores
@@ -97,7 +97,7 @@ commandSubject(options: { cmd: string[]; cwd?: string; env?: Record<string, stri
 simulatedUser(options: { model: string; prompt?: string }): SimulatedUser
 createWorkspace(files: Record<string, string>): Promise<Workspace>
 
-field(name: string, scorer?: Scorer): Check
+expect(key?: string, options?: { scorer?: Scorer }): Check
 outputContains(text: string | string[] | ((testCase) => string | string[] | undefined), options?): Check
 outputNotContains(text: string | string[] | ((testCase) => string | string[] | undefined), options?): Check
 snapshotMatches(name: string, predicate?: (value, testCase) => boolean): Check
@@ -114,7 +114,7 @@ ensemble(options: { name: string; rule: 'majority' | 'all' | 'any' }, checks: Ch
 caseSchema, trialSchema, scoreSchema, systemConfigSchema, jsonSchemas()
 ```
 
-Tool and output text checks, `judge`, `classifier` and `ensemble` also take `group`, `required`, `needs` and `version`.
+`expect`, tool and output text checks, `judge`, `classifier` and `ensemble` also take `group`, `required`, `needs` and `version`.
 A check given a function reads its expectation from the case. A case where the function returns `undefined` is skipped.
 Tool checks read audit records when a trial has them and the trace otherwise.
 

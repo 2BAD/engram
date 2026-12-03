@@ -27,7 +27,7 @@ export {
 } from '~/trial.ts'
 export { fromFunction, type Reply, type Session, type Subject, type TrialContext } from '~/subject.ts'
 export { type Check, type Task, task, type TypedTrial } from '~/task.ts'
-export { exactMatch, field, outputContains, outputNotContains, type Scorer, snapshotMatches } from '~/checks.ts'
+export { exactMatch, expect, outputContains, outputNotContains, type Scorer, snapshotMatches } from '~/checks.ts'
 export { orderChecks, scoreTrial, trialVerdict, type Verdict } from '~/scoring.ts'
 export type { AnyTask, EngramConfig } from '~/config.ts'
 export { commandSubject, type CommandSubjectOptions } from '~/command-subject.ts'

@@ -7,14 +7,15 @@ import type { Trial } from '~/trial.ts'
 export type CaseRow = {
   id: string
   input: unknown
-  expected?: Record<string, unknown>
+  expected?: unknown
+  metadata?: Record<string, unknown>
   scenario?: { script: unknown[]; maxTurns: number }
   tags: string[]
   origin: 'imported' | 'promoted'
   labelSource?: 'import'
 }
 
-export type FieldMap = { id?: string; input: string; expected?: string }
+export type FieldMap = { id: string; input: string; expected: string }
 
 const pick = (row: Record<string, unknown>, path: string): unknown =>
   path
@@ -48,18 +49,21 @@ export const mapRows = (rows: Record<string, unknown>[], fields: FieldMap): Case
     if (input === undefined) {
       throw new Error(`row ${index + 1} has no '${fields.input}' field`)
     }
-    const id = fields.id === undefined ? undefined : pick(row, fields.id)
-    const expected = fields.expected === undefined ? undefined : pick(row, fields.expected)
-    if (expected !== undefined && (expected === null || typeof expected !== 'object' || Array.isArray(expected))) {
-      throw new Error(`row ${index + 1}: '${fields.expected}' must be an object of labels`)
+    const id = pick(row, fields.id)
+    const expected = pick(row, fields.expected)
+    const { metadata, tags } = row
+    if (metadata !== undefined && (metadata === null || typeof metadata !== 'object' || Array.isArray(metadata))) {
+      throw new Error(`row ${index + 1}: 'metadata' must be an object`)
+    }
+    if (tags !== undefined && !(Array.isArray(tags) && tags.every((tag) => typeof tag === 'string'))) {
+      throw new Error(`row ${index + 1}: 'tags' must be a list of strings`)
     }
     return {
       id: id === undefined ? `imported-${contentHash(input).slice(0, 12)}` : String(id),
       input,
-      ...(expected === undefined
-        ? {}
-        : { expected: expected as Record<string, unknown>, labelSource: 'import' as const }),
-      tags: [],
+      ...(expected === undefined ? {} : { expected, labelSource: 'import' as const }),
+      ...(metadata === undefined ? {} : { metadata: metadata as Record<string, unknown> }),
+      tags: (tags as string[] | undefined) ?? [],
       origin: 'imported'
     }
   })

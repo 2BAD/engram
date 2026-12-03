@@ -16,8 +16,8 @@ export const cases = async (io: Io, values: Values, [action, argument]: string[]
     const file = resolve(io.cwd, argument)
     const rows = mapRows(parseRows(await readFile(file, 'utf8'), file), {
       input: values['input-field'] ?? 'input',
-      ...(values['id-field'] === undefined ? {} : { id: values['id-field'] }),
-      ...(values['expected-field'] === undefined ? {} : { expected: values['expected-field'] })
+      id: values['id-field'] ?? 'id',
+      expected: values['expected-field'] ?? 'expected'
     })
     const result = await appendCases(target(io, values), rows)
     io.out(

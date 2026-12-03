@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `describe` now returns only `runtime`, `components`, `limits` and `extra`. Remove models, prompts and tools from it.
 - `ci` now compares with the committed `baselines/<task>.json` instead of `--baseline <run>`. Run `engram baseline save` and commit the file.
 - `ci` non-inferiority and cost rules now apply per variant and end with its name. Match `non-inferiority <variant>` in tools that read `--json`.
+- Renamed `field` to `expect`, which takes the scorer in options. Write `expect('topic', { scorer })`.
+- `expected` on the base `caseSchema` is now `unknown`. Extend `caseSchema` to give it a shape.
 
 ### Added
 
@@ -33,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added the `--baselines` option to keep baseline files in another directory
 - Added `run --failed` to rerun only the cases that failed in the latest scored run
 - `engram schema` now prints the schema of baseline files
+- A case `expected` can now be any JSON value, such as a plain string or a list
+- `expect()` without a key compares the whole output with the whole `expected` value
+- `expect` now takes `name`, `group`, `required`, `needs` and `version`
+- Added the case `metadata` field for values such as source or difficulty
 
 ### Fixed
 
@@ -47,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Model spans now store messages in the OpenTelemetry GenAI format
 - Trials with infrastructure or simulated user errors now run again, up to three attempts
 - `--resume` now also reruns trials that ended in infrastructure or simulated user errors
+- `cases import` now reads `id`, `expected`, `metadata` and `tags` from each row by default
 
 ### Removed
 

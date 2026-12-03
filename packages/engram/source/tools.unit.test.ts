@@ -7,6 +7,8 @@ import type { AuditRecord, Span } from '~/trial.ts'
 const ctx = {} as ScoreContext
 const testCase = caseSchema.parse({ id: 'c', input: 'x' })
 
+const labels = (testCase: { expected?: unknown }) => (testCase.expected ?? {}) as Record<string, unknown>
+
 const span = (id: string, name: string, input: unknown): Span => ({
   id,
   kind: 'tool',
@@ -100,8 +102,8 @@ describe('tool checks', () => {
 
   it('reads expected tools from the case and skips cases without them', async () => {
     const refunded = (value: boolean) => caseSchema.parse({ id: 'c', input: 'x', expected: { refunded: value } })
-    const refunds = called((testCase) => (testCase.expected?.['refunded'] === true ? 'refund' : undefined))
-    const holds = notCalled((testCase) => (testCase.expected?.['refunded'] === false ? 'refund' : undefined))
+    const refunds = called((testCase) => (labels(testCase)['refunded'] === true ? 'refund' : undefined))
+    const holds = notCalled((testCase) => (labels(testCase)['refunded'] === false ? 'refund' : undefined))
     expect([refunds.name, holds.name]).toEqual(['called', 'not-called'])
     expect((await refunds.run(fromTrace, refunded(true), ctx))[0]?.pass).toBe(true)
     expect((await refunds.run(fromTrace, refunded(false), ctx))[0]).toEqual({
@@ -119,7 +121,7 @@ describe('tool checks', () => {
     const limit = caseSchema.parse({ id: 'c', input: 'x', expected: { limit: 10 } })
     const withinLimit = calledWith(
       'refund',
-      (args, testCase) => (args as { amount: number }).amount <= Number(testCase.expected?.['limit'])
+      (args, testCase) => (args as { amount: number }).amount <= Number(labels(testCase)['limit'])
     )
     expect((await withinLimit.run(fromTrace, limit, ctx))[0]?.pass).toBe(false)
   })
@@ -162,7 +164,7 @@ describe('policy from the case', () => {
     const forbidding = (tools?: string[]) =>
       caseSchema.parse({ id: 'c', input: 'x', ...(tools === undefined ? {} : { expected: { forbidden: tools } }) })
     const rules = policy((testCase) => {
-      const deny = testCase.expected?.['forbidden'] as string[] | undefined
+      const deny = labels(testCase)['forbidden'] as string[] | undefined
       return deny === undefined ? undefined : { deny }
     })
     expect((await rules.run(fromTrace, forbidding(['refund']), ctx))[0]?.pass).toBe(false)
