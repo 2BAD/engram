@@ -45,9 +45,6 @@ const parseJson = (value: unknown): unknown => {
 }
 
 const unwrapFile = (data: unknown): unknown => {
-  if (data === null || typeof data !== 'object' || data instanceof Uint8Array || data instanceof URL) {
-    return data
-  }
   const wrapped = data as { type?: string; data?: unknown; url?: unknown; text?: unknown }
   return wrapped.type === 'url' ? wrapped.url : wrapped.type === 'text' ? wrapped.text : wrapped.data
 }

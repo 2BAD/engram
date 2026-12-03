@@ -88,6 +88,8 @@ type Request = {
   resourceSpans: {
     scopeSpans: {
       spans: {
+        spanId: string
+        parentSpanId?: string
         name: string
         attributes: { key: string; value: Record<string, unknown> }[]
         events?: { name: string }[]
@@ -182,6 +184,13 @@ describe('trialRequest', () => {
     })
     expect(spans.find((span) => span.kind === 'tool')).toMatchObject({ name: 'lookup', input: { id: 'A-1' } })
     expect(spans.find((span) => span.name === 'error')?.error).toBe('boom')
+  })
+
+  it('nests an audit record under the span it belongs to', () => {
+    const linked = { id: 'a3', source: 'env', ts: 1012, op: 'lookup', input: { id: 'A-1' }, spanId: 't1' }
+    const nested = rawSpans(trialRequest('refunds', { ...trial, audit: [linked], faults: [] }))
+    const parent = nested.find((span) => span.name === 'execute_tool lookup' && span !== nested.at(-1))
+    expect(nested.at(-1)?.parentSpanId).toBe(parent?.spanId)
   })
 
   it('encodes the same request as protobuf', () => {

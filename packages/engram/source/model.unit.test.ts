@@ -134,7 +134,8 @@ describe('createRecorder', () => {
       doGenerate: {
         content: [
           { type: 'reasoning', text: 'The order is open.' },
-          { type: 'text', text: 'Refunded.' }
+          { type: 'text', text: 'Refunded.' },
+          { type: 'file', mediaType: 'image/png', data: { type: 'data', data: 'AQID' } }
         ],
         finishReason,
         usage,
@@ -149,7 +150,8 @@ describe('createRecorder', () => {
           content: [
             { type: 'text', text: 'Refund this.' },
             { type: 'file', data: new Uint8Array([1, 2, 3]), mediaType: 'image/png' },
-            { type: 'file', data: new URL('https://example.com/receipt.pdf'), mediaType: 'application/pdf' }
+            { type: 'file', data: new URL('https://example.com/receipt.pdf'), mediaType: 'application/pdf' },
+            { type: 'file', data: { type: 'text', text: 'order A-1' }, mediaType: 'text/plain' }
           ]
         },
         {
@@ -178,7 +180,8 @@ describe('createRecorder', () => {
         parts: [
           { type: 'text', content: 'Refund this.' },
           { type: 'blob', mime_type: 'image/png', content: 'AQID' },
-          { type: 'uri', mime_type: 'application/pdf', uri: 'https://example.com/receipt.pdf' }
+          { type: 'uri', mime_type: 'application/pdf', uri: 'https://example.com/receipt.pdf' },
+          { type: 'blob', mime_type: 'text/plain', content: 'order A-1' }
         ]
       },
       {
@@ -195,7 +198,8 @@ describe('createRecorder', () => {
         role: 'assistant',
         parts: [
           { type: 'reasoning', content: 'The order is open.' },
-          { type: 'text', content: 'Refunded.' }
+          { type: 'text', content: 'Refunded.' },
+          { type: 'blob', mime_type: 'image/png', content: 'AQID' }
         ],
         finish_reason: 'stop'
       }
