@@ -136,13 +136,15 @@ describe('engram cli', () => {
 
     expect(await engram(['run', '--variant', 'shouts'])).toBe(0)
     expect(await engram(['score', '2'])).toBe(0)
-    expect(await engram(['compare', '1', '2', '--variants', 'greet,shouts'], true)).toBe(0)
+    expect(await engram(['compare', '1', '2', '--variant', 'greet', '--variant', 'shouts'], true)).toBe(0)
     expect(JSON.parse(out.at(-1) ?? '{}')).toMatchObject({
       baseline: { variant: 'greet' },
       candidate: { variant: 'shouts' }
     })
     expect(await engram(['compare', '1', '2'])).toBe(1)
     expect(err.at(-1)).toContain('has several variants')
+    expect(await engram(['compare', '1', '--variant', 'greet', '--variant', 'shouts', '--variant', 'greet'])).toBe(1)
+    expect(err.at(-1)).toBe('engram: compare takes at most two --variant: the baseline, then the candidate')
     expect(await engram(['compare', '2'])).toBe(1)
     expect(err.at(-1)).toContain('has one variant')
   })

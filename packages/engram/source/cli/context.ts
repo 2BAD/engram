@@ -46,7 +46,6 @@ export const options = {
   resume: { type: 'string' },
   'score-set': { type: 'string' },
   'must-pass': { type: 'string', multiple: true },
-  variants: { type: 'string' },
   baselines: { type: 'string', default: 'baselines' },
   margin: { type: 'string' },
   'max-cost-increase': { type: 'string' },

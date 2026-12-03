@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Check constructors such as `expect`, `called` and `judge` are no longer exported. Take them from the `checks` function.
 - Renamed subjects to variants: `subjects` is `variants`, `Subject` is `Variant`, `commandSubject` is `commandVariant`. Rename them in configs.
 - Renamed `--subject` to `--variant` and `engram subject check` to `engram variant check`. Update scripts that call them.
+- `compare` now takes `--variant` twice instead of `--variants <baseline>,<candidate>`. Write `--variant a --variant b`.
 - Renamed `skillSubject` to `skillVariant` and `toolSelectionSubject` to `toolSelectionVariant`. `fromTraces` now returns `variant`.
 
 ### Added

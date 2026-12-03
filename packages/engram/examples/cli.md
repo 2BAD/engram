@@ -3,7 +3,7 @@
 ```sh
 npx engram validate
 npx engram run
-npx engram compare @ --variants baseline,candidate
+npx engram compare @ --variant baseline --variant candidate
 ```
 
 Commands read `engram.config.ts` from the current directory. `--config` names another file.
@@ -66,11 +66,12 @@ npx engram show 3 --must-pass tag:critical
 
 ```sh
 npx engram compare 4 7
-npx engram compare 7 --variants baseline,candidate
+npx engram compare 7 --variant baseline --variant candidate
 npx engram compare 7 --score-sets 1a2b3c4d5e6f,6f5e4d3c2b1a
 ```
 
 Two runs or two variants are compared case by case with a paired test.
+`--variant` names the baseline variant, then the candidate. One `--variant` picks the same variant in both runs.
 Runs that share no cases, such as two windows of production traces, get an unpaired test and a lint.
 The output lists fixed and broken cases, configuration changes and the cost per passing trial.
 `--score-sets` compares two scorings of one run verdict by verdict.

@@ -76,7 +76,7 @@ show options:
 
 compare options:
   compare <a> <b>        compare runs a and b; compare <a> compares two variants of run a
-  --variants <x>,<y>     baseline and candidate variant (default: the first two, or the only one)
+  --variant <name>       baseline, then candidate variant (default: the first two, or the only one)
   --score-sets <s>,<t>   compare two score sets of one run, verdict by verdict
 
 ci options (ci <run>):

@@ -20,7 +20,7 @@ const pickVariant = (run: LoadedRun, requested: string | undefined, role: string
   }
   if (variants.length !== 1) {
     throw new Error(
-      `run ${run.meta.id} has several variants, choose the ${role} with --variants <baseline>,<candidate>`
+      `run ${run.meta.id} has several variants, choose the ${role} with --variant <baseline> --variant <candidate>`
     )
   }
   return variants[0] as string
@@ -32,7 +32,10 @@ export const resolveComparison = async (
   [first = '@', second]: string[]
 ): Promise<{ comparison: Comparison; lints: Lint[] }> => {
   const dir = runsDir(io, values)
-  const [baselineVariant, candidateVariant] = values.variants?.split(',').map((entry) => entry.trim()) ?? []
+  if ((values.variant?.length ?? 0) > 2) {
+    throw new Error('compare takes at most two --variant: the baseline, then the candidate')
+  }
+  const [baselineVariant, candidateVariant] = values.variant ?? []
   const baseline = await loadRun(join(dir, await resolveRun(dir, first)), values['score-set'])
   if (second === undefined) {
     const variants = Object.keys(baseline.meta.variants)

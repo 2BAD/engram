@@ -37,7 +37,7 @@ export const uplift = task({
 
 ```sh
 npx engram run --task uplift -k 5
-npx engram compare @ --variants off,on
+npx engram compare @ --variant off --variant on
 ```
 
 ## Modes
