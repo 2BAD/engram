@@ -252,8 +252,25 @@ const short: Check<Case, string> = {
   name: 'short',
   run: (trial) => [{ name: 'short', pass: (trial.output ?? '').length < 280, source: { kind: 'code' } }]
 }
+
+const overlap: Check<Case, string> = {
+  name: 'overlap',
+  threshold: 0.6,
+  run: (trial) => {
+    const words = new Set((trial.output ?? '').toLowerCase().split(/\W+/))
+    const wanted = ['refund', 'order', 'days']
+    return [
+      {
+        name: 'overlap',
+        value: wanted.filter((word) => words.has(word)).length / wanted.length,
+        source: { kind: 'code' }
+      }
+    ]
+  }
+}
 ```
 
 Return it from `checks` with the built-in ones.
+`threshold` passes a score whose `value` is at or above it, when the score sets no `pass`. Change `version` when you change it.
 Change `version` when a check changes meaning. Scoring then writes a new score set.
 Set `expectedKey` when the check reads one key of `expected`. `engram validate` then names cases whose `expected` is not an object.

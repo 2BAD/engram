@@ -56,6 +56,21 @@ describe('scoreTrial', () => {
     expect(scores[1]).toMatchObject({ name: 'judge', skipped: true, reasoning: "needs 'parses' to pass" })
   })
 
+  it('turns a value into pass or fail with a threshold', async () => {
+    const valued = (value: number, extra: Partial<Score> = {}): Check<Case, unknown> => ({
+      name: 'similarity',
+      threshold: 0.7,
+      run: () => [{ name: 'similarity', value, source, ...extra }]
+    })
+    expect(await scoreTrial([valued(0.7)], trial, testCase, ctx)).toEqual([
+      { name: 'similarity', value: 0.7, pass: true, source }
+    ])
+    expect((await scoreTrial([valued(0.4)], trial, testCase, ctx))[0]?.pass).toBe(false)
+    expect((await scoreTrial([valued(0.4, { pass: true })], trial, testCase, ctx))[0]?.pass).toBe(true)
+    const unthresholded: Check<Case, unknown> = { name: 'raw', run: () => [{ name: 'raw', value: 0.9, source }] }
+    expect((await scoreTrial([unthresholded], trial, testCase, ctx))[0]).not.toHaveProperty('pass')
+  })
+
   it('records a thrown check as an error score', async () => {
     const broken: Check<Case, unknown> = {
       name: 'broken',

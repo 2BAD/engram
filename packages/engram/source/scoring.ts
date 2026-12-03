@@ -54,7 +54,12 @@ const runCheck = async <C extends Case, Output>(
 ): Promise<Score[]> => {
   try {
     const scores = await check.run(trial, testCase, ctx)
-    return scores.map((score) => ({ ...score, name: check.name }))
+    const { threshold } = check
+    return scores.map((score) =>
+      threshold === undefined || score.pass !== undefined || score.value === undefined
+        ? { ...score, name: check.name }
+        : { ...score, name: check.name, pass: score.value >= threshold }
+    )
   } catch (error) {
     return [{ name: check.name, error: (error as Error).message, source: { kind: 'code' } }]
   }

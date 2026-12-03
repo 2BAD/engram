@@ -55,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `--split` to `engram run` to select cases by split
 - Checks inside `task` now get the case and output types without type arguments
 - `outputContains` and `outputNotContains` now accept regular expressions, such as `/refund/i` for any case
+- Added the `threshold` check field to pass scores whose `value` reaches it
 
 ### Fixed
 
