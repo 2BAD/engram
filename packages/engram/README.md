@@ -11,7 +11,7 @@ Eval runner for LLM calls, MCP servers, Agent Skills and agents.
 ## Install
 
 ```sh
-npm install --save-dev @2bad/engram ai zod tsx
+npm install --save-dev @2bad/engram ai zod
 ```
 
 Node.js 26 or later. ESM only.
@@ -61,7 +61,7 @@ The suite goes in `suites/tickets.jsonl`.
 {"id":"late-parcel","input":{"text":"My parcel is a week late."},"expected":{"topic":"shipping"}}
 ```
 
-Add `"engram": { "nodeArgs": ["--import", "tsx"] }` to `package.json`. Then run it.
+Then run it.
 
 ```sh
 npx engram run

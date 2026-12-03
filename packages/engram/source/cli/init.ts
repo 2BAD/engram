@@ -25,7 +25,7 @@ const dependencies = async (template: string): Promise<Record<string, string>> =
     version: string
     peerDependencies: Record<string, string>
   }
-  const base = { '@2bad/engram': `^${own.version}`, tsx: '^4.23.0', zod: own.peerDependencies['zod'] ?? '^4.6.0' }
+  const base = { '@2bad/engram': `^${own.version}`, zod: own.peerDependencies['zod'] ?? '^4.6.0' }
   const ai = { ai: own.peerDependencies['ai'] ?? '^7.0.0', '@ai-sdk/anthropic': '^4.0.0' }
   if (template.startsWith('mcp-')) {
     return { ...base, ...ai, '@2bad/engram-mcp': `^${own.version}` }
@@ -65,7 +65,6 @@ export const init = async (io: Io, _values: Values, [template]: string[]): Promi
           name: basename(io.cwd),
           private: true,
           type: 'module',
-          engram: { nodeArgs: ['--import', 'tsx'] },
           devDependencies: await dependencies(template)
         },
         null,
@@ -80,7 +79,7 @@ export const init = async (io: Io, _values: Values, [template]: string[]): Promi
       : [
           `created ${written.length} files from the ${template} template${skipped.length === 0 ? '' : `, kept ${skipped.length} existing: ${skipped.join(', ')}`}`,
           skipped.includes('package.json')
-            ? 'add "engram": { "nodeArgs": ["--import", "tsx"] } to package.json and the dependencies the config imports'
+            ? 'add the dependencies the config imports to package.json'
             : 'next: install the dependencies, set ANTHROPIC_API_KEY, then read GUIDE.md and run engram validate'
         ].join('\n')
   )

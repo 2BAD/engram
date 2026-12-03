@@ -71,6 +71,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cases import` now reads `id`, `expected`, `metadata` and `tags` from each row by default
 - `engram run` now scores the trials and prints the report. `engram score` scores a stored run again.
 - `run --max-cost` now covers scoring as well as the trials
+- `engram init` no longer adds tsx. Node.js loads `engram.config.ts` without it.
+- A local import without an extension now fails with a message that names the fix
 
 ### Removed
 

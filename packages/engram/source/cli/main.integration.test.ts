@@ -259,6 +259,22 @@ describe('engram cli', () => {
     expect(await engram(['cases', 'list'])).toBe(1)
   })
 
+  it('loads a TypeScript config without tsx and names the fix for an import without an extension', async () => {
+    const project = join(runs, 'plain')
+    await mkdir(project)
+    await writeFile(join(project, 'agent.ts'), 'export const tasks: unknown[] = []\n')
+    await writeFile(join(project, 'engram.config.ts'), "import { tasks } from './agent.ts'\nexport default { tasks }\n")
+    await writeFile(join(project, 'bare.config.ts'), "import { tasks } from './agent'\nexport default { tasks }\n")
+    const plain = {
+      ...io(),
+      cwd: project,
+      worker: { nodeArgs: [], workerPath: join(repo, 'build', 'worker', 'main.js') }
+    }
+    expect(await main(['validate'], plain)).toBe(0)
+    expect(await main(['validate', '--config', 'bare.config.ts'], plain)).toBe(1)
+    expect(err.at(-1)).toContain('import local files with their .ts extension, or load tsx with')
+  })
+
   it('scaffolds a template without overwriting files', async () => {
     const project = join(runs, 'project')
     await mkdir(project)
@@ -270,9 +286,10 @@ describe('engram cli', () => {
     const manifest = JSON.parse(await readFile(join(project, 'package.json'), 'utf8'))
     expect(manifest).toMatchObject({
       type: 'module',
-      engram: { nodeArgs: ['--import', 'tsx'] },
       devDependencies: { '@2bad/engram-mcp': expect.any(String) }
     })
+    expect(manifest).not.toHaveProperty('engram')
+    expect(manifest.devDependencies).not.toHaveProperty('tsx')
     expect(await readFile(join(project, 'suites', 'agent.jsonl'), 'utf8')).toContain('refund')
     expect(await main(['init', 'skill-uplift'], { ...scaffold, json: true })).toBe(0)
     expect(JSON.parse(out.at(-1) ?? '{}').skipped).toContain('package.json')

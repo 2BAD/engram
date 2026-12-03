@@ -12,13 +12,17 @@ Runs are stored in `runs/`. `--runs` names another directory.
 
 ## TypeScript configs
 
+Node.js loads `engram.config.ts` without a build step. Import local files with their `.ts` extension.
+Type-checking such imports needs `allowImportingTsExtensions` in `tsconfig.json`.
+
 ```json
 {
   "engram": { "nodeArgs": ["--import", "tsx"] }
 }
 ```
 
-Workers load the config with these Node.js arguments from `package.json`. `--node-args` overrides them for one command.
+Imports without an extension and path aliases need tsx. Workers start with `nodeArgs` from `package.json`.
+`--node-args="--import tsx"` sets them for one command.
 
 ## `run`
 

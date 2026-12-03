@@ -48,7 +48,7 @@ commands:
 common options:
   --config <file>        config file (default engram.config.ts)
   --concurrency <n>      worker processes (default 4)
-  --node-args <args>     node arguments for workers (default from package.json engram.nodeArgs)
+  --node-args=<args>     node arguments for workers (default from package.json engram.nodeArgs)
   --runs <dir>           directory for stored runs (default runs)
   --json                 print JSON instead of text
 

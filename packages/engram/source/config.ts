@@ -1,4 +1,5 @@
 import type { Experimental_DecisionProviderRegistry, ProviderRegistryProvider } from 'ai'
+import { extname } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
 import { type Prices, pricesSchema } from '~/pricing.ts'
@@ -18,8 +19,26 @@ export type EngramConfig = {
 const isConfig = (value: unknown): value is EngramConfig =>
   value !== null && typeof value === 'object' && Array.isArray((value as { tasks?: unknown }).tasks)
 
+const importConfig = async (path: string): Promise<unknown> => {
+  try {
+    return (await import(pathToFileURL(path).href)).default
+  } catch (error) {
+    const missing = /^Cannot find module '([^']+)'/.exec((error as Error).message)?.[1]
+    if (
+      (error as NodeJS.ErrnoException).code === 'ERR_MODULE_NOT_FOUND' &&
+      missing !== undefined &&
+      extname(missing) === ''
+    ) {
+      throw new Error(
+        `${(error as Error).message}: import local files with their .ts extension, or load tsx with "engram": { "nodeArgs": ["--import", "tsx"] } in package.json`
+      )
+    }
+    throw error
+  }
+}
+
 export const loadConfig = async (path: string): Promise<EngramConfig> => {
-  const loaded: unknown = (await import(pathToFileURL(path).href)).default
+  const loaded = await importConfig(path)
   if (!isConfig(loaded)) {
     throw new Error(`${path}: the default export must be an object with a tasks array`)
   }
