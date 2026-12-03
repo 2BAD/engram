@@ -35,6 +35,7 @@ const name = expect('name', {
 `expect()` compares the whole output with the whole `expected` value. Objects and lists must match exactly.
 `expect(key)` compares `output[key]` with `expected[key]`.
 A case without the label is skipped.
+`expect(key)` needs `expected` to be an object. `engram validate` names the cases where it is not.
 `scorer` replaces the exact comparison.
 
 ## Output text
@@ -198,3 +199,4 @@ const short: Check<Case, string> = {
 ```
 
 Change `version` when a check changes meaning. Scoring then writes a new score set.
+Set `expectedKey` when the check reads one key of `expected`. `engram validate` then names cases whose `expected` is not an object.

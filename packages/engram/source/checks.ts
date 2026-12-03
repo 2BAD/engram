@@ -23,6 +23,7 @@ export const expect = <C extends Case, Output>(
   return {
     name,
     ...optionFields(options),
+    ...(key === undefined ? {} : { expectedKey: key }),
     run: (trial, testCase) => {
       const wanted = key === undefined ? testCase.expected : valueAt(testCase.expected, key)
       if (wanted === undefined) {
@@ -143,6 +144,7 @@ export const snapshotMatches = <C extends Case, Output>(
   const name = `snapshot:${snapshot}`
   return {
     name,
+    expectedKey: snapshot,
     run: (trial, testCase): Score[] => {
       const expected = valueAt(testCase.expected, snapshot)
       if (predicate === undefined && expected === undefined) {

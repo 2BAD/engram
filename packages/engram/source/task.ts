@@ -24,6 +24,7 @@ export type Check<C extends Case, Output> = {
   required?: boolean
   needs?: string[]
   target?: 'trial' | { spans: (span: Span) => boolean }
+  expectedKey?: string
   run: (trial: TypedTrial<Output>, testCase: C, ctx: ScoreContext) => Promise<Score[]> | Score[]
 }
 

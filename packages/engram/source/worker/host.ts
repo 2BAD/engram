@@ -9,7 +9,7 @@ import { createCompactor, createRecorder, isInfraError } from '~/model.ts'
 import { type Acquire, limitMiddleware } from '~/limiter.ts'
 import { costOf } from '~/pricing.ts'
 import { orderChecks, scoreTrial, trialVerdict } from '~/scoring.ts'
-import { loadSuite } from '~/suite.ts'
+import { loadSuite, type Suite } from '~/suite.ts'
 import { type Environment, trialClock, wrapTools } from '~/environment.ts'
 import type { TrialContext } from '~/subject.ts'
 import type { ScoreContext } from '~/task.ts'
@@ -19,6 +19,25 @@ import { findNonJson } from '~/worker/json-value.ts'
 import type { Request, Response, TaskInfo, TrialEvent, TrialRequest, TrialResult } from '~/worker/protocol.ts'
 
 type TrialEventBody = TrialEvent extends infer E ? (E extends { id: number } ? Omit<E, 'id'> : never) : never
+
+const labelMismatches = (task: AnyTask, suites: Suite<Case>[]): string[] => {
+  const cases = suites.flatMap((suite) => suite.cases)
+  const unkeyed = cases
+    .filter(
+      ({ expected }) =>
+        expected !== undefined && (expected === null || typeof expected !== 'object' || Array.isArray(expected))
+    )
+    .map((testCase) => testCase.id)
+  if (unkeyed.length === 0) {
+    return []
+  }
+  return (task.checks as AnyTask['checks'])
+    .filter((check) => check.expectedKey !== undefined)
+    .map(
+      (check) =>
+        `check '${check.name}' reads expected.${check.expectedKey}, but the expected value of these cases is not an object: ${unkeyed.join(', ')}`
+    )
+}
 
 const describeTask = (task: AnyTask): TaskInfo => ({
   name: task.name,
@@ -293,6 +312,10 @@ export const createHost = (
         const suites = await Promise.all(
           task.suites.map((suite) => loadSuite<Case>(suite, task.case, dirname(configPath)))
         )
+        const problems = labelMismatches(task, suites)
+        if (problems.length > 0) {
+          throw new Error(`task '${task.name}': ${problems.join('; ')}`)
+        }
         return { id: request.id, type: 'cases', suites }
       }
       case 'trial': {

@@ -39,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `expect()` without a key compares the whole output with the whole `expected` value
 - `expect` now takes `name`, `group`, `required`, `needs` and `version`
 - Added the case `metadata` field for values such as source or difficulty
+- `engram validate` now names cases whose `expected` is not an object when a check reads one key
+- Added the `expectedKey` check field to get the same validation for custom checks
 
 ### Fixed
 

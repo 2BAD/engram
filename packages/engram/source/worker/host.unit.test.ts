@@ -104,6 +104,20 @@ describe('createHost', () => {
     expect(sent[0]).toMatchObject({ id: 2, type: 'cases', suites: [{ name: 'suite', cases: [{ id: 'a' }] }] })
   })
 
+  it('refuses cases whose expected value is not an object when a check reads a named label', async () => {
+    await writeFile(
+      join(root, 'suite.jsonl'),
+      '{"id":"a","input":"x","expected":"Paris"}\n{"id":"b","input":"y","expected":["A"]}\n{"id":"c","input":"z"}\n'
+    )
+    await handle({ id: 2, type: 'cases', task: 'greeting' })
+    expect(sent[0]).toEqual({
+      id: 2,
+      type: 'failed',
+      message:
+        "task 'greeting': check 'greeting' reads expected.greeting, but the expected value of these cases is not an object: a, b"
+    })
+  })
+
   it('runs a trial, streams spans and returns the output', async () => {
     await trial('echo')
     expect(sent).toEqual([
