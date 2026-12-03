@@ -52,7 +52,6 @@ const describeTask = (task: AnyTask): TaskInfo => ({
     required: check.required ?? typeof check.target !== 'object',
     needs: check.needs ?? []
   })),
-  crossTables: task.crossTables ?? [],
   ...(task.user === undefined ? {} : { simulator: task.user.describe() })
 })
 
@@ -357,7 +356,7 @@ export const createHost = (
       case 'score': {
         const task = findTask(request.task)
         const scores = await scoreTrial(task.checks, request.trial, request.case, scoreContext)
-        return { id: request.id, type: 'scores', scores, verdict: trialVerdict(task.checks, scores, task.passWhen) }
+        return { id: request.id, type: 'scores', scores, verdict: trialVerdict(task.checks, scores) }
       }
     }
   }

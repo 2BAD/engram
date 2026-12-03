@@ -439,7 +439,6 @@ export const scoreRun = async (pool: Pool, runDir: string, maxCostUsd?: number):
   await writeScoreSet(runDir, scoreSetId, sorted)
   await writeScoreSetMeta(runDir, scoreSetId, {
     checks: task.checks,
-    crossTables: task.crossTables,
     ...(queue.length === 0 ? {} : { unscored: queue.length })
   })
   return {

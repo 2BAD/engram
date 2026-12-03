@@ -78,12 +78,6 @@ const renderVariant = (report: Report, variant: VariantReport): string[] => {
       `  ${name}: ${percent(check.passRate)}  (pass ${check.pass}, fail ${check.fail}, error ${check.error}, skipped ${check.skipped})${check.required ? '' : '  diagnostic'}`
     )
   }
-  for (const table of variant.crossTables) {
-    const [first, second] = table.checks
-    lines.push(
-      `  ${first} x ${second}: both pass ${table.counts.passPass}, only ${first} ${table.counts.passFail}, only ${second} ${table.counts.failPass}, neither ${table.counts.failFail}`
-    )
-  }
   for (const [name, quantile] of Object.entries(variant.distributions)) {
     const format = name === 'costUsd' ? usd : (value: number) => String(value)
     lines.push(

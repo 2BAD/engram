@@ -101,12 +101,4 @@ describe('trialVerdict', () => {
     const checks = [fixed('a', true), fixed('b', true, { required: false })]
     expect(trialVerdict(checks, [score('a', { pass: true }), score('b', { pass: false })])).toBe('pass')
   })
-
-  it('uses passWhen when the task has one', () => {
-    const passWhen = (scores: Score[]) => scores.some((entry) => entry.name === 'safety' && entry.pass === true)
-    expect(
-      trialVerdict([fixed('a', true)], [score('a', { pass: false }), score('safety', { pass: true })], passWhen)
-    ).toBe('pass')
-    expect(trialVerdict([fixed('a', true)], [score('a', { pass: true })], passWhen)).toBe('fail')
-  })
 })

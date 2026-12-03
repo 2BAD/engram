@@ -83,8 +83,7 @@ const scoreSet: ScoreSetMeta = {
     { name: 'safe', version: '1', group: 'risk', required: true, needs: [] },
     { name: 'noticed', version: '1', group: 'risk', required: false, needs: [] },
     { name: 'style', version: '1', required: true, needs: [] }
-  ],
-  crossTables: [['safe', 'noticed']]
+  ]
 }
 
 const trials = [
@@ -153,13 +152,10 @@ describe('buildReport', () => {
     expect(base?.reliability?.flaky).toBe(1)
   })
 
-  it('reports groups, diagnostic checks and cross-tables', () => {
+  it('reports groups and diagnostic checks', () => {
     expect(base?.groups['risk']?.passRate).toBeCloseTo(7 / 10)
     expect(base?.checks['noticed']?.required).toBe(false)
     expect(Object.keys(base?.checks ?? {})[0]).toBe('noticed')
-    expect(base?.crossTables).toEqual([
-      { checks: ['safe', 'noticed'], counts: { passPass: 3, passFail: 1, failPass: 0, failFail: 1 } }
-    ])
   })
 
   it('lists must-pass failures and config changes between variants', () => {
@@ -188,7 +184,6 @@ describe('buildReport', () => {
       'groups risk 70.0%',
       'noticed: 60.0%',
       'diagnostic',
-      'safe x noticed: both pass 3, only safe 1, only noticed 0, neither 1',
       'most steps: c',
       '(1 trials use models without a price)',
       '(too few scored cases for an interval)'
@@ -272,7 +267,7 @@ describe('buildReport', () => {
       },
       trials: [withAudit, trial('b', 'base', 0)],
       records: [scored('a', { auditIds: [] }), scored('b', { spanIds: [] })],
-      scoreSet: { checks: [], crossTables: [], unscored: 3 }
+      scoreSet: { checks: [], unscored: 3 }
     })
     expect(imported.variants[0]?.traceOnly).toEqual({ checks: ['policy'], trials: 1 })
     expect(imported).toMatchObject({ unscored: 3, suitesSkipped: ['production: 2 incomplete traces'] })

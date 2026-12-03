@@ -19,7 +19,6 @@ A check scores a stored trial. `engram score` runs the current checks again with
 A trial passes when every required check passes. Skipped scores do not count.
 Code checks are required by default. Judges and classifiers are diagnostic by default.
 A diagnostic check is reported but never fails a trial. `required` sets it either way.
-`passWhen(scores)` on the task replaces the rule.
 
 ## `expect`
 

@@ -65,7 +65,6 @@ export const scoreSetMetaSchema = z.object({
       needs: z.array(z.string())
     })
   ),
-  crossTables: z.array(z.tuple([z.string(), z.string()])),
   unscored: z.int().positive().optional()
 })
 

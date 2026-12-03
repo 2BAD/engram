@@ -14,7 +14,6 @@ export type TaskInfo = {
   subjects: Record<string, SystemConfig>
   simulator?: SimulatorConfig
   checks: CheckInfo[]
-  crossTables: [string, string][]
 }
 
 export type TrialRequest = {

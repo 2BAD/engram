@@ -43,10 +43,6 @@ export type VariantReport = {
   reliability?: Reliability
   checks: Record<string, CheckSummary>
   groups: Record<string, { pass: number; fail: number; passRate?: number }>
-  crossTables: {
-    checks: [string, string]
-    counts: { passPass: number; passFail: number; failPass: number; failFail: number }
-  }[]
   distributions: Partial<Record<'steps' | 'toolCalls' | 'turns' | 'tokens' | 'costUsd' | 'latencyMs', Quantiles>>
   longestCases: string[]
   cost: {
@@ -197,21 +193,6 @@ const groupSummaries = (checks: Record<string, CheckSummary>): VariantReport['gr
   return groups
 }
 
-const crossTables = (records: ScoreRecord[], pairs: [string, string][]): VariantReport['crossTables'] =>
-  pairs.map(([first, second]) => {
-    const counts = { passPass: 0, passFail: 0, failPass: 0, failFail: 0 }
-    for (const record of records) {
-      const a = record.scores.find((score) => score.name === first && score.pass !== undefined)?.pass
-      const b = record.scores.find((score) => score.name === second && score.pass !== undefined)?.pass
-      if (a === undefined || b === undefined) {
-        continue
-      }
-      const key = `${a ? 'pass' : 'fail'}${b ? 'Pass' : 'Fail'}` as keyof typeof counts
-      counts[key]++
-    }
-    return { checks: [first, second], counts }
-  })
-
 const steps = (trial: Trial): number => trial.trace.filter((span) => span.kind === 'model').length
 
 const distributions = (trials: Trial[]): VariantReport['distributions'] => {
@@ -295,7 +276,6 @@ const variantReport = (
     ...(reliable === undefined ? {} : { reliability: reliable }),
     checks,
     groups: groupSummaries(checks),
-    crossTables: crossTables(records, scoreSet?.crossTables ?? []),
     distributions: distributions(trials),
     longestCases: longestCases(trials),
     cost: {

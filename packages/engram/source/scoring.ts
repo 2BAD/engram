@@ -88,14 +88,7 @@ export const scoreTrial = async <C extends Case, Output>(
 export const isRequired = <C extends Case, Output>(check: Check<C, Output>): boolean =>
   check.required ?? typeof check.target !== 'object'
 
-export const trialVerdict = <C extends Case, Output>(
-  checks: Check<C, Output>[],
-  scores: Score[],
-  passWhen?: (scores: Score[]) => boolean
-): Verdict => {
-  if (passWhen !== undefined) {
-    return passWhen(scores) ? 'pass' : 'fail'
-  }
+export const trialVerdict = <C extends Case, Output>(checks: Check<C, Output>[], scores: Score[]): Verdict => {
   const required = new Set(checks.filter(isRequired).map((check) => check.name))
   return verdictOf(scores.filter((score) => required.has(score.name)))
 }

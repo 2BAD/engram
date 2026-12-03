@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `engram run` now repeats each case 3 times by default. Pass `-k 1` for one try per case.
 - `judge` and `classifier` are now diagnostic by default. Set `required: true` after calibrating them.
 - `engram run` now leaves out holdout cases. Pass `--split holdout` to run them.
+- Removed `passWhen` from tasks. Decide verdicts with `required`, `needs` and `ensemble`.
+- Removed `crossTables` from tasks. Check a judge against human labels with `engram judge calibrate`.
 
 ### Added
 

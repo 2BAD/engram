@@ -37,8 +37,6 @@ export type Task<C extends Case, Output> = {
   user?: SimulatedUser
   setup?: (fixtures: C['fixtures'], ctx: TrialContext<C['input']>) => Promise<Environment> | Environment
   checks: Check<C, Output>[]
-  passWhen?: (scores: Score[]) => boolean
-  crossTables?: [string, string][]
 }
 
 export const task = <C extends Case, Output>(definition: Task<C, Output>): Task<C, Output> => definition

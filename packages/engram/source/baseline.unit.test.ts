@@ -44,7 +44,7 @@ const record = (caseId: string, repeat: number, pass: boolean): ScoreRecord => (
   scores: []
 })
 
-const scoreSet = { checks: [{ name: 'topic', version: '1', required: true, needs: [] }], crossTables: [] }
+const scoreSet = { checks: [{ name: 'topic', version: '1', required: true, needs: [] }] }
 
 const run: StoredRun = {
   meta,

@@ -61,7 +61,7 @@ describe('compareSides', () => {
       record('c', 'base', true),
       record('d', 'base', true)
     ],
-    scoreSet: { checks: [{ name: 'x', version: '1', required: true, needs: [] }], crossTables: [] }
+    scoreSet: { checks: [{ name: 'x', version: '1', required: true, needs: [] }] }
   }
   const candidate: Run = {
     meta: meta('r2', { next: { ...config, runtime: { name: 'agent', version: '2' }, limits: { maxSteps: 20 } } }, [
@@ -74,7 +74,7 @@ describe('compareSides', () => {
     variant: 'next',
     trials: ['a', 'b', 'c'].map((id) => trial(id, 'next', 0.05)),
     records: [record('a', 'next', false), record('b', 'next', true), record('c', 'next', true)],
-    scoreSet: { checks: [{ name: 'x', version: '2', required: true, needs: [] }], crossTables: [] }
+    scoreSet: { checks: [{ name: 'x', version: '2', required: true, needs: [] }] }
   }
 
   it('pairs cases and lists fixed, broken and excluded ones', () => {
@@ -100,7 +100,7 @@ describe('compareSides', () => {
     expect(comparison.excluded.filter((entry) => entry.reason === 'no scored trials')).toHaveLength(3)
     const unchanged = compareRuns(baseline, { ...baseline })
     expect(compareLints(unchanged)).toEqual([])
-    const removed = compareRuns(baseline, { ...baseline, scoreSet: { checks: [], crossTables: [] } })
+    const removed = compareRuns(baseline, { ...baseline, scoreSet: { checks: [] } })
     expect(removed.checkChanges).toEqual(['x removed'])
   })
 
