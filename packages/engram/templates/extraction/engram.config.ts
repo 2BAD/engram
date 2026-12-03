@@ -43,7 +43,6 @@ export default {
         judge<z.infer<typeof ticketCase>, z.infer<typeof ticket>>({
           name: 'sentiment-fits',
           model: 'anthropic:claude-sonnet-5-5',
-          required: false,
           rubric: 'The predicted sentiment describes how the customer feels in the ticket.',
           view: (trial, testCase) => ({ ticket: testCase.input.text, sentiment: trial.output?.sentiment })
         })

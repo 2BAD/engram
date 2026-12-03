@@ -206,6 +206,16 @@ describe('ensemble', () => {
     expect((await ensemble({ name: 'vote', rule: 'any' }, members).run(trial, testCase, ctx))[0]?.pass).toBe(true)
   })
 
+  it('decides pass or fail only when every member does or when asked to', () => {
+    const polite = judge({ name: 'polite', model: 'mock:judge', rubric: 'Reply is polite.' })
+    const tone = classifier({ name: 'tone', model: 'mock:decider', labels: { polite: null, rude: null } })
+    expect([polite.required, tone.required]).toEqual([false, false])
+    expect(judge({ name: 'polite', model: 'mock:judge', rubric: 'x', required: true }).required).toBe(true)
+    expect(ensemble({ name: 'vote', rule: 'all' }, members).required).toBe(true)
+    expect(ensemble({ name: 'vote', rule: 'all' }, [...members, polite]).required).toBe(false)
+    expect(ensemble({ name: 'vote', rule: 'all', required: true }, [polite]).required).toBe(true)
+  })
+
   it('skips when no member decided', async () => {
     const [score] = await ensemble({ name: 'vote', rule: 'majority' }, [
       fixed({ skipped: true }),

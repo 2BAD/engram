@@ -4,6 +4,7 @@ import type { Case } from '~/case.ts'
 import { contentHash } from '~/hash.ts'
 import { fromResultUsage } from '~/model.ts'
 import type { Score } from '~/score.ts'
+import { isRequired } from '~/scoring.ts'
 import type { Check, ScoreContext, TypedTrial } from '~/task.ts'
 import type { Span, Trial } from '~/trial.ts'
 
@@ -101,6 +102,7 @@ export const judge = <C extends Case, Output>(options: JudgeOptions<C, Output>):
   return {
     name: options.name,
     ...optional(options),
+    required: options.required ?? false,
     ...(options.spans === undefined ? {} : { target: { spans: options.spans.filter } }),
     run: async (trial, testCase, ctx) => {
       const rubric = typeof options.rubric === 'string' ? options.rubric : options.rubric(testCase)
@@ -154,6 +156,7 @@ type Decision = { label: string; probs?: Record<string, number>; costUsd?: numbe
 export const classifier = <C extends Case, Output>(options: ClassifierOptions<C, Output>): Check<C, Output> => ({
   name: options.name,
   ...optional(options),
+  required: options.required ?? false,
   run: async (trial, testCase, ctx) => {
     const view = options.view?.(trial, testCase) ?? { input: testCase.input, output: trial.output }
     const state = JSON.stringify(view)
@@ -230,6 +233,7 @@ export const ensemble = <C extends Case, Output>(
 ): Check<C, Output> => ({
   name: options.name,
   ...optional(options),
+  required: options.required ?? checks.every(isRequired),
   run: async (trial, testCase, ctx) => {
     const parts = (await Promise.all(checks.map(async (check) => (await check.run(trial, testCase, ctx))[0]))).filter(
       (score) => score !== undefined

@@ -17,7 +17,8 @@ A check scores a stored trial. `engram score` runs the current checks again with
 ## Trial verdict
 
 A trial passes when every required check passes. Skipped scores do not count.
-Checks are required by default. `required: false` makes a check diagnostic: it is reported but never fails a trial.
+Code checks are required by default. Judges and classifiers are diagnostic by default.
+A diagnostic check is reported but never fails a trial. `required` sets it either way.
 `passWhen(scores)` on the task replaces the rule.
 
 ## `expect`
@@ -119,6 +120,7 @@ The judge answers with reasoning and a verdict. A verdict outside the labels is 
 `labels` and `passLabels` replace pass and fail with your own scale.
 `view` sets what the judge sees. A case without a rubric is skipped.
 Verdicts are cached in `.cache/judge`. Scoring the same trials again costs nothing.
+Set `required: true` once the judge agrees with your labels (see CI).
 
 ## Per span and per turn
 
@@ -156,6 +158,7 @@ const tone = classifier({
 ```
 
 Needs `models` from `experimental_createProviderRegistry` and a provider with a decision model.
+Like a judge, it is diagnostic until you set `required: true`.
 
 ## `ensemble`
 
@@ -167,6 +170,8 @@ const panel = ensemble({ name: 'polite-panel', rule: 'majority' }, [
   judge({ name: 'b', model: 'openai:gpt-5', rubric: 'The reply is polite.' })
 ])
 ```
+
+An ensemble is required by default only when every member is.
 
 ## Order and cost
 

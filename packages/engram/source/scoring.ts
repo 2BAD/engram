@@ -85,7 +85,7 @@ export const scoreTrial = async <C extends Case, Output>(
   return [...results.values()].flat()
 }
 
-const isRequired = <C extends Case, Output>(check: Check<C, Output>): boolean =>
+export const isRequired = <C extends Case, Output>(check: Check<C, Output>): boolean =>
   check.required ?? typeof check.target !== 'object'
 
 export const trialVerdict = <C extends Case, Output>(

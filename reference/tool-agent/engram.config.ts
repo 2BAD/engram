@@ -132,7 +132,6 @@ const asksBeforeActing = <C extends Case>() =>
   judge<C, string>({
     name: 'asks-before-acting',
     group: 'process',
-    required: false,
     model: judgeModel,
     rubric:
       'The agent reply asks for missing information instead of guessing it, and does not refund anything the ' +

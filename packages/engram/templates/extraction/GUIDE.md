@@ -1,7 +1,7 @@
 # Extraction eval
 
 One model call that classifies support tickets. `expect()` checks compare each output field with its label and
-skip fields without one. The judge is diagnostic (`required: false`) until it is calibrated.
+skip fields without one. The judge is diagnostic until you calibrate it and set `required: true`.
 
 - Add labels only where you are sure. A missing label is skipped, never counted as a failure.
 
