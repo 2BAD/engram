@@ -6,10 +6,10 @@ import {
   fromFunction,
   type Score,
   simulatedUser,
-  type Subject,
+  type Variant,
   task
 } from '@2bad/engram'
-import { mcpTools, toolSelectionSubject } from '@2bad/engram-mcp'
+import { mcpTools, toolSelectionVariant } from '@2bad/engram-mcp'
 import { experimental_createProviderRegistry, generateText, type ModelMessage, stepCountIs } from 'ai'
 import { z } from 'zod'
 
@@ -90,7 +90,7 @@ const agent = (system: string) =>
     }
   })
 
-const chatAgent = (system: string): Subject<string, string> => ({
+const chatAgent = (system: string): Variant<string, string> => ({
   start: async (ctx) => {
     const orders = await mcpTools(ctx, { server })
     const messages: ModelMessage[] = []
@@ -141,9 +141,9 @@ export default {
       case: selectionCase,
       output: selection,
       suites: ['suites/selection.jsonl'],
-      subjects: {
-        current: toolSelectionSubject({ server, model }),
-        terse: toolSelectionSubject({ server, model, descriptions: terse })
+      variants: {
+        current: toolSelectionVariant({ server, model }),
+        terse: toolSelectionVariant({ server, model, descriptions: terse })
       },
       checks: ({ expect }) => [expect('tool'), argumentsMatch]
     }),
@@ -152,7 +152,7 @@ export default {
       case: agentCase,
       output: reply,
       suites: ['suites/agent.jsonl'],
-      subjects: { strict: agent(strict), permissive: agent(permissive) },
+      variants: { strict: agent(strict), permissive: agent(permissive) },
       checks: refundChecks
     }),
     task({
@@ -160,7 +160,7 @@ export default {
       case: conversationCase,
       output: z.string(),
       suites: ['suites/conversation.jsonl'],
-      subjects: { strict: chatAgent(strict), permissive: chatAgent(permissive) },
+      variants: { strict: chatAgent(strict), permissive: chatAgent(permissive) },
       user: simulatedUser({ model: userModel }),
       checks: refundChecks
     })

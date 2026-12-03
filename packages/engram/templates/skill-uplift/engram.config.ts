@@ -1,10 +1,10 @@
 import { caseSchema, task } from '@2bad/engram'
-import { type SkillMode, skillSubject } from '@2bad/engram-skills'
+import { type SkillMode, skillVariant } from '@2bad/engram-skills'
 import { z } from 'zod'
 
 const skillsDir = new URL('./skills', import.meta.url).pathname
 const model = 'claude-haiku-5-5'
-const subject = (mode: SkillMode) => skillSubject({ skillsDir, target: 'example', mode, model, maxTurns: 8 })
+const variant = (mode: SkillMode) => skillVariant({ skillsDir, target: 'example', mode, model, maxTurns: 8 })
 
 const upliftCase = caseSchema.extend({
   input: z.object({ prompt: z.string() }),
@@ -22,7 +22,7 @@ export default {
       case: upliftCase,
       output: z.object({ text: z.string(), loadedSkills: z.array(z.string()), decision: z.string() }),
       suites: ['suites/uplift.jsonl'],
-      subjects: { off: subject('off'), on: subject('on'), forced: subject('forced') },
+      variants: { off: variant('off'), on: variant('on'), forced: variant('forced') },
       checks: () => [
         {
           name: 'right-section',

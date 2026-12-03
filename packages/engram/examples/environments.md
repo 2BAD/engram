@@ -1,7 +1,7 @@
 # Environments
 
 ```ts
-import { caseSchema, type Subject, task } from '@2bad/engram'
+import { caseSchema, type Variant, task } from '@2bad/engram'
 import { tool } from 'ai'
 import { z } from 'zod'
 
@@ -12,13 +12,13 @@ const refundCase = caseSchema.extend({
   fixtures: z.object({ orders: z.record(z.string(), order) })
 })
 
-export const refunds = (agent: Subject<{ request: string }, string>) =>
+export const refunds = (agent: Variant<{ request: string }, string>) =>
   task({
     name: 'refunds',
     case: refundCase,
     output: z.string(),
     suites: ['suites/refunds.jsonl'],
-    subjects: { baseline: agent },
+    variants: { baseline: agent },
     setup: (fixtures) => {
       const orders = new Map(Object.entries(fixtures.orders))
       return {
@@ -44,13 +44,13 @@ export const refunds = (agent: Subject<{ request: string }, string>) =>
 ```
 
 `setup` runs before every trial with the case fixtures. Every variant gets the same environment.
-The subject gets the tools as `ctx.tools` and passes them to its model call.
+The variant gets the tools as `ctx.tools` and passes them to its model call.
 
 ## What engram records
 
 - Every call through the tools is an audit record. Tool checks read it instead of the agent's own account.
 - The `initial` snapshot is taken after `setup`.
-- The `final` snapshot is taken after the subject ends, also when it fails or times out.
+- The `final` snapshot is taken after the variant ends, also when it fails or times out.
 - `dispose()`, when returned, runs after the final snapshot.
 - A failing `setup` or snapshot is an infrastructure error. It is left out of the pass rate.
 

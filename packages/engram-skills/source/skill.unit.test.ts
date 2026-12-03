@@ -36,7 +36,7 @@ vi.mock('@anthropic-ai/claude-agent-sdk', () => ({
   }
 }))
 
-const { skillSubject, discoverSkills } = await import('~/skill.ts')
+const { skillVariant, discoverSkills } = await import('~/skill.ts')
 
 let skillsDir: string
 
@@ -88,7 +88,7 @@ const loadSkill = [
   }
 ] as AgentMessage[]
 
-const run = async (subject: ReturnType<typeof skillSubject>, fixtures?: Record<string, unknown>) => {
+const run = async (variant: ReturnType<typeof skillVariant>, fixtures?: Record<string, unknown>) => {
   const spans: Span[] = []
   const snapshots: Record<string, unknown> = {}
   const stops: string[] = []
@@ -109,7 +109,7 @@ const run = async (subject: ReturnType<typeof skillSubject>, fixtures?: Record<s
     },
     stop: (reason) => stops.push(reason)
   }
-  const session = await subject.start(ctx)
+  const session = await variant.start(ctx)
   const reply = await session.send(ctx.input)
   await session.close()
   return { output: reply.output, spans, snapshots, stops }
@@ -121,11 +121,11 @@ describe('discoverSkills', () => {
   })
 })
 
-describe('skillSubject', () => {
+describe('skillVariant', () => {
   it('runs with the target enabled, records skill loads, tools and final usage', async () => {
     script = loadSkill
-    const subject = skillSubject({ skillsDir, target: 'changelog', mode: 'on', model: 'claude-haiku-5-5', maxTurns: 4 })
-    const { output, spans, snapshots } = await run(subject, { files: { 'CHANGELOG.md': '# Changelog\n' } })
+    const variant = skillVariant({ skillsDir, target: 'changelog', mode: 'on', model: 'claude-haiku-5-5', maxTurns: 4 })
+    const { output, spans, snapshots } = await run(variant, { files: { 'CHANGELOG.md': '# Changelog\n' } })
     expect(output).toEqual({ text: 'Added the entry.', loadedSkills: ['changelog'], decision: 'changelog' })
     expect(calls[0]?.options).toMatchObject({
       skills: ['changelog', 'release-notes'],
@@ -155,12 +155,12 @@ describe('skillSubject', () => {
 
   it('hides the target when off and forces it through the system prompt', async () => {
     script = [assistant('m1', [{ type: 'text', text: 'done' }])]
-    const off = await run(skillSubject({ skillsDir, target: 'changelog', mode: 'off', model: 'm' }))
+    const off = await run(skillVariant({ skillsDir, target: 'changelog', mode: 'off', model: 'm' }))
     expect(calls[0]?.options['skills']).toEqual(['release-notes'])
     expect(off.output).toEqual({ text: 'done', loadedSkills: [], decision: 'none' })
     expect(off.spans[0]).toMatchObject({ kind: 'model', usage: { input: 10, output: 3 } })
 
-    const forced = await run(skillSubject({ skillsDir, target: 'changelog', mode: 'forced', model: 'm' }))
+    const forced = await run(skillVariant({ skillsDir, target: 'changelog', mode: 'forced', model: 'm' }))
     expect(calls[1]?.options).toMatchObject({
       skills: ['release-notes'],
       systemPrompt: { append: expect.stringContaining('Use changelog.') }
@@ -175,7 +175,7 @@ describe('skillSubject', () => {
   it('stops at the first skill decision', async () => {
     script = loadSkill
     const { output, stops } = await run(
-      skillSubject({ skillsDir, target: 'changelog', mode: 'on', model: 'm', stopAtFirstDecision: true })
+      skillVariant({ skillsDir, target: 'changelog', mode: 'on', model: 'm', stopAtFirstDecision: true })
     )
     expect(output.decision).toBe('changelog')
     expect(stops).toEqual(['first skill decision'])
@@ -186,18 +186,18 @@ describe('skillSubject', () => {
     script = [assistant('m1', [{ type: 'tool_use', id: 't1', name: 'Read', input: { file_path: 'CHANGELOG.md' } }])]
     failure = new Error('Claude Code returned an error result: Reached maximum number of turns (3)')
     const { output, stops } = await run(
-      skillSubject({ skillsDir, target: 'changelog', mode: 'on', model: 'm', maxTurns: 3 })
+      skillVariant({ skillsDir, target: 'changelog', mode: 'on', model: 'm', maxTurns: 3 })
     )
     expect(output.decision).toBe('none')
     expect(stops).toEqual(['reached the turn limit'])
     failure = new Error('authentication failed')
-    await expect(run(skillSubject({ skillsDir, target: 'changelog', mode: 'on', model: 'm' }))).rejects.toThrow(
+    await expect(run(skillVariant({ skillsDir, target: 'changelog', mode: 'on', model: 'm' }))).rejects.toThrow(
       'authentication failed'
     )
   })
 
   it('describes enabled skills with content hashes', () => {
-    const config = skillSubject({
+    const config = skillVariant({
       skillsDir,
       target: 'changelog',
       mode: 'on',
@@ -209,10 +209,10 @@ describe('skillSubject', () => {
   })
 
   it('rejects unknown targets and bad fixture files', async () => {
-    expect(() => skillSubject({ skillsDir, target: 'missing', mode: 'on', model: 'm' })).toThrow("no skill 'missing'")
+    expect(() => skillVariant({ skillsDir, target: 'missing', mode: 'on', model: 'm' })).toThrow("no skill 'missing'")
     script = []
     await expect(
-      run(skillSubject({ skillsDir, target: 'changelog', mode: 'on', model: 'm' }), { files: { a: 1 } })
+      run(skillVariant({ skillsDir, target: 'changelog', mode: 'on', model: 'm' }), { files: { a: 1 } })
     ).rejects.toThrow('fixtures.files must map file paths to text contents')
   })
 })

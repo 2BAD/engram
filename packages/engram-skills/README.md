@@ -20,7 +20,7 @@ Node.js 26 or later. ESM only. The Claude Agent SDK needs `ANTHROPIC_API_KEY`.
 ```ts
 // engram.config.ts
 import { caseSchema, task } from '@2bad/engram'
-import { skillSubject } from '@2bad/engram-skills'
+import { skillVariant } from '@2bad/engram-skills'
 import { z } from 'zod'
 
 const skillsDir = new URL('./skills', import.meta.url).pathname
@@ -35,8 +35,8 @@ export default {
       }),
       output: z.object({ text: z.string(), loadedSkills: z.array(z.string()), decision: z.string() }),
       suites: ['suites/trigger.jsonl'],
-      subjects: {
-        on: skillSubject({
+      variants: {
+        on: skillVariant({
           skillsDir,
           target: 'changelog',
           mode: 'on',
@@ -80,7 +80,7 @@ export default {
 ## API
 
 ```ts
-skillSubject(options: {
+skillVariant(options: {
   skillsDir: string
   target: string
   mode: 'off' | 'on' | 'forced'
@@ -88,7 +88,7 @@ skillSubject(options: {
   distractors?: string[]
   maxTurns?: number
   stopAtFirstDecision?: boolean
-}): Subject<{ prompt: string }, { text: string; loadedSkills: string[]; decision: string }>
+}): Variant<{ prompt: string }, { text: string; loadedSkills: string[]; decision: string }>
 discoverSkills(skillsDir: string): Map<string, Record<string, string>>
 ```
 

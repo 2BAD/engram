@@ -1,4 +1,4 @@
-# Subjects
+# Variants
 
 ```ts
 import { fromFunction } from '@2bad/engram'
@@ -16,7 +16,7 @@ const summarize = fromFunction<{ text: string }, string>(async (ctx) => {
 })
 ```
 
-A subject is one way to run a task. A task's `subjects` map names its variants.
+A variant is one way to run a task. A task's `variants` map gives each one a name.
 One run compares them on the same cases.
 
 ## Configuration
@@ -55,7 +55,7 @@ const agent = fromFunction<{ request: string }, string>(async (ctx) => {
 - `ctx.input` and `ctx.fixtures`: the case, without its labels
 - `ctx.model(id)`: a model from the config registry that records usage, cost and retries
 - `ctx.record(span)`: adds a span to the trace
-- `ctx.audit(record)`: adds an audit record from a boundary the subject does not control
+- `ctx.audit(record)`: adds an audit record from a boundary the variant does not control
 - `ctx.snapshot(name, value)`: stores state for end-state checks
 - `ctx.stop(reason)`: ends the trial early as `stopped`
 - `ctx.seed`, `ctx.now()` and `ctx.id()`: the same values for every variant of a case and repeat
@@ -64,12 +64,12 @@ const agent = fromFunction<{ request: string }, string>(async (ctx) => {
 ## Sessions
 
 ```ts
-import type { Subject } from '@2bad/engram'
+import type { Variant } from '@2bad/engram'
 import { generateText, type ModelMessage } from 'ai'
 
 const model = 'anthropic:claude-haiku-5-5'
 
-const chat: Subject<string, string> = {
+const chat: Variant<string, string> = {
   start: async (ctx) => {
     const messages: ModelMessage[] = []
     return {
@@ -91,9 +91,9 @@ A session gets one `send` per turn. Return `done: true` to end the conversation.
 ## Programs in any language
 
 ```ts
-import { commandSubject } from '@2bad/engram'
+import { commandVariant } from '@2bad/engram'
 
-const agent = commandSubject({ cmd: ['python', 'agent.py', '--model', 'gpt-5-mini'] })
+const agent = commandVariant({ cmd: ['python', 'agent.py', '--model', 'gpt-5-mini'] })
 ```
 
 The program reads the case input as one JSON document on stdin and writes the output as one JSON document on stdout.
@@ -112,9 +112,9 @@ From the second turn on, stdin is `{ "history": [{ "user": ..., "reply": ... }],
 ## Traces from programs
 
 ```ts
-import { commandSubject } from '@2bad/engram'
+import { commandVariant } from '@2bad/engram'
 
-const agent = commandSubject({ cmd: ['opentelemetry-instrument', 'python', 'agent.py'] })
+const agent = commandVariant({ cmd: ['opentelemetry-instrument', 'python', 'agent.py'] })
 ```
 
 engram records the OpenTelemetry GenAI traces the program sends.
@@ -129,7 +129,7 @@ In Node.js, call `shutdown()` on the tracer provider before the program exits. S
 ## Checking one case
 
 ```sh
-npx engram subject check --subject baseline --case double-charge
+npx engram variant check --variant baseline --case double-charge
 ```
 
 ```text

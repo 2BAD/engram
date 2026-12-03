@@ -59,7 +59,7 @@ export const toBaseline = (run: StoredRun): Baseline => {
     ...(meta.simulator === undefined ? {} : { simulator: meta.simulator }),
     cases: sortedEntries(meta.cases.map((testCase) => [testCase.id, testCase.inputHash])),
     variants: Object.fromEntries(
-      Object.entries(meta.subjects).map(([variant, config]) => {
+      Object.entries(meta.variants).map(([variant, config]) => {
         const cost = perPassUsd(run, variant)
         const outcomes = caseOutcomes(run.records.filter((record) => record.variant === variant))
         return [

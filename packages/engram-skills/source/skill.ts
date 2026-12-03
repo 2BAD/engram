@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { contentHash, createWorkspace, type Subject, type SubjectDescription } from '@2bad/engram'
+import { contentHash, createWorkspace, type Variant, type VariantDescription } from '@2bad/engram'
 import { query } from '@anthropic-ai/claude-agent-sdk'
 import { type AgentMessage, createAdapter } from '~/adapter.ts'
 
@@ -9,7 +9,7 @@ export type SkillMode = 'off' | 'on' | 'forced'
 
 const maxTurns = /maximum number of turns/i
 
-export type SkillSubjectOptions = {
+export type SkillVariantOptions = {
   skillsDir: string
   target: string
   mode: SkillMode
@@ -68,7 +68,7 @@ const fixtureFiles = (fixtures: Record<string, unknown> | undefined): Record<str
 const withoutSkills = <T>(diff: Record<string, T>): Record<string, T> =>
   Object.fromEntries(Object.entries(diff).filter(([path]) => !path.startsWith('.claude/')))
 
-export const skillSubject = (options: SkillSubjectOptions): Subject<{ prompt: string }, SkillReply> => {
+export const skillVariant = (options: SkillVariantOptions): Variant<{ prompt: string }, SkillReply> => {
   const skills = discoverSkills(options.skillsDir)
   const target = skills.get(options.target)
   if (target === undefined) {
@@ -77,7 +77,7 @@ export const skillSubject = (options: SkillSubjectOptions): Subject<{ prompt: st
   const distractors = options.distractors ?? [...skills.keys()].filter((name) => name !== options.target)
   const enabled = options.mode === 'on' ? [options.target, ...distractors] : distractors
 
-  const describe = (): SubjectDescription => ({
+  const describe = (): VariantDescription => ({
     runtime: { name: 'claude-agent-sdk', version: sdkVersion() },
     components: enabled.map((name) => ({ kind: 'skill', name, hash: contentHash(skills.get(name)) })),
     limits: options.maxTurns === undefined ? {} : { maxTurns: options.maxTurns },

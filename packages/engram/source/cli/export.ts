@@ -27,7 +27,7 @@ export const exportRun = async (io: Io, values: Values, [ref = '@']: string[]): 
     const verdict = records.get(trial.id)?.verdict
     return (
       (values.case === undefined || values.case.includes(trial.caseId)) &&
-      (values.subject === undefined || values.subject.includes(trial.variant)) &&
+      (values.variant === undefined || values.variant.includes(trial.variant)) &&
       (!values.failed || trial.status !== 'ok' || verdict === 'fail' || verdict === 'error')
     )
   })

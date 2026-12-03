@@ -29,7 +29,7 @@ const usage = `usage: engram <command> [options]
 
 commands:
   init <template>        scaffold an eval: extraction, mcp-selection, mcp-agent, skill-trigger, skill-uplift
-  run        run a task's subjects over its cases, store the trials and score them
+  run        run a task's variants over its cases, store the trials and score them
   score      score a stored run again with the current checks
   show       print the report for a scored run
   compare    compare two runs, or two variants of one run, case by case
@@ -39,7 +39,7 @@ commands:
   cases promote <run>    add a run's failing trials to a suite as new cases
   list       list stored runs
   validate   load the config and every suite without running anything
-  subject check   run one case through one subject without storing it
+  variant check   run one case through one variant without storing it
   schema     print the JSON Schemas of the stored file formats
   export     write a run as OpenTelemetry GenAI traces
   label      label a run's trials for one check by hand
@@ -54,7 +54,7 @@ common options:
 
 run options:
   --task <name>          task to run (default: the only task)
-  --subject <name>       subject to run, repeatable (default: all)
+  --variant <name>       variant to run, repeatable (default: all)
   -k <n>                 repeats per case (default 3)
   --seed <n>             run seed (default 0)
   --timeout <ms>         per trial timeout (default 120000)
@@ -94,7 +94,7 @@ export options (export <run>):
                          (headers from OTEL_EXPORTER_OTLP_HEADERS)
   --failed               only trials that failed or errored
   --case <id>            only this case, repeatable
-  --subject <name>       only this variant, repeatable
+  --variant <name>       only this variant, repeatable
   --score-set <id>       score set whose verdicts and scores to include (default: the latest)
 
 cases options:
@@ -163,7 +163,7 @@ const commands: Record<string, (io: Io, values: Values, positionals: string[]) =
         root: io.cwd,
         runsDir: runsDir(io, values),
         task,
-        ...(values.subject === undefined ? {} : { subjects: values.subject }),
+        ...(values.variant === undefined ? {} : { variants: values.variant }),
         k: integer('k', values.k, 1),
         seed: integer('seed', values.seed, 0),
         timeoutMs: integer('timeout', values.timeout, 1),
@@ -265,24 +265,24 @@ const commands: Record<string, (io: Io, values: Values, positionals: string[]) =
         : runs
             .map(
               (meta, index) =>
-                `#${index + 1}  ${meta.id}  ${meta.task}  ${Object.keys(meta.subjects).join(',')}  k=${meta.k}${meta.label === undefined ? '' : `  ${meta.label}`}${meta.completedAt === undefined ? '  (incomplete)' : ''}`
+                `#${index + 1}  ${meta.id}  ${meta.task}  ${Object.keys(meta.variants).join(',')}  k=${meta.k}${meta.label === undefined ? '' : `  ${meta.label}`}${meta.completedAt === undefined ? '  (incomplete)' : ''}`
             )
             .join('\n')
     )
   },
 
-  subject: async (io, values, [action]) => {
+  variant: async (io, values, [action]) => {
     if (action !== 'check') {
-      throw new Error('usage: engram subject check [--task <name>] [--subject <name>] [--case <id>]')
+      throw new Error('usage: engram variant check [--task <name>] [--variant <name>] [--case <id>]')
     }
     const pool = await openPool(io, values)
     try {
       const task = await describeTask(pool, await pickTask(pool, values.task))
-      const subjects = values.subject ?? Object.keys(task.subjects)
-      if (subjects.length !== 1) {
-        throw new Error(`choose one subject with --subject: ${subjects.join(', ')}`)
+      const variants = values.variant ?? Object.keys(task.variants)
+      if (variants.length !== 1) {
+        throw new Error(`choose one variant with --variant: ${variants.join(', ')}`)
       }
-      const [subject] = subjects as [string]
+      const [variant] = variants as [string]
       const cases = (await loadCases(pool, task.name)).flatMap((suite) => suite.cases)
       const testCase =
         values.case === undefined ? cases[0] : cases.find((candidate) => candidate.id === values.case?.[0])
@@ -295,7 +295,7 @@ const commands: Record<string, (io: Io, values: Values, positionals: string[]) =
         {
           type: 'trial',
           task: task.name,
-          subject,
+          variant,
           input: testCase.input,
           ...(testCase.fixtures === undefined ? {} : { fixtures: testCase.fixtures }),
           seed: 0,
@@ -315,7 +315,7 @@ const commands: Record<string, (io: Io, values: Values, positionals: string[]) =
       }
       const report = {
         task: task.name,
-        subject,
+        variant,
         case: testCase.id,
         status: response.status,
         stopReason: response.stopReason,
@@ -327,12 +327,12 @@ const commands: Record<string, (io: Io, values: Values, positionals: string[]) =
         io.json
           ? JSON.stringify(report)
           : [
-              `${subject} on case ${testCase.id}: ${response.status} (${response.stopReason}), ${spans.length} spans`,
+              `${variant} on case ${testCase.id}: ${response.status} (${response.stopReason}), ${spans.length} spans`,
               response.error === undefined ? `output: ${JSON.stringify(response.output)}` : `error: ${response.error}`
             ].join('\n')
       )
       if (response.status !== 'ok') {
-        throw new Error('subject check failed')
+        throw new Error('variant check failed')
       }
     } finally {
       pool.stop()
@@ -350,7 +350,7 @@ const commands: Record<string, (io: Io, values: Values, positionals: string[]) =
           const suites = await loadCases(pool, name)
           return {
             task: name,
-            subjects: Object.keys(task.subjects),
+            variants: Object.keys(task.variants),
             checks: task.checks.map((check) => check.name),
             suites: suites.map((suite) => ({ name: suite.name, cases: suite.cases.length }))
           }
@@ -362,7 +362,7 @@ const commands: Record<string, (io: Io, values: Values, positionals: string[]) =
           : tasks
               .map(
                 (task) =>
-                  `${task.task}: ${task.suites.map((suite) => `${suite.name} (${suite.cases} cases)`).join(', ')}; subjects ${task.subjects.join(', ')}; checks ${task.checks.join(', ')}`
+                  `${task.task}: ${task.suites.map((suite) => `${suite.name} (${suite.cases} cases)`).join(', ')}; variants ${task.variants.join(', ')}; checks ${task.checks.join(', ')}`
               )
               .join('\n')
       )

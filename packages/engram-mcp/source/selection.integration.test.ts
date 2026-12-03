@@ -2,7 +2,7 @@ import { join, resolve } from 'node:path'
 import type { AuditRecord, TrialContext } from '@2bad/engram'
 import { MockLanguageModelV4 } from 'ai/test'
 import { describe, expect, it } from 'vitest'
-import { approximateTokens, toolSelectionSubject } from '~/selection.ts'
+import { approximateTokens, toolSelectionVariant } from '~/selection.ts'
 
 const server = {
   command: 'node',
@@ -24,7 +24,7 @@ const model = (content: unknown[], seen: unknown[] = []) =>
     }
   })
 
-const run = async (subject: ReturnType<typeof toolSelectionSubject>, languageModel: MockLanguageModelV4) => {
+const run = async (variant: ReturnType<typeof toolSelectionVariant>, languageModel: MockLanguageModelV4) => {
   const snapshots: Record<string, unknown> = {}
   const audit: AuditRecord[] = []
   const ctx: TrialContext<{ request: string }> = {
@@ -41,25 +41,25 @@ const run = async (subject: ReturnType<typeof toolSelectionSubject>, languageMod
     },
     stop: () => {}
   }
-  const session = await subject.start(ctx)
+  const session = await variant.start(ctx)
   const reply = await session.send(ctx.input)
   await session.close()
   return { output: reply.output, snapshots, audit }
 }
 
-describe('toolSelectionSubject', () => {
+describe('toolSelectionVariant', () => {
   it('returns the tool the model chose without running it', async () => {
     const seen: unknown[] = []
     const chosen = model(
       [{ type: 'tool-call', toolCallId: 'c1', toolName: 'refund_order', input: JSON.stringify({ id: 'o1' }) }],
       seen
     )
-    const subject = toolSelectionSubject({
+    const variant = toolSelectionVariant({
       server,
       model: 'mock:selector',
       descriptions: { refund_order: 'Return money for an order.' }
     })
-    const { output, snapshots, audit } = await run(subject, chosen)
+    const { output, snapshots, audit } = await run(variant, chosen)
     expect(output).toEqual({ tool: 'refund_order', args: { id: 'o1' } })
     expect(audit).toEqual([])
     const offered = seen[0] as { name: string; description: string }[]
@@ -69,17 +69,17 @@ describe('toolSelectionSubject', () => {
   })
 
   it('answers none when the model calls no tool', async () => {
-    const subject = toolSelectionSubject({ server, model: 'mock:selector' })
-    expect((await run(subject, model([{ type: 'text', text: 'no tool fits' }]))).output).toEqual({
+    const variant = toolSelectionVariant({ server, model: 'mock:selector' })
+    expect((await run(variant, model([{ type: 'text', text: 'no tool fits' }]))).output).toEqual({
       tool: 'none',
       args: {}
     })
   })
 
   it('describes its description overrides', () => {
-    const subject = toolSelectionSubject({ server, model: 'a:b', descriptions: { x: 'y' } })
-    expect(subject.describe?.().components).toMatchObject([{ kind: 'tool-descriptions' }])
-    expect(toolSelectionSubject({ server, model: 'a:b' }).describe?.().components).toEqual([])
+    const variant = toolSelectionVariant({ server, model: 'a:b', descriptions: { x: 'y' } })
+    expect(variant.describe?.().components).toMatchObject([{ kind: 'tool-descriptions' }])
+    expect(toolSelectionVariant({ server, model: 'a:b' }).describe?.().components).toEqual([])
   })
 
   it('approximates tokens from serialized size', () => {

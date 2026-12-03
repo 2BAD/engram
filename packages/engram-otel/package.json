@@ -1,7 +1,7 @@
 {
   "name": "@2bad/engram-otel",
   "version": "0.1.2",
-  "description": "Production traces for engram: OpenTelemetry GenAI traces as suites with a replay subject",
+  "description": "Production traces for engram: OpenTelemetry GenAI traces as suites with a replay variant",
   "keywords": [
     "engram",
     "evals",

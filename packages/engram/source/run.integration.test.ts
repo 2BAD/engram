@@ -69,25 +69,25 @@ describe('selectCases', () => {
 })
 
 describe('trialSeed', () => {
-  it('is the same for every subject of a case repeat and differs between repeats', () => {
+  it('is the same for every variant of a case repeat and differs between repeats', () => {
     expect(trialSeed(0, 'a', 0)).toBe(trialSeed(0, 'a', 0))
     expect(trialSeed(0, 'a', 0)).not.toBe(trialSeed(0, 'a', 1))
   })
 })
 
 describe('executeRun and scoreRun', () => {
-  it('runs cases x subjects x repeats and stores the trials', async () => {
+  it('runs cases x variants x repeats and stores the trials', async () => {
     const { meta, trials } = await executeRun({
       pool: open(),
       root,
       runsDir,
       task: 'greeting',
-      subjects: ['greet'],
+      variants: ['greet'],
       k: 2
     })
     expect(trials).toBe(4)
     expect(meta.cases.map((testCase) => testCase.id)).toEqual(['greet', 'shout'])
-    expect(Object.keys(meta.subjects)).toEqual(['greet'])
+    expect(Object.keys(meta.variants)).toEqual(['greet'])
     const stored = await readTrials(join(runsDir, meta.id))
     expect(stored.map((trial) => trial.id).toSorted()).toEqual([
       'greet/greet/0',
@@ -100,8 +100,8 @@ describe('executeRun and scoreRun', () => {
     )
   })
 
-  it('rescoring after editing a check changes results without running the subject again', async () => {
-    const { meta } = await executeRun({ pool: open(), root, runsDir, task: 'greeting', subjects: ['greet'] })
+  it('rescoring after editing a check changes results without running the variant again', async () => {
+    const { meta } = await executeRun({ pool: open(), root, runsDir, task: 'greeting', variants: ['greet'] })
     const runDir = join(runsDir, meta.id)
     const strict = await scoreRun(open(), runDir)
     expect(strict.records.map((record) => [record.caseId, record.verdict]).toSorted()).toEqual([
@@ -114,13 +114,13 @@ describe('executeRun and scoreRun', () => {
     expect(await readTrials(runDir)).toEqual(trialsBefore)
   })
 
-  it('records crashed and timed out subjects as failed trials and keeps going', async () => {
+  it('records crashed and timed out variants as failed trials and keeps going', async () => {
     const { meta } = await executeRun({
       pool: open(),
       root,
       runsDir,
       task: 'greeting',
-      subjects: ['exits', 'hangs', 'greet'],
+      variants: ['exits', 'hangs', 'greet'],
       selection: { cases: ['greet'] },
       timeoutMs: 200
     })
@@ -135,7 +135,7 @@ describe('executeRun and scoreRun', () => {
       root,
       runsDir,
       task: 'greeting',
-      subjects: ['evidence'],
+      variants: ['evidence'],
       selection: { cases: ['greet'] }
     })
     const [stored] = await readTrials(join(runsDir, meta.id))
@@ -148,7 +148,7 @@ describe('executeRun and scoreRun', () => {
   })
 
   it('resumes an interrupted run without repeating finished trials', async () => {
-    const { meta } = await executeRun({ pool: open(), root, runsDir, task: 'greeting', subjects: ['greet'] })
+    const { meta } = await executeRun({ pool: open(), root, runsDir, task: 'greeting', variants: ['greet'] })
     const runDir = join(runsDir, meta.id)
     const [first] = await readTrials(runDir)
     await rm(join(runDir, 'trials.jsonl.zst'))
@@ -165,7 +165,7 @@ describe('executeRun and scoreRun', () => {
       root,
       runsDir,
       task: 'greeting',
-      subjects: ['outage', 'recovers'],
+      variants: ['outage', 'recovers'],
       selection: { cases: ['greet'] }
     })
     expect(trials).toBe(2)
@@ -176,7 +176,7 @@ describe('executeRun and scoreRun', () => {
   })
 
   it('resume reruns stored infrastructure errors and keeps the newest trial', async () => {
-    const { meta } = await executeRun({ pool: open(), root, runsDir, task: 'greeting', subjects: ['greet'] })
+    const { meta } = await executeRun({ pool: open(), root, runsDir, task: 'greeting', variants: ['greet'] })
     const runDir = join(runsDir, meta.id)
     const [first, second] = await readTrials(runDir)
     await rm(join(runDir, 'trials.jsonl.zst'))
@@ -193,11 +193,11 @@ describe('executeRun and scoreRun', () => {
     ])
   })
 
-  it('explains unknown tasks, subjects and empty selections', async () => {
+  it('explains unknown tasks, variants and empty selections', async () => {
     const shared = open()
     await expect(executeRun({ pool: shared, root, runsDir, task: 'missing' })).rejects.toThrow("unknown task 'missing'")
-    await expect(executeRun({ pool: shared, root, runsDir, task: 'greeting', subjects: ['nope'] })).rejects.toThrow(
-      "task 'greeting' has no subject 'nope'"
+    await expect(executeRun({ pool: shared, root, runsDir, task: 'greeting', variants: ['nope'] })).rejects.toThrow(
+      "task 'greeting' has no variant 'nope'"
     )
     await expect(
       executeRun({ pool: shared, root, runsDir, task: 'greeting', selection: { tags: ['none'] } })
@@ -220,14 +220,14 @@ describe('model limits and budgets', () => {
 
   it('stores the models, parameters and prompts each variant used', async () => {
     const { meta } = await executeRun({ pool: open('models.config.ts'), root, runsDir, task: 'models' })
-    expect(meta.subjects['callsModel']).toEqual({
+    expect(meta.variants['callsModel']).toEqual({
       models: [{ id: 'mock:slow', params: { temperature: 0 } }],
       prompts: { system: 'Reply briefly.' },
       tools: [],
       components: [],
       limits: {}
     })
-    expect((await readMeta(join(runsDir, meta.id))).subjects).toEqual(meta.subjects)
+    expect((await readMeta(join(runsDir, meta.id))).variants).toEqual(meta.variants)
   })
 
   it('stops starting trials once the budget is spent', async () => {
@@ -251,7 +251,7 @@ describe('loader suites and the run copy of cases', () => {
       root,
       runsDir,
       task: 'loaded',
-      subjects: ['greet']
+      variants: ['greet']
     })
     expect(trials).toBe(3)
     expect(meta.suites).toEqual([{ name: 'generated', hash: expect.any(String), skipped: { 'incomplete traces': 2 } }])
@@ -259,7 +259,7 @@ describe('loader suites and the run copy of cases', () => {
   })
 
   it('scores with the cases stored in the run when the suites do not load', async () => {
-    const { meta } = await executeRun({ pool: open(), root, runsDir, task: 'greeting', subjects: ['greet'] })
+    const { meta } = await executeRun({ pool: open(), root, runsDir, task: 'greeting', variants: ['greet'] })
     const runDir = join(runsDir, meta.id)
     await writeMeta(runDir, { ...meta, task: 'unavailable' })
     const result = await scoreRun(open('loader.config.ts'), runDir)
@@ -277,7 +277,7 @@ describe('loader suites and the run copy of cases', () => {
       root,
       runsDir,
       task: 'loaded',
-      subjects: ['greet'],
+      variants: ['greet'],
       k: 3
     })
     const result = await scoreRun(open('loader.config.ts'), join(runsDir, meta.id), 0.015)

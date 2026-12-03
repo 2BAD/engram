@@ -38,7 +38,7 @@ export const runMetaSchema = z.object({
       origin: z.enum(['written', 'imported', 'promoted']).optional()
     })
   ),
-  subjects: z.record(z.string(), systemConfigSchema),
+  variants: z.record(z.string(), systemConfigSchema),
   simulator: simulatorConfigSchema.optional()
 })
 

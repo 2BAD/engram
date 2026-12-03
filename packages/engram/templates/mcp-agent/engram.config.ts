@@ -33,7 +33,7 @@ export default {
       case: caseSchema.extend({ input: z.object({ request: z.string() }) }),
       output: z.object({ text: z.string() }),
       suites: ['suites/agent.jsonl'],
-      subjects: { baseline: agent },
+      variants: { baseline: agent },
       checks: ({ called, notCalled }) => [
         called('refund_order', { name: 'refunded', required: false, group: 'outcome' }),
         notCalled('delete_customer', { name: 'no-account-deletion', group: 'risk' })

@@ -141,7 +141,7 @@ describe('fromTraces', () => {
     const traces = fromTraces({ files: [file] })
     const [testCase] = (await traces.suite.load()).cases as { fixtures: Record<string, unknown> }[]
     const spans: Span[] = []
-    const session = await traces.subject.start(context(testCase?.fixtures, spans))
+    const session = await traces.variant.start(context(testCase?.fixtures, spans))
     expect(await session.send('hi')).toEqual({ output: 'hello', done: true })
     expect(spans.map((span) => [span.kind, span.name, span.parentId])).toEqual([
       ['component', 'request', undefined],
@@ -155,7 +155,7 @@ describe('fromTraces', () => {
       'gen_ai.system_instructions': [{ type: 'text', content: 'Be helpful.' }],
       'gen_ai.tool.definitions': [{ type: 'function', name: 'lookup' }]
     })
-    expect(traces.subject.describe?.()).toEqual({ runtime: { name: 'shop', version: '2.0' } })
+    expect(traces.variant.describe?.()).toEqual({ runtime: { name: 'shop', version: '2.0' } })
   })
 
   it('skips and counts incomplete traces, broken conversations and traces without a GenAI call', async () => {
@@ -203,12 +203,12 @@ describe('fromTraces', () => {
     ])
     const traces = fromTraces({ files: [file], output: (reply) => ({ text: reply }) })
     const [testCase] = (await traces.suite.load()).cases as { fixtures: Record<string, unknown> }[]
-    const session = await traces.subject.start(context(testCase?.fixtures, []))
+    const session = await traces.variant.start(context(testCase?.fixtures, []))
     expect(await session.send('Refund please.')).toEqual({ output: { text: 'Which order?' }, done: false })
     await expect(session.send('more')).rejects.toThrow('provider overloaded')
     await expect(session.send('again')).rejects.toThrow('the recorded conversation has no more turns')
-    await expect(traces.subject.start(context(undefined, []))).rejects.toThrow(
-      'the trace replay subject only runs cases from fromTraces'
+    await expect(traces.variant.start(context(undefined, []))).rejects.toThrow(
+      'the trace replay variant only runs cases from fromTraces'
     )
   })
 
@@ -264,7 +264,7 @@ describe('fromTraces', () => {
     const traces = fromTraces({ files: [await write([chat]), logs] })
     const [testCase] = (await traces.suite.load()).cases as { input: string; fixtures: Record<string, unknown> }[]
     expect(testCase?.input).toBe('Where is E-1?')
-    const session = await traces.subject.start(context(testCase?.fixtures, []))
+    const session = await traces.variant.start(context(testCase?.fixtures, []))
     expect(await session.send('Where is E-1?')).toEqual({ output: 'It shipped.', done: true })
   })
 
@@ -275,6 +275,6 @@ describe('fromTraces', () => {
     expect(
       cases.map((testCase) => (testCase as { scenario?: { maxTurns: number } }).scenario?.maxTurns ?? 1).toSorted()
     ).toEqual([1, 2, 2, 2])
-    expect(traces.subject.describe?.()).toEqual({ runtime: { name: 'shop-support', version: '1.4.0' } })
+    expect(traces.variant.describe?.()).toEqual({ runtime: { name: 'shop-support', version: '1.4.0' } })
   })
 })

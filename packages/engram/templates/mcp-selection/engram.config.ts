@@ -1,6 +1,6 @@
 import { anthropic } from '@ai-sdk/anthropic'
 import { caseSchema, task } from '@2bad/engram'
-import { toolSelectionSubject } from '@2bad/engram-mcp'
+import { toolSelectionVariant } from '@2bad/engram-mcp'
 import { experimental_createProviderRegistry } from 'ai'
 import { z } from 'zod'
 
@@ -21,9 +21,9 @@ export default {
       case: selectionCase,
       output: z.object({ tool: z.string(), args: z.record(z.string(), z.unknown()) }),
       suites: ['suites/selection.jsonl'],
-      subjects: {
-        current: toolSelectionSubject({ server, model }),
-        shorter: toolSelectionSubject({ server, model, descriptions: { refund_order: 'Refund an order.' } })
+      variants: {
+        current: toolSelectionVariant({ server, model }),
+        shorter: toolSelectionVariant({ server, model, descriptions: { refund_order: 'Refund an order.' } })
       },
       checks: ({ expect }) => [expect('tool')]
     })

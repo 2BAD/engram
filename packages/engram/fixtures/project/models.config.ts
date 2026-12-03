@@ -37,7 +37,7 @@ export default {
       case: caseSchema,
       output: caseSchema.shape.expected,
       suites: ['suites/basic.jsonl'],
-      subjects: { callsModel },
+      variants: { callsModel },
       checks: () => []
     })
   ]

@@ -72,8 +72,8 @@ export const promotedRows = (trials: Trial[], records: ScoreRecord[]): CaseRow[]
   const failed = new Set(records.filter((record) => record.verdict === 'fail').map((record) => record.trialId))
   const rows = new Map<string, CaseRow>()
   for (const trial of trials) {
-    const subjectFailed = trial.status === 'error'
-    if (!failed.has(trial.id) && !subjectFailed) {
+    const variantFailed = trial.status === 'error'
+    if (!failed.has(trial.id) && !variantFailed) {
       continue
     }
     const input = trial.turns[0]?.user

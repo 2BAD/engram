@@ -19,7 +19,7 @@ skip fields without one. The judge is diagnostic until you calibrate it and set 
 
 ```sh
 engram validate          # load the config and suites
-engram subject check     # run one case and look at the output
+engram variant check     # run one case and look at the output
 engram run               # run every case three times and score it
 engram score             # score a run again after you change checks
 engram show              # the report with intervals and lints

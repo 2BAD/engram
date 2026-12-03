@@ -22,7 +22,7 @@ export const ci = async (io: Io, values: Values, [ref = '@']: string[]): Promise
     baseline === undefined
       ? undefined
       : Object.fromEntries(
-          Object.keys(run.meta.subjects).map((variant): [string, Comparison | undefined] => [
+          Object.keys(run.meta.variants).map((variant): [string, Comparison | undefined] => [
             variant,
             baseline.variants[variant] === undefined
               ? undefined

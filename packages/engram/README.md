@@ -5,7 +5,7 @@ Eval runner for LLM calls, MCP servers, Agent Skills and agents.
 - Checks over the output, tool calls, audit records and end state of every trial
 - Repeats with pass^k, confidence intervals and paired comparison of variants
 - The models, prompts and tools of each variant recorded from its calls
-- Subjects in any language over stdin and stdout
+- Variants in any language over stdin and stdout
 - Runs stored as files, no server
 
 ## Install
@@ -47,7 +47,7 @@ export default {
       case: caseSchema.extend({ input: z.object({ text: z.string() }) }),
       output: ticket,
       suites: ['suites/tickets.jsonl'],
-      subjects: { baseline: classify },
+      variants: { baseline: classify },
       checks: ({ expect }) => [expect('topic')]
     })
   ]
@@ -79,7 +79,7 @@ lints
 
 ## Examples
 
-- [Subjects](examples/subjects.md): functions, sessions and programs in any language
+- [Variants](examples/variants.md): functions, sessions and programs in any language
 - [Checks](examples/checks.md): expected value, tool, end state, judge and classifier checks
 - [Suites](examples/suites.md): case files, loaders, importing and promoting cases
 - [Environments](examples/environments.md): simulated tools, end state and injected faults
@@ -91,8 +91,8 @@ lints
 
 ```ts
 task(definition: Task & { checks: (checks: Checks) => Check[] }): Task
-fromFunction(run: (ctx: TrialContext) => Promise<Output>, describe?: () => SubjectDescription): Subject
-commandSubject(options: { cmd: string[]; cwd?: string; env?: Record<string, string>; describe?: () => SubjectDescription }): Subject
+fromFunction(run: (ctx: TrialContext) => Promise<Output>, describe?: () => VariantDescription): Variant
+commandVariant(options: { cmd: string[]; cwd?: string; env?: Record<string, string>; describe?: () => VariantDescription }): Variant
 simulatedUser(options: { model: string; prompt?: string }): SimulatedUser
 createWorkspace(files: Record<string, string>): Promise<Workspace>
 

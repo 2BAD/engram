@@ -15,7 +15,7 @@ const config: SystemConfig = {
   limits: { maxSteps: 10 }
 }
 
-const meta = (id: string, subjects: Record<string, SystemConfig>, cases: [string, string][]): RunMeta => ({
+const meta = (id: string, variants: Record<string, SystemConfig>, cases: [string, string][]): RunMeta => ({
   schemaVersion: 2,
   id,
   task: 't',
@@ -25,7 +25,7 @@ const meta = (id: string, subjects: Record<string, SystemConfig>, cases: [string
   versions: { engram: '0', node: 'v26' },
   suites: [],
   cases: cases.map(([caseId, inputHash]) => ({ id: caseId, inputHash, labelHash: 'l', tags: [] })),
-  subjects
+  variants
 })
 
 const record = (caseId: string, variant: string, pass: boolean): ScoreRecord => ({

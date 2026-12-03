@@ -45,7 +45,7 @@ export default {
       case: ticketCase,
       output: ticketSchema,
       suites: ['suites/tickets.jsonl'],
-      subjects: {
+      variants: {
         small: classify('anthropic:claude-haiku-5-5'),
         large: classify('anthropic:claude-sonnet-5-5')
       },

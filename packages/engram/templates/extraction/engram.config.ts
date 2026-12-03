@@ -36,7 +36,7 @@ export default {
       case: ticketCase,
       output: ticket,
       suites: ['suites/tickets.jsonl'],
-      subjects: { baseline: classify },
+      variants: { baseline: classify },
       checks: ({ expect, judge }) => [
         expect('topic'),
         expect('sentiment'),

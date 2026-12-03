@@ -5,8 +5,8 @@
 {"id":"one-of-two","input":"I ordered something by mistake.","scenario":{"instructions":"You are Sam. You want order G-2 refunded and G-1 kept. Give an order id only when asked.","maxTurns":6}}
 ```
 
-`input` is the first user message. `scenario` makes the case a conversation. The subject never sees it.
-The subject has to be a session (see Subjects).
+`input` is the first user message. `scenario` makes the case a conversation. The variant never sees it.
+The variant has to be a session (see Variants).
 
 ## Turns
 
@@ -15,7 +15,7 @@ When the script runs out and `instructions` is set, the simulated user writes th
 
 A conversation ends in these cases.
 
-- the subject returns `done: true` or calls `ctx.stop`
+- the variant returns `done: true` or calls `ctx.stop`
 - the script runs out and there are no instructions
 - the simulated user decides the goal is met or cannot be met
 - `maxTurns` is reached. The trial reports `max_turns` and does not count as completed
@@ -23,16 +23,16 @@ A conversation ends in these cases.
 ## Simulated user
 
 ```ts
-import { caseSchema, simulatedUser, type Subject, task } from '@2bad/engram'
+import { caseSchema, simulatedUser, type Variant, task } from '@2bad/engram'
 import { z } from 'zod'
 
-export const conversations = (chat: Subject<string, string>) =>
+export const conversations = (chat: Variant<string, string>) =>
   task({
     name: 'conversations',
     case: caseSchema.extend({ input: z.string() }),
     output: z.string(),
     suites: ['suites/conversations.jsonl'],
-    subjects: { baseline: chat },
+    variants: { baseline: chat },
     user: simulatedUser({ model: 'openai:gpt-5-mini' }),
     checks: () => []
   })
@@ -40,12 +40,12 @@ export const conversations = (chat: Subject<string, string>) =>
 
 The simulated user belongs to the task. Every variant talks to the same user.
 Its model and prompt are stored with the run. `compare` lists a change to them.
-Its cost is reported apart from the subject's.
+Its cost is reported apart from the variant's.
 
 The default prompt plays one short message at a time and reveals facts only when asked.
 `prompt` replaces it. `defaultUserPrompt` holds the default text.
 
-A simulated user from the same model family as the subject gets a lint.
+A simulated user from the same model family as the variant gets a lint.
 
 ## Simulator errors
 

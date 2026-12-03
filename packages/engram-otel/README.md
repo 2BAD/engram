@@ -37,7 +37,7 @@ export default {
       case: caseSchema.extend({ input: z.string() }),
       output: z.string(),
       suites: [production.suite],
-      subjects: { production: production.subject },
+      variants: { production: production.variant },
       checks: ({ judge, policy }) => [
         policy({ order: ['get_order', 'refund_order'] }, { name: 'looks-up-before-refunding' }),
         judge({
@@ -69,10 +69,10 @@ Use checks that need no labels. Production traces have none.
 ## API
 
 ```ts
-fromTraces(options: FromTracesOptions<Input, Output>): { suite: SuiteSource; subject: Subject<Input, Output> }
+fromTraces(options: FromTracesOptions<Input, Output>): { suite: SuiteSource; variant: Variant<Input, Output> }
 ```
 
-The suite and the subject read the files once, on first use.
+The suite and the variant read the files once, on first use.
 
 ## License
 

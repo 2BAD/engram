@@ -12,10 +12,10 @@ A suite is a `.jsonl` file or a directory of `.json` files, one case each. In a 
 
 ```text
 id            unique within the task
-input         what the subject receives
+input         what the variant receives
 expected      any JSON value, or an object of labels read by checks such as expect and snapshotMatches
 rubric        text that a judge rubric can read
-fixtures      data the subject and the environment setup receive
+fixtures      data the variant and the environment setup receive
 faults        tool faults to inject (see Environments)
 scenario      makes the case a conversation (see Conversations)
 metadata      an object of any values, such as source or difficulty
@@ -26,7 +26,7 @@ origin        written, imported or promoted
 ```
 
 Labels are optional. A check whose label is missing skips the case.
-Subjects never see `expected`, `rubric` or `metadata`.
+Variants never see `expected`, `rubric` or `metadata`.
 
 ## Case schema
 

@@ -2,23 +2,23 @@ import { spawn } from 'node:child_process'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import type { Subject, TrialContext } from '~/subject.ts'
-import type { SubjectDescription } from '~/system-config.ts'
+import type { Variant, TrialContext } from '~/variant.ts'
+import type { VariantDescription } from '~/system-config.ts'
 import { genAiSpans } from '~/otel.ts'
 import { openOtlpEndpoint } from '~/receiver.ts'
 
-export type CommandSubjectOptions = {
+export type CommandVariantOptions = {
   cmd: [string, ...string[]]
   cwd?: string
   env?: Record<string, string>
-  describe?: () => SubjectDescription
+  describe?: () => VariantDescription
 }
 
 const tail = (text: string): string => (text.length > 2000 ? `...${text.slice(-2000)}` : text)
 
 type Finished = { code: number | null; signal: NodeJS.Signals | null; stdout: string; stderr: string }
 
-const execute = (options: CommandSubjectOptions, input: string, env: Record<string, string>, signal: AbortSignal) =>
+const execute = (options: CommandVariantOptions, input: string, env: Record<string, string>, signal: AbortSignal) =>
   new Promise<Finished>((resolve, reject) => {
     const [command, ...args] = options.cmd
     const child = spawn(command, args, {
@@ -42,7 +42,7 @@ const execute = (options: CommandSubjectOptions, input: string, env: Record<stri
   })
 
 const runOnce = async <Input, Output>(
-  options: CommandSubjectOptions,
+  options: CommandVariantOptions,
   ctx: TrialContext<Input>,
   stdin: unknown,
   turn: number
@@ -65,16 +65,16 @@ const runOnce = async <Input, Output>(
     }
     if (finished.code !== 0) {
       const how = finished.signal === null ? `code ${finished.code}` : `signal ${finished.signal}`
-      throw new Error(`subject exited with ${how}${finished.stderr === '' ? '' : `\n${tail(finished.stderr)}`}`)
+      throw new Error(`variant exited with ${how}${finished.stderr === '' ? '' : `\n${tail(finished.stderr)}`}`)
     }
     const text = finished.stdout.trim()
     if (text === '') {
-      throw new Error('subject wrote nothing to stdout')
+      throw new Error('variant wrote nothing to stdout')
     }
     try {
       return JSON.parse(text) as Output
     } catch {
-      throw new Error(`subject stdout is not one JSON document: ${text.slice(0, 200)}`)
+      throw new Error(`variant stdout is not one JSON document: ${text.slice(0, 200)}`)
     }
   } finally {
     otlp.close()
@@ -82,9 +82,9 @@ const runOnce = async <Input, Output>(
   }
 }
 
-export const commandSubject = <Input = unknown, Output = unknown>(
-  options: CommandSubjectOptions
-): Subject<Input, Output> => ({
+export const commandVariant = <Input = unknown, Output = unknown>(
+  options: CommandVariantOptions
+): Variant<Input, Output> => ({
   describe: options.describe ?? (() => ({ runtime: { name: options.cmd.join(' ') } })),
   start: async (ctx) => {
     const history: { user: unknown; reply: Output }[] = []

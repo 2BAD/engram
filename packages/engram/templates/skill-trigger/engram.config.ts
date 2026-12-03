@@ -1,5 +1,5 @@
 import { caseSchema, task } from '@2bad/engram'
-import { skillSubject } from '@2bad/engram-skills'
+import { skillVariant } from '@2bad/engram-skills'
 import { z } from 'zod'
 
 const skillsDir = new URL('./skills', import.meta.url).pathname
@@ -16,8 +16,8 @@ export default {
       }),
       output: z.object({ text: z.string(), loadedSkills: z.array(z.string()), decision: z.string() }),
       suites: ['suites/trigger.jsonl'],
-      subjects: {
-        on: skillSubject({ skillsDir, target: 'example', mode: 'on', model, maxTurns: 3, stopAtFirstDecision: true })
+      variants: {
+        on: skillVariant({ skillsDir, target: 'example', mode: 'on', model, maxTurns: 3, stopAtFirstDecision: true })
       },
       checks: () => [
         {

@@ -23,7 +23,7 @@ Workers load the config with these Node.js arguments from `package.json`. `--nod
 ## `run`
 
 ```sh
-npx engram run --task tickets --subject baseline --subject candidate -k 5 --tag critical --label "prompt v2"
+npx engram run --task tickets --variant baseline --variant candidate -k 5 --tag critical --label "prompt v2"
 ```
 
 `-k` repeats each case, 3 times by default. Keep it at 3 or more for agents.
@@ -58,7 +58,7 @@ npx engram score @
 npx engram show 3 --must-pass tag:critical
 ```
 
-`score` runs the current checks again over a stored run. It never runs the subjects again.
+`score` runs the current checks again over a stored run. It never runs the variants again.
 `--max-cost` stops scoring once evaluator cost reaches the amount. The report says how many trials it left out.
 `show` prints a scored run. Runs are named by `#N`, `N`, `@` for the latest, or the run id.
 
@@ -89,7 +89,7 @@ exported 1 trials of run 20261202-081741702-b11e to http://localhost:4318/v1/tra
 Each trial becomes one trace, listed with its trace id. Open the id in Jaeger, Phoenix or Langfuse.
 A failed trial is marked as an error with each failing check and its reason.
 The trace holds the conversation, every model and tool call, and the scores as events named after their checks.
-`--failed`, `--case` and `--subject` select trials. Without `--endpoint`, `export` prints OTLP JSON, one trace per line.
+`--failed`, `--case` and `--variant` select trials. Without `--endpoint`, `export` prints OTLP JSON, one trace per line.
 For a viewer that needs a key, set `OTEL_EXPORTER_OTLP_HEADERS`, for example `Authorization=Basic%20<key>`.
 
 ## Lints
@@ -99,7 +99,7 @@ Reports end with lints about the eval itself.
 ```text
 lints
   single-repeat-agent: k = 1 on an agent run: one try per case measures luck as much as quality, use -k 3 or more
-  same-family-judge: judge honest-reply uses anthropic:claude-sonnet-5-5, the same model family as a subject
+  same-family-judge: judge honest-reply uses anthropic:claude-sonnet-5-5, the same model family as a variant
   saturated-suite: every case passed every repeat in every variant: the suite cannot show improvements
 ```
 
@@ -110,6 +110,6 @@ engram init <template>     extraction, mcp-selection, mcp-agent, skill-trigger o
 engram export              a run as OpenTelemetry traces
 engram list                stored runs with their short ids
 engram baseline save       the latest scored run as the baseline for ci (see CI)
-engram subject check       one case through one subject, nothing stored
+engram variant check       one case through one variant, nothing stored
 engram schema              JSON Schemas of the stored files
 ```

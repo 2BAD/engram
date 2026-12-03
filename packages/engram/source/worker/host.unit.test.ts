@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { caseSchema } from '~/case.ts'
 import type { EngramConfig } from '~/config.ts'
 import { type SimulatedUser, simulatedUser, stopToken } from '~/simulator.ts'
-import { fromFunction, type Subject, type TrialContext } from '~/subject.ts'
+import { fromFunction, type Variant, type TrialContext } from '~/variant.ts'
 import { task } from '~/task.ts'
 import type { Trial } from '~/trial.ts'
 import { createHost } from '~/worker/host.ts'
@@ -16,7 +16,7 @@ import type { Request, Response } from '~/worker/protocol.ts'
 
 let seenContext: TrialContext<unknown> | undefined
 
-const subjects = {
+const variants = {
   echo: fromFunction<unknown, unknown>(async (ctx) => {
     seenContext = ctx
     ctx.record({ id: 's1', kind: 'event', name: 'echo', startMs: 0, endMs: 1 })
@@ -45,7 +45,7 @@ const config: EngramConfig = {
       case: caseSchema,
       output: caseSchema.shape.expected,
       suites: ['suite.jsonl'],
-      subjects,
+      variants,
       checks: (checks) => [
         checks.expect('greeting'),
         { name: 'audit', group: 'risk', target: { spans: () => true }, run: () => [] }
@@ -70,12 +70,12 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true })
 })
 
-const trial = (subject: string, extra: Partial<Request> = {}) =>
+const trial = (variant: string, extra: Partial<Request> = {}) =>
   handle({
     id: 1,
     type: 'trial',
     task: 'greeting',
-    subject,
+    variant,
     input: 'hi',
     seed: 1,
     timeoutMs: 1000,
@@ -83,7 +83,7 @@ const trial = (subject: string, extra: Partial<Request> = {}) =>
   } as Request)
 
 describe('createHost', () => {
-  it('describes tasks with subject configs and check metadata', async () => {
+  it('describes tasks with variant configs and check metadata', async () => {
     await handle({ id: 1, type: 'describe' })
     expect(sent[0]).toMatchObject({
       type: 'described',
@@ -98,7 +98,7 @@ describe('createHost', () => {
         }
       ]
     })
-    expect(Object.keys((sent[0] as { tasks: { subjects: object }[] }).tasks[0]?.subjects ?? {})).toContain('echo')
+    expect(Object.keys((sent[0] as { tasks: { variants: object }[] }).tasks[0]?.variants ?? {})).toContain('echo')
   })
 
   it('loads suites relative to the config file', async () => {
@@ -137,7 +137,7 @@ describe('createHost', () => {
     ])
   })
 
-  it('gives the subject only input, fixtures and runtime helpers', async () => {
+  it('gives the variant only input, fixtures and runtime helpers', async () => {
     await trial('echo', { fixtures: { user: 'u1' } })
     expect(Object.keys(seenContext ?? {}).toSorted()).toEqual([
       'audit',
@@ -169,7 +169,7 @@ describe('createHost', () => {
     expect(sent[1]).toMatchObject({ type: 'result', stopReason: 'stopped' })
   })
 
-  it('returns subject errors as a crash result', async () => {
+  it('returns variant errors as a crash result', async () => {
     await trial('throws')
     expect(sent[0]).toEqual({
       id: 1,
@@ -193,12 +193,12 @@ describe('createHost', () => {
     expect(sent[0]).toMatchObject({ stopReason: 'crash', error: 'using a model needs models in engram.config.ts' })
   })
 
-  it('fails requests for unknown tasks and subjects', async () => {
+  it('fails requests for unknown tasks and variants', async () => {
     await handle({ id: 5, type: 'cases', task: 'missing' })
     await trial('missing')
     expect(sent).toEqual([
       { id: 5, type: 'failed', message: "unknown task 'missing'" },
-      { id: 1, type: 'failed', message: "task 'greeting' has no subject 'missing'" }
+      { id: 1, type: 'failed', message: "task 'greeting' has no variant 'missing'" }
     ])
   })
 
@@ -251,7 +251,7 @@ describe('createHost with an environment', () => {
         case: caseSchema,
         output: z.unknown(),
         suites: [],
-        subjects: { refund, crashes },
+        variants: { refund, crashes },
         setup: (fixtures, ctx) => {
           if (setupFails) {
             throw new Error('no database')
@@ -275,7 +275,7 @@ describe('createHost with an environment', () => {
         },
         checks: () => []
       }),
-      task({ name: 'plain', case: caseSchema, output: z.unknown(), suites: [], subjects: { refund }, checks: () => [] })
+      task({ name: 'plain', case: caseSchema, output: z.unknown(), suites: [], variants: { refund }, checks: () => [] })
     ]
   })
 
@@ -285,7 +285,7 @@ describe('createHost with an environment', () => {
       id: 1,
       type: 'trial',
       task: 'refunds',
-      subject: 'refund',
+      variant: 'refund',
       input: 'refund A-1',
       fixtures: { orders: { 'A-1': 'open' } },
       seed: 3,
@@ -299,7 +299,7 @@ describe('createHost with an environment', () => {
     disposed.length = 0
   })
 
-  it('passes env tools to the subject and stores initial and final snapshots', async () => {
+  it('passes env tools to the variant and stores initial and final snapshots', async () => {
     const responses = await runTrial(environmentConfig(), {})
     expect(responses.map((response) => response.type)).toEqual(['snapshot', 'audit', 'snapshot', 'result'])
     expect(responses[0]).toMatchObject({ name: 'initial', value: { 'A-1': 'open' } })
@@ -319,9 +319,9 @@ describe('createHost with an environment', () => {
     expect(responses.at(-1)).toMatchObject({ type: 'result', status: 'ok' })
   })
 
-  it('takes the final snapshot and disposes when the subject fails', async () => {
+  it('takes the final snapshot and disposes when the variant fails', async () => {
     const responses = await runTrial(environmentConfig(), {
-      subject: 'crashes',
+      variant: 'crashes',
       faults: [{ tool: 'refund', call: 1, throw: 'timeout' }]
     })
     expect(responses.filter((response) => response.type === 'snapshot').map((response) => response.name)).toEqual([
@@ -362,7 +362,7 @@ describe('createHost with an environment', () => {
 })
 
 describe('createHost with conversations', () => {
-  const chat: Subject<unknown, unknown> = {
+  const chat: Variant<unknown, unknown> = {
     start: async (ctx) => ({
       send: async (message) => {
         ctx.record({ id: `reply-${String(message)}`, kind: 'event', name: 'reply', startMs: 0, endMs: 1 })
@@ -390,7 +390,7 @@ describe('createHost with conversations', () => {
         case: caseSchema,
         output: z.string(),
         suites: [],
-        subjects: { chat },
+        variants: { chat },
         ...(user === undefined ? {} : { user }),
         checks: () => []
       })
@@ -402,7 +402,7 @@ describe('createHost with conversations', () => {
       id: 1,
       type: 'trial',
       task: 'chat',
-      subject: 'chat',
+      variant: 'chat',
       input: 'hi',
       scenario,
       seed: 1,
@@ -422,7 +422,7 @@ describe('createHost with conversations', () => {
     expect(responses.flatMap((response) => (response.type === 'span' ? [response.span.turn] : []))).toEqual([0, 1, 2])
   })
 
-  it('ends at max turns and when the subject is done', async () => {
+  it('ends at max turns and when the variant is done', async () => {
     expect((await converse(conversationConfig(), { script: ['a', 'b'], maxTurns: 2 })).result).toMatchObject({
       stopReason: 'max_turns',
       turns: [{ user: 'hi' }, { user: 'a' }]

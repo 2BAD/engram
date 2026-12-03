@@ -33,14 +33,14 @@ export const reportLints = (report: Report, context: LintContext): Lint[] => {
     .flatMap((record) => record.scores)
     .filter((score) => score.source.kind === 'judge' && score.source.model !== undefined)
   const judgeModels = new Map(judgeScores.map((score) => [score.name, score.source.model as string]))
-  const subjectFamilies = new Set(
-    Object.values(meta.subjects).flatMap((config) => config.models.map((model) => family(model.id)))
+  const variantFamilies = new Set(
+    Object.values(meta.variants).flatMap((config) => config.models.map((model) => family(model.id)))
   )
   for (const [check, model] of judgeModels) {
-    if (subjectFamilies.has(family(model))) {
+    if (variantFamilies.has(family(model))) {
       lints.push({
         code: 'same-family-judge',
-        message: `judge ${check} uses ${model}, the same model family as a subject: judges tend to prefer their own family`
+        message: `judge ${check} uses ${model}, the same model family as a variant: judges tend to prefer their own family`
       })
     }
     if (model.includes('latest')) {
@@ -68,10 +68,10 @@ export const reportLints = (report: Report, context: LintContext): Lint[] => {
     }
   }
   const simulator = meta.simulator?.model
-  if (simulator !== undefined && subjectFamilies.has(family(simulator))) {
+  if (simulator !== undefined && variantFamilies.has(family(simulator))) {
     lints.push({
       code: 'same-family-simulator',
-      message: `the simulated user uses ${simulator}, the same model family as a subject: results can be inflated when the agent talks to its own family`
+      message: `the simulated user uses ${simulator}, the same model family as a variant: results can be inflated when the agent talks to its own family`
     })
   }
   const outcomes = report.variants.flatMap((variant) => variant.outcomes)

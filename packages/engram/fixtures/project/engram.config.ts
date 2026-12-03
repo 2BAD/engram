@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { caseSchema, fromFunction, task } from '../../source/index.ts'
 
 const greet = fromFunction<{ name: string }, { greeting: string }>(async (ctx) => {
-  console.log('subject output on stdout')
+  console.log('variant output on stdout')
   ctx.record({ id: 'step-1', kind: 'event', name: 'greet', startMs: 0, endMs: 1 })
   return { greeting: `Hello, ${ctx.input.name}` }
 })
@@ -55,7 +55,7 @@ export default {
       case: caseSchema,
       output: caseSchema.shape.expected,
       suites: ['suites/basic.jsonl'],
-      subjects: { greet, shouts, evidence, exits, hangs, outage, recovers },
+      variants: { greet, shouts, evidence, exits, hangs, outage, recovers },
       checks: ({ expect }) => [expect('greeting')]
     })
   ]

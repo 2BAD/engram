@@ -17,9 +17,9 @@ export const systemConfigSchema = z.object({
 
 export type SystemConfig = z.infer<typeof systemConfigSchema>
 
-export type SubjectDescription = Partial<Pick<SystemConfig, 'runtime' | 'components' | 'limits' | 'extra'>>
+export type VariantDescription = Partial<Pick<SystemConfig, 'runtime' | 'components' | 'limits' | 'extra'>>
 
-export const describedConfig = (description: SubjectDescription): SystemConfig => ({
+export const describedConfig = (description: VariantDescription): SystemConfig => ({
   ...(description.runtime === undefined ? {} : { runtime: description.runtime }),
   models: [],
   prompts: {},

@@ -1,4 +1,4 @@
-import { contentHash, type Subject, type SubjectDescription } from '@2bad/engram'
+import { contentHash, type Variant, type VariantDescription } from '@2bad/engram'
 import { generateText, jsonSchema, type ToolSet, tool } from 'ai'
 import type { McpServer } from '~/client.ts'
 import type { Recording } from '~/recording.ts'
@@ -18,9 +18,9 @@ const defaultSystem = 'You help users by calling one of the available tools. Cal
 
 export const approximateTokens = (value: unknown): number => Math.ceil((JSON.stringify(value) ?? '').length / 4)
 
-export const toolSelectionSubject = (options: ToolSelectionOptions): Subject<{ request: string }, ToolSelection> => {
+export const toolSelectionVariant = (options: ToolSelectionOptions): Variant<{ request: string }, ToolSelection> => {
   const system = options.system ?? defaultSystem
-  const describe = (): SubjectDescription => ({
+  const describe = (): VariantDescription => ({
     runtime: { name: 'engram-mcp tool selection' },
     components:
       options.descriptions === undefined

@@ -2,12 +2,12 @@
 
 ```ts
 import { caseSchema, task } from '@2bad/engram'
-import { type SkillMode, skillSubject } from '@2bad/engram-skills'
+import { type SkillMode, skillVariant } from '@2bad/engram-skills'
 import { z } from 'zod'
 
 const skillsDir = new URL('./skills', import.meta.url).pathname
-const subject = (mode: SkillMode) =>
-  skillSubject({ skillsDir, target: 'changelog', mode, model: 'claude-haiku-5-5', maxTurns: 8 })
+const variant = (mode: SkillMode) =>
+  skillVariant({ skillsDir, target: 'changelog', mode, model: 'claude-haiku-5-5', maxTurns: 8 })
 
 type Diff = { changed: Record<string, { before: string; after: string }> }
 
@@ -19,7 +19,7 @@ export const uplift = task({
   }),
   output: z.object({ text: z.string(), loadedSkills: z.array(z.string()), decision: z.string() }),
   suites: ['suites/uplift.jsonl'],
-  subjects: { off: subject('off'), on: subject('on'), forced: subject('forced') },
+  variants: { off: variant('off'), on: variant('on'), forced: variant('forced') },
   checks: () => [
     {
       name: 'unreleased-entry',

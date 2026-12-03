@@ -67,7 +67,7 @@ export const openOtlpEndpoint = async (): Promise<OtlpEndpoint> => {
     },
     collect: () => {
       if (collector.errors.length > 0) {
-        throw new Error(`the subject sent OTLP that engram cannot read: ${collector.errors.join('; ')}`)
+        throw new Error(`the variant sent OTLP that engram cannot read: ${collector.errors.join('; ')}`)
       }
       return {
         spans: collector.batches.flatMap((batch) => batch.spans),

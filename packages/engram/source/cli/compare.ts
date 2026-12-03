@@ -11,7 +11,7 @@ const pickVariant = (run: LoadedRun, requested: string | undefined, role: string
       `run ${run.meta.id} only has cases that failed in run ${run.meta.failedIn}: engram show lists them case by case`
     )
   }
-  const variants = Object.keys(run.meta.subjects)
+  const variants = Object.keys(run.meta.variants)
   if (requested !== undefined) {
     if (!variants.includes(requested)) {
       throw new Error(`run ${run.meta.id} has no variant '${requested}': ${variants.join(', ')}`)
@@ -35,7 +35,7 @@ export const resolveComparison = async (
   const [baselineVariant, candidateVariant] = values.variants?.split(',').map((entry) => entry.trim()) ?? []
   const baseline = await loadRun(join(dir, await resolveRun(dir, first)), values['score-set'])
   if (second === undefined) {
-    const variants = Object.keys(baseline.meta.subjects)
+    const variants = Object.keys(baseline.meta.variants)
     const before = baselineVariant ?? variants[0]
     const after = candidateVariant ?? variants[1]
     if (before === undefined || after === undefined) {

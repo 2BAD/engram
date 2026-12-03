@@ -14,7 +14,7 @@ const meta = (k: number, extra: Partial<RunMeta> = {}): RunMeta => ({
   versions: { engram: '0', node: 'v26' },
   suites: [],
   cases: ['a', 'b', 'c'].map((id) => ({ id, inputHash: id, labelHash: id, tags: [] })),
-  subjects: {
+  variants: {
     base: {
       runtime: { name: 'agent' },
       models: [{ id: 'anthropic:claude-haiku-5-5' }],
@@ -117,7 +117,7 @@ describe('reportLints', () => {
     expect(lint(imported, trials, records)).toEqual([])
   })
 
-  it('flags a simulated user from the subject family', () => {
+  it('flags a simulated user from the variant family', () => {
     const records = [record('a', 0, true, 'openai:gpt-5'), record('b', 0, false, 'openai:gpt-5')]
     const sameFamily = meta(3, { simulator: { model: 'anthropic:claude-sonnet-5-5', prompt: 'p' } })
     expect(lint(sameFamily, [], records)).toEqual(['same-family-simulator'])

@@ -39,7 +39,7 @@ const meta = (id: string): RunMeta => ({
   versions: { engram: '0.0.0', node: 'v26.0.0' },
   suites: [{ name: 'basic', hash: 'h' }],
   cases: [{ id: 'a', inputHash: 'i', labelHash: 'l', tags: [] }],
-  subjects: { greet: { runtime: { name: 'x' }, models: [], prompts: {}, tools: [], components: [], limits: {} } }
+  variants: { greet: { runtime: { name: 'x' }, models: [], prompts: {}, tools: [], components: [], limits: {} } }
 })
 
 const trial = (id: string): Trial => ({

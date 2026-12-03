@@ -33,7 +33,7 @@ export const options = {
   runs: { type: 'string', default: 'runs' },
   json: { type: 'boolean', default: false },
   task: { type: 'string' },
-  subject: { type: 'string', multiple: true },
+  variant: { type: 'string', multiple: true },
   k: { type: 'string', short: 'k', default: '3' },
   seed: { type: 'string', default: '0' },
   timeout: { type: 'string', default: '120000' },

@@ -32,7 +32,7 @@ const meta: RunMeta = {
     { id: 'b', inputHash: 'hb', labelHash: 'l', tags: [] },
     { id: 'a', inputHash: 'ha', labelHash: 'l', tags: [] }
   ],
-  subjects: { base: config }
+  variants: { base: config }
 }
 
 const record = (caseId: string, repeat: number, pass: boolean): ScoreRecord => ({

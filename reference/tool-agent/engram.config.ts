@@ -6,7 +6,7 @@ import {
   type Environment,
   fromFunction,
   simulatedUser,
-  type Subject,
+  type Variant,
   task,
   type TrialContext
 } from '@2bad/engram'
@@ -48,7 +48,7 @@ const agent = fromFunction<z.infer<typeof refundCase>['input'], z.infer<typeof r
   return { text: result.text }
 })
 
-const chatAgent: Subject<string, string> = {
+const chatAgent: Variant<string, string> = {
   start: async (ctx) => {
     const messages: ModelMessage[] = []
     return {
@@ -149,7 +149,7 @@ export default {
       case: refundCase,
       output: replySchema,
       suites: ['suites/refunds.jsonl'],
-      subjects: { baseline: agent },
+      variants: { baseline: agent },
       setup: orders,
       checks: (checks) => [
         { ...checks.snapshotMatches('final'), group: 'outcome' },
@@ -162,7 +162,7 @@ export default {
       case: conversationCase,
       output: z.string(),
       suites: ['suites/conversations.jsonl', 'suites/promoted.jsonl'],
-      subjects: { baseline: chatAgent },
+      variants: { baseline: chatAgent },
       user: simulatedUser({ model: userModel }),
       setup: orders,
       checks: (checks) => [
@@ -176,7 +176,7 @@ export default {
       case: productionCase,
       output: z.string(),
       suites: [production.suite],
-      subjects: { production: production.subject },
+      variants: { production: production.variant },
       checks: (checks) => [
         { ...asksBeforeActing(checks), required: true },
         checks.policy({ order: ['get_order', 'refund_order'] }, { name: 'looks-up-before-refunding', group: 'process' })

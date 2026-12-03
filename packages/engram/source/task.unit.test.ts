@@ -10,7 +10,7 @@ describe('task', () => {
       case: caseSchema,
       output: z.string(),
       suites: ['suites/echo.jsonl'],
-      subjects: {},
+      variants: {},
       checks: ({ expect: expected, judge }) => [
         expected(),
         judge({ name: 'polite', model: 'mock:judge', rubric: 'Reply is polite.' })

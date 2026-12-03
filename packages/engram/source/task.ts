@@ -6,7 +6,7 @@ import { classifier, ensemble, judge } from '~/evaluators.ts'
 import type { Environment } from '~/environment.ts'
 import type { SimulatedUser } from '~/simulator.ts'
 import type { Score } from '~/score.ts'
-import type { Subject, TrialContext } from '~/subject.ts'
+import type { Variant, TrialContext } from '~/variant.ts'
 import type { SuiteSource } from '~/suite.ts'
 import { called, calledWith, callOrder, notCalled, policy, recovery } from '~/tools.ts'
 import type { Span, Trial, Usage } from '~/trial.ts'
@@ -36,7 +36,7 @@ export type Task<C extends Case, Output> = {
   case: z.ZodType<C>
   output: z.ZodType<Output>
   suites: (string | SuiteSource)[]
-  subjects: Record<string, Subject<C['input'], Output>>
+  variants: Record<string, Variant<C['input'], Output>>
   user?: SimulatedUser
   setup?: (fixtures: C['fixtures'], ctx: TrialContext<C['input']>) => Promise<Environment> | Environment
   checks: Check<C, Output>[]

@@ -26,7 +26,7 @@ const meta: RunMeta = {
   versions: { engram: '0.0.0', node: 'v26' },
   suites: [],
   cases: ['a', 'b', 'c'].map((id) => ({ id, inputHash: id, labelHash: id, tags: id === 'a' ? ['critical'] : [] })),
-  subjects: {
+  variants: {
     base: config,
     next: { ...config, models: [{ id: 'a:large' }], prompts: { system: 'x'.repeat(100) } }
   },
@@ -192,10 +192,10 @@ describe('buildReport', () => {
     }
   })
 
-  it('reports simulated user errors, turns and simulator cost apart from the subject', () => {
+  it('reports simulated user errors, turns and simulator cost apart from the variant', () => {
     const turns = (count: number) => Array.from({ length: count }, (_, index) => ({ index, user: 'u', reply: 'r' }))
     const conversation = buildReport({
-      meta: { ...meta, subjects: { base: meta.subjects['base'] as SystemConfig } },
+      meta: { ...meta, variants: { base: meta.variants['base'] as SystemConfig } },
       trials: [
         trial('a', 'base', 0, { turns: turns(3), simulatorCostUsd: 0.02 }),
         trial('b', 'base', 0, { turns: turns(5), simulatorCostUsd: 0.04 }),
@@ -206,7 +206,7 @@ describe('buildReport', () => {
     expect(conversation?.sim).toEqual({ rate: 1 / 3, cases: ['c'], invalid: true })
     expect(conversation?.infra.cases).toEqual([])
     expect(conversation?.distributions.turns).toMatchObject({ max: 5 })
-    expect(conversation?.cost).toMatchObject({ subjectUsd: 0.03, simulatorUsd: 0.06 })
+    expect(conversation?.cost).toMatchObject({ variantUsd: 0.03, simulatorUsd: 0.06 })
     expect(conversation?.cost.perPassUsd).toBeCloseTo(0.03 + 0.06 + 0.004)
     expect(base?.distributions.turns).toBeUndefined()
     expect(renderReport({ ...report, variants: [conversation as VariantReport] })).toContain(
@@ -235,7 +235,7 @@ describe('buildReport', () => {
       scores
     })
     const cost = buildReport({
-      meta: { ...meta, subjects: { base: meta.subjects['base'] as SystemConfig } },
+      meta: { ...meta, variants: { base: meta.variants['base'] as SystemConfig } },
       trials: [trial('a', 'base', 0), trial('b', 'base', 0)],
       records: [scored('a', [judged(true, 0.1), voted]), scored('b', [judged(false, 0.02)])]
     }).variants[0]?.cost
@@ -262,7 +262,7 @@ describe('buildReport', () => {
     const imported = buildReport({
       meta: {
         ...meta,
-        subjects: { base: meta.subjects['base'] as SystemConfig },
+        variants: { base: meta.variants['base'] as SystemConfig },
         suites: [{ name: 'production', hash: 'h', skipped: { 'incomplete traces': 2 } }]
       },
       trials: [withAudit, trial('b', 'base', 0)],

@@ -1,12 +1,12 @@
 import { caseSchema, type Score, task, type TypedTrial } from '@2bad/engram'
-import { type SkillMode, type SkillReply, skillSubject } from '@2bad/engram-skills'
+import { type SkillMode, type SkillReply, skillVariant } from '@2bad/engram-skills'
 import { z } from 'zod'
 
 const skillsDir = new URL('./skills', import.meta.url).pathname
 const model = 'claude-haiku-5-5'
 
-const subject = (mode: SkillMode, stopAtFirstDecision: boolean) =>
-  skillSubject({
+const variant = (mode: SkillMode, stopAtFirstDecision: boolean) =>
+  skillVariant({
     skillsDir,
     target: 'changelog',
     mode,
@@ -114,7 +114,7 @@ export default {
       case: triggerCase,
       output: reply,
       suites: ['suites/trigger.jsonl'],
-      subjects: { on: subject('on', true) },
+      variants: { on: variant('on', true) },
       checks: () => [
         {
           name: 'triggered',
@@ -138,7 +138,7 @@ export default {
       case: upliftCase,
       output: reply,
       suites: ['suites/uplift.jsonl'],
-      subjects: { off: subject('off', false), on: subject('on', false), forced: subject('forced', false) },
+      variants: { off: variant('off', false), on: variant('on', false), forced: variant('forced', false) },
       checks: () => upliftChecks
     })
   ]

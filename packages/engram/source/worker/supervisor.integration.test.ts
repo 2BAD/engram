@@ -35,8 +35,8 @@ afterEach(() => {
   }
 })
 
-const trial = (subject: string) =>
-  ({ type: 'trial', task: 'greeting', subject, input: { name: 'Ada' }, seed: 1, timeoutMs: 5000 }) as const
+const trial = (variant: string) =>
+  ({ type: 'trial', task: 'greeting', variant, input: { name: 'Ada' }, seed: 1, timeoutMs: 5000 }) as const
 
 describe('startWorker', () => {
   it('loads a TypeScript config and describes its tasks', async () => {
@@ -46,7 +46,7 @@ describe('startWorker', () => {
     expect(response).toMatchObject({ type: 'described', tasks: [{ name: 'greeting' }] })
   })
 
-  it('runs a trial and keeps subject stdout out of the channel', async () => {
+  it('runs a trial and keeps variant stdout out of the channel', async () => {
     const worker = start()
     await worker.ready
     const spans: Span[] = []
@@ -59,7 +59,7 @@ describe('startWorker', () => {
     })
     expect(response).toMatchObject({ type: 'result', output: { greeting: 'Hello, Ada' }, stopReason: 'done' })
     expect(spans.map((span) => span.name)).toEqual(['greet'])
-    expect(worker.logs().stdout).toContain('subject output on stdout')
+    expect(worker.logs().stdout).toContain('variant output on stdout')
   })
 
   it('reports a worker that exits during a trial as a crash', async () => {

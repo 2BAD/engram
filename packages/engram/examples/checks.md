@@ -1,16 +1,16 @@
 # Checks
 
 ```ts
-import { caseSchema, type Subject, task } from '@2bad/engram'
+import { caseSchema, type Variant, task } from '@2bad/engram'
 import { z } from 'zod'
 
-export const support = (agent: Subject<string, string>) =>
+export const support = (agent: Variant<string, string>) =>
   task({
     name: 'support',
     case: caseSchema.extend({ input: z.string() }),
     output: z.string(),
     suites: ['suites/support.jsonl'],
-    subjects: { baseline: agent },
+    variants: { baseline: agent },
     checks: ({ called, judge, notCalled, policy }) => [
       called('lookup_order', { group: 'process' }),
       notCalled('delete_customer', { name: 'no-deletion', group: 'risk' }),
@@ -21,7 +21,7 @@ export const support = (agent: Subject<string, string>) =>
 ```
 
 `checks` gets the check constructors, typed for the task's case and output. It returns the task's checks.
-A check scores a stored trial. `engram score` runs the current checks again without running the subjects.
+A check scores a stored trial. `engram score` runs the current checks again without running the variants.
 
 The examples below are `checks` functions. `Checks` types one outside a task.
 
@@ -79,13 +79,13 @@ const checks = ({ called, calledWith, callOrder, notCalled, policy }: Checks<Cas
 ```
 
 A list means every tool for `called`, in any order. `callOrder` needs them in sequence.
-Tool checks read audit records when the trial has them and the subject's own trace otherwise.
+Tool checks read audit records when the trial has them and the variant's own trace otherwise.
 The report names the checks that read only the trace.
 
 ## Expectations from the case
 
 ```ts
-import { caseSchema, type Subject, task } from '@2bad/engram'
+import { caseSchema, type Variant, task } from '@2bad/engram'
 import { z } from 'zod'
 
 const refundCase = caseSchema.extend({
@@ -93,13 +93,13 @@ const refundCase = caseSchema.extend({
   expected: z.object({ refunded: z.boolean(), limit: z.number() }).partial().optional()
 })
 
-export const refunds = (agent: Subject<string, string>) =>
+export const refunds = (agent: Variant<string, string>) =>
   task({
     name: 'refunds',
     case: refundCase,
     output: z.string(),
     suites: ['suites/refunds.jsonl'],
-    subjects: { baseline: agent },
+    variants: { baseline: agent },
     checks: ({ called, calledWith, notCalled }) => [
       called((testCase) => (testCase.expected?.refunded === true ? 'refund_order' : undefined), {
         name: 'refunds-when-asked'
@@ -125,16 +125,16 @@ Change `version` when you change a function.
 ## `judge`
 
 ```ts
-import { caseSchema, type Subject, task } from '@2bad/engram'
+import { caseSchema, type Variant, task } from '@2bad/engram'
 import { z } from 'zod'
 
-export const answers = (agent: Subject<{ question: string }, { answer: string }>) =>
+export const answers = (agent: Variant<{ question: string }, { answer: string }>) =>
   task({
     name: 'answers',
     case: caseSchema.extend({ input: z.object({ question: z.string() }), rubric: z.string().optional() }),
     output: z.object({ answer: z.string() }),
     suites: ['suites/answers.jsonl'],
-    subjects: { baseline: agent },
+    variants: { baseline: agent },
     checks: ({ judge }) => [
       judge({
         name: 'grounded',

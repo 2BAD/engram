@@ -21,7 +21,7 @@ Node.js 26 or later. ESM only.
 // engram.config.ts
 import { anthropic } from '@ai-sdk/anthropic'
 import { caseSchema, task } from '@2bad/engram'
-import { toolSelectionSubject } from '@2bad/engram-mcp'
+import { toolSelectionVariant } from '@2bad/engram-mcp'
 import { experimental_createProviderRegistry } from 'ai'
 import { z } from 'zod'
 
@@ -36,9 +36,9 @@ export default {
       case: caseSchema.extend({ input: z.object({ request: z.string() }) }),
       output: z.object({ tool: z.string(), args: z.record(z.string(), z.unknown()) }),
       suites: ['suites/selection.jsonl'],
-      subjects: {
-        current: toolSelectionSubject({ server, model }),
-        terse: toolSelectionSubject({ server, model, descriptions: { refund_order: 'Refund.' } })
+      variants: {
+        current: toolSelectionVariant({ server, model }),
+        terse: toolSelectionVariant({ server, model, descriptions: { refund_order: 'Refund.' } })
       },
       checks: ({ expect }) => [expect('tool')]
     })
@@ -62,7 +62,7 @@ export default {
 ## API
 
 ```ts
-toolSelectionSubject(options: { server: McpServer; model: string; system?: string; descriptions?: Record<string, string>; recording?: Recording }): Subject
+toolSelectionVariant(options: { server: McpServer; model: string; system?: string; descriptions?: Record<string, string>; recording?: Recording }): Variant
 mcpTools(ctx: TrialContext, options: { server: McpServer; recording?: Recording; descriptions?: Record<string, string> }): Promise<McpTools>
 connect(server: McpServer): Promise<McpClient>
 readAuditFile(file: string): Promise<AuditRecord[]>

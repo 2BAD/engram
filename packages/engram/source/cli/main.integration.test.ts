@@ -46,12 +46,12 @@ describe('engram cli', () => {
   it('validates the config and its suites', async () => {
     expect(await engram(['validate'])).toBe(0)
     expect(out[0]).toBe(
-      'greeting: basic (2 cases); subjects greet, shouts, evidence, exits, hangs, outage, recovers; checks greeting'
+      'greeting: basic (2 cases); variants greet, shouts, evidence, exits, hangs, outage, recovers; checks greeting'
     )
   })
 
   it('runs and scores in one command, rescores, shows and lists a run', async () => {
-    expect(await engram(['run', '--subject', 'greet', '-k', '2', '--label', 'first'])).toBe(0)
+    expect(await engram(['run', '--variant', 'greet', '-k', '2', '--label', 'first'])).toBe(0)
     expect(out[0]).toMatch(
       /^run #1 \d{8}-\d{9}-[0-9a-f]{4}: 4 trials\n\nrun \S+ {2}task greeting {2}label first {2}k=2\nscore set /
     )
@@ -73,7 +73,7 @@ describe('engram cli', () => {
   })
 
   it('prints JSON when asked', async () => {
-    expect(await engram(['run', '--subject', 'greet', '--case', 'greet'], true)).toBe(0)
+    expect(await engram(['run', '--variant', 'greet', '--case', 'greet'], true)).toBe(0)
     const ran = JSON.parse(out[0] ?? '')
     expect(ran).toMatchObject({ shortId: 1, trials: 3, variants: [{ variant: 'greet', trials: 3 }] })
     expect(ran.lints.map((lint: { code: string }) => lint.code)).toEqual(['saturated-suite'])
@@ -82,23 +82,23 @@ describe('engram cli', () => {
     expect(JSON.parse(out[1] ?? '')).toMatchObject({ scoreSetId: ran.scoreSetId, variants: [{ trials: 3 }] })
   })
 
-  it('checks one subject on one case without storing a run', async () => {
-    expect(await engram(['subject', 'check', '--subject', 'greet', '--case', 'shout'])).toBe(0)
+  it('checks one variant on one case without storing a run', async () => {
+    expect(await engram(['variant', 'check', '--variant', 'greet', '--case', 'shout'])).toBe(0)
     expect(out[0]).toBe('greet on case shout: ok (done), 1 spans\noutput: {"greeting":"Hello, Bob"}')
-    expect(await engram(['subject', 'check', '--subject', 'exits'], true)).toBe(1)
+    expect(await engram(['variant', 'check', '--variant', 'exits'], true)).toBe(1)
     expect(JSON.parse(err[0] ?? '')).toEqual({ error: 'worker exited (code 3, signal none)' })
-    expect(await engram(['subject', 'check'])).toBe(1)
+    expect(await engram(['variant', 'check'])).toBe(1)
     expect(err.at(-1)).toBe(
-      'engram: choose one subject with --subject: greet, shouts, evidence, exits, hangs, outage, recovers'
+      'engram: choose one variant with --variant: greet, shouts, evidence, exits, hangs, outage, recovers'
     )
-    expect(await engram(['subject'])).toBe(1)
+    expect(await engram(['variant'])).toBe(1)
     expect(await engram(['list'])).toBe(0)
     expect(out.at(-1)).toBe('no runs yet')
   })
 
   it('labels trials by hand and calibrates a check against the labels', async () => {
     const labels = join(runs, 'labels')
-    expect(await engram(['run', '--subject', 'greet', '-k', '3'])).toBe(0)
+    expect(await engram(['run', '--variant', 'greet', '-k', '3'])).toBe(0)
     const answers = ['x', 'p', 's', 'pass', 'f', 'p', 'q']
     const labelling = { ...io(), ask: async () => answers.shift() ?? 'q' }
     expect(await main(['label', '--check', 'greeting', '--labels-dir', labels, '--runs', runs], labelling)).toBe(0)
@@ -125,7 +125,7 @@ describe('engram cli', () => {
   })
 
   it('compares variants and runs case by case', async () => {
-    expect(await engram(['run', '--subject', 'greet', '--subject', 'shouts', '-k', '2'])).toBe(0)
+    expect(await engram(['run', '--variant', 'greet', '--variant', 'shouts', '-k', '2'])).toBe(0)
     expect(await engram(['score', '1'])).toBe(0)
     expect(await engram(['compare', '1'])).toBe(0)
     const text = out.at(-1) ?? ''
@@ -134,7 +134,7 @@ describe('engram cli', () => {
     expect(text).toContain('fixed (1): shout')
     expect(text).toContain('no difference detected at the 5% level')
 
-    expect(await engram(['run', '--subject', 'shouts'])).toBe(0)
+    expect(await engram(['run', '--variant', 'shouts'])).toBe(0)
     expect(await engram(['score', '2'])).toBe(0)
     expect(await engram(['compare', '1', '2', '--variants', 'greet,shouts'], true)).toBe(0)
     expect(JSON.parse(out.at(-1) ?? '{}')).toMatchObject({
@@ -148,7 +148,7 @@ describe('engram cli', () => {
   })
 
   it('compares two score sets of one run', async () => {
-    expect(await engram(['run', '-k', '1', '--subject', 'greet'])).toBe(0)
+    expect(await engram(['run', '-k', '1', '--variant', 'greet'])).toBe(0)
     expect(await engram(['score', '1'])).toBe(0)
     expect(await engram(['score', '1', '--config', 'rescore.config.ts'], true)).toBe(0)
     const relaxed = JSON.parse(out.at(-1) ?? '{}').scoreSetId as string
@@ -158,7 +158,7 @@ describe('engram cli', () => {
   })
 
   it('fails ci on a must-pass case and writes JUnit and markdown', async () => {
-    expect(await engram(['run', '-k', '1', '--subject', 'greet'])).toBe(0)
+    expect(await engram(['run', '-k', '1', '--variant', 'greet'])).toBe(0)
     expect(await engram(['score', '1'])).toBe(0)
     const junitFile = join(runs, 'ci.xml')
     const markdownFile = join(runs, 'ci.md')
@@ -180,7 +180,7 @@ describe('engram cli', () => {
 
   it('saves a baseline and checks later runs against it in ci', async () => {
     const baselines = join(runs, 'baselines')
-    expect(await engram(['run', '-k', '1', '--subject', 'greet', '--subject', 'shouts'])).toBe(0)
+    expect(await engram(['run', '-k', '1', '--variant', 'greet', '--variant', 'shouts'])).toBe(0)
     expect(await engram(['baseline', 'save', '1', '--baselines', baselines])).toBe(0)
     expect(out.at(-1)).toMatch(
       /^greet: new in the baseline\n\nshouts: new in the baseline\n\nsaved \S+\/baselines\/greeting\.json$/
@@ -190,7 +190,7 @@ describe('engram cli', () => {
     expect(saved.variants.greet.outcomes).toEqual({ greet: { passes: 1, trials: 1 }, shout: { passes: 0, trials: 1 } })
 
     expect(await engram(['ci', '1', '--baselines', baselines], true)).toBe(0)
-    expect(await engram(['run', '-k', '1', '--subject', 'shouts'])).toBe(0)
+    expect(await engram(['run', '-k', '1', '--variant', 'shouts'])).toBe(0)
     expect(await engram(['score', '2'])).toBe(0)
     expect(await engram(['ci', '2', '--baselines', baselines, '--max-cost-increase', '0.5'], true)).toBe(0)
     const results = JSON.parse(out.at(-1) ?? '{}').results as { rule: string; pass: boolean }[]
@@ -200,7 +200,7 @@ describe('engram cli', () => {
       ['cost per passing trial shouts', true]
     ])
 
-    expect(await engram(['run', '-k', '1', '--subject', 'evidence'])).toBe(0)
+    expect(await engram(['run', '-k', '1', '--variant', 'evidence'])).toBe(0)
     expect(await engram(['score', '3'])).toBe(0)
     expect(await engram(['ci', '3', '--baselines', baselines])).toBe(1)
     expect(err.at(-1)).toBe('engram: ci failed: baseline evidence')
@@ -213,9 +213,9 @@ describe('engram cli', () => {
   it('reruns the cases that failed in the latest scored run and reports them case by case', async () => {
     expect(await engram(['run', '--failed'])).toBe(1)
     expect(err.at(-1)).toBe("engram: task 'greeting' has no scored run to take failed cases from")
-    expect(await engram(['run', '--subject', 'greet', '-k', '2'])).toBe(0)
+    expect(await engram(['run', '--variant', 'greet', '-k', '2'])).toBe(0)
     expect(await engram(['score', '1'])).toBe(0)
-    expect(await engram(['run', '--subject', 'greet', '--failed', '-k', '2'])).toBe(0)
+    expect(await engram(['run', '--variant', 'greet', '--failed', '-k', '2'])).toBe(0)
     expect(out.at(-1)).toMatch(/: 2 trials\n/)
     expect(await engram(['score', '2'])).toBe(0)
     expect(out.at(-1)).toContain('only cases that failed in run')
@@ -247,7 +247,7 @@ describe('engram cli', () => {
       ])
     ).toBe(0)
     expect(out.at(-1)).toBe('imported 1 cases, skipped 0 with existing ids')
-    expect(await engram(['run', '-k', '1', '--subject', 'greet'])).toBe(0)
+    expect(await engram(['run', '-k', '1', '--variant', 'greet'])).toBe(0)
     expect(await engram(['score', '1'])).toBe(0)
     expect(await engram(['cases', 'promote', '1', '--to', suite])).toBe(0)
     expect(out.at(-1)).toContain('promoted 1 failing cases')
@@ -281,7 +281,7 @@ describe('engram cli', () => {
   })
 
   it('exports a scored run as OTLP JSON lines or to an OTLP endpoint', async () => {
-    expect(await engram(['run', '-k', '1', '--subject', 'greet'])).toBe(0)
+    expect(await engram(['run', '-k', '1', '--variant', 'greet'])).toBe(0)
     expect(await engram(['score'])).toBe(0)
     expect(await engram(['export'])).toBe(0)
     const requests = (out.at(-1) ?? '').split('\n').map((line) => parseOtlpJson(JSON.parse(line)))

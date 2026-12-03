@@ -108,7 +108,7 @@ export type RunOptions = {
   root: string
   runsDir: string
   task: string
-  subjects?: string[]
+  variants?: string[]
   k?: number
   seed?: number
   timeoutMs?: number
@@ -122,7 +122,7 @@ export type RunOptions = {
 
 type Planned = {
   testCase: SuiteCase<Case>
-  subject: string
+  variant: string
   repeat: number
   id: string
   attempt: number
@@ -181,7 +181,7 @@ const executeTrial = async (
     schemaVersion: 2 as const,
     id: planned.id,
     runId: meta.id,
-    variant: planned.subject,
+    variant: planned.variant,
     caseId: planned.testCase.id,
     inputHash: planned.testCase.inputHash,
     repeat: planned.repeat,
@@ -195,7 +195,7 @@ const executeTrial = async (
       {
         type: 'trial',
         task: meta.task,
-        subject: planned.subject,
+        variant: planned.variant,
         input: planned.testCase.input,
         ...(planned.testCase.fixtures === undefined ? {} : { fixtures: planned.testCase.fixtures }),
         ...(planned.testCase.faults === undefined ? {} : { faults: planned.testCase.faults }),
@@ -290,10 +290,10 @@ const prepare = async (
   if (cases.length === 0) {
     throw new Error(`no cases selected for task '${options.task}'`)
   }
-  const subjects = options.subjects ?? Object.keys(task.subjects)
-  const unknown = subjects.filter((subject) => task.subjects[subject] === undefined)
+  const variants = options.variants ?? Object.keys(task.variants)
+  const unknown = variants.filter((variant) => task.variants[variant] === undefined)
   if (unknown.length > 0) {
-    throw new Error(`task '${options.task}' has no subject ${unknown.map((name) => `'${name}'`).join(', ')}`)
+    throw new Error(`task '${options.task}' has no variant ${unknown.map((name) => `'${name}'`).join(', ')}`)
   }
   const git = await gitState(options.root)
   const meta: RunMeta = {
@@ -317,8 +317,8 @@ const prepare = async (
       ...(labelSource === undefined ? {} : { labelSource }),
       ...(origin === undefined ? {} : { origin })
     })),
-    subjects: Object.fromEntries(
-      subjects.map((subject) => [subject, task.subjects[subject] as RunMeta['subjects'][string]])
+    variants: Object.fromEntries(
+      variants.map((variant) => [variant, task.variants[variant] as RunMeta['variants'][string]])
     ),
     ...(task.simulator === undefined ? {} : { simulator: task.simulator })
   }
@@ -330,10 +330,10 @@ const prepare = async (
 export const executeRun = async (options: RunOptions): Promise<{ meta: RunMeta; trials: number }> => {
   const { meta, cases, stored } = await prepare(options)
   const runDir = join(options.runsDir, meta.id)
-  const subjects = Object.keys(meta.subjects)
+  const variants = Object.keys(meta.variants)
   const plan = cases.flatMap((testCase) =>
     Array.from({ length: meta.k }, (_, repeat) =>
-      subjects.map((subject) => ({ testCase, subject, repeat, id: `${testCase.id}/${subject}/${repeat}` }))
+      variants.map((variant) => ({ testCase, variant, repeat, id: `${testCase.id}/${variant}/${repeat}` }))
     ).flat()
   )
   const queue: Planned[] = plan.flatMap((planned) => {
@@ -365,7 +365,7 @@ export const executeRun = async (options: RunOptions): Promise<{ meta: RunMeta; 
   const { stoppedReason: _, skipped: __, ...base } = meta
   const trials = await readTrials(runDir)
   const observed = Object.fromEntries(
-    Object.entries(meta.subjects).map(([variant, described]) => [
+    Object.entries(meta.variants).map(([variant, described]) => [
       variant,
       {
         ...described,
@@ -373,7 +373,7 @@ export const executeRun = async (options: RunOptions): Promise<{ meta: RunMeta; 
       }
     ])
   )
-  return { meta: await completeRun(runDir, { ...base, ...stopped, subjects: observed }), trials: ran }
+  return { meta: await completeRun(runDir, { ...base, ...stopped, variants: observed }), trials: ran }
 }
 
 export type ScoreResult = {

@@ -1,4 +1,4 @@
-import { contentHash, type Subject, type SuiteSource } from '@2bad/engram'
+import { contentHash, type Variant, type SuiteSource } from '@2bad/engram'
 import { readOtlpFiles } from '~/otlp.ts'
 import { type Recorded, type RecordedTrial, type RecordedTurn, recordTraces } from '~/recorded.ts'
 
@@ -37,14 +37,14 @@ const select = (trials: RecordedTrial[], sample?: number, limit?: number): Recor
 const recordedTurns = (fixtures: Record<string, unknown> | undefined): RecordedTurn[] => {
   const trace = fixtures?.['trace'] as { turns?: RecordedTurn[] } | undefined
   if (trace?.turns === undefined) {
-    throw new Error('the trace replay subject only runs cases from fromTraces')
+    throw new Error('the trace replay variant only runs cases from fromTraces')
   }
   return trace.turns
 }
 
 export const fromTraces = <Input = string, Output = string>(
   options: FromTracesOptions<Input, Output>
-): { suite: SuiteSource; subject: Subject<Input, Output> } => {
+): { suite: SuiteSource; variant: Variant<Input, Output> } => {
   if (options.sample !== undefined && (options.sample <= 0 || options.sample > 1)) {
     throw new Error('sample is a fraction between 0 and 1')
   }
@@ -90,7 +90,7 @@ export const fromTraces = <Input = string, Output = string>(
         }
       }
     },
-    subject: {
+    variant: {
       describe: () => load().description,
       start: async (ctx) => {
         const turns = recordedTurns(ctx.fixtures)

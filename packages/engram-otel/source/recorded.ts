@@ -5,14 +5,14 @@ import {
   type OtlpEvent,
   type OtlpSpan,
   type Span,
-  type SubjectDescription
+  type VariantDescription
 } from '@2bad/engram'
 
 export type RecordedTurn = { user: string; reply: string; spans: Span[]; error?: string }
 
 export type RecordedTrial = { id: string; key: string; turns: RecordedTurn[] }
 
-export type Recorded = { trials: RecordedTrial[]; skipped: Record<string, number>; description: SubjectDescription }
+export type Recorded = { trials: RecordedTrial[]; skipped: Record<string, number>; description: VariantDescription }
 
 type Message = { role?: string; parts?: { type?: string; content?: unknown }[] }
 
@@ -54,7 +54,7 @@ const toTurn = (batch: OtlpBatch): RecordedTurn | undefined => {
   }
 }
 
-const description = (batch: OtlpBatch): SubjectDescription => {
+const description = (batch: OtlpBatch): VariantDescription => {
   const resource = batch.spans[0]?.resource ?? {}
   const version = resource['service.version']
   return {

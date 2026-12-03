@@ -52,7 +52,7 @@ export const runSide = (run: StoredRun, variant: string): Side => {
     seed: run.meta.seed,
     inputHashes: new Map(run.meta.cases.map((testCase) => [testCase.id, testCase.inputHash])),
     outcomes: caseOutcomes(run.records.filter((record) => record.variant === variant)),
-    config: run.meta.subjects[variant] as SystemConfig,
+    config: run.meta.variants[variant] as SystemConfig,
     ...(run.meta.simulator === undefined ? {} : { simulator: run.meta.simulator }),
     ...(run.scoreSet === undefined
       ? {}

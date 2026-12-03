@@ -53,7 +53,7 @@ describe('trialSchema', () => {
 })
 
 describe('systemConfigSchema', () => {
-  it('accepts a described subject', () => {
+  it('accepts a described variant', () => {
     const config = systemConfigSchema.parse({
       runtime: { name: 'claude-agent-sdk', version: '1.0.0' },
       models: [{ role: 'agent', id: 'model-a', params: { temperature: 0 } }],

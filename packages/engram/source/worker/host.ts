@@ -11,7 +11,7 @@ import { costOf } from '~/pricing.ts'
 import { orderChecks, scoreTrial, trialVerdict } from '~/scoring.ts'
 import { loadSuite, type Suite } from '~/suite.ts'
 import { type Environment, trialClock, wrapTools } from '~/environment.ts'
-import type { TrialContext } from '~/subject.ts'
+import type { TrialContext } from '~/variant.ts'
 import type { ScoreContext } from '~/task.ts'
 import type { SimulatedUser } from '~/simulator.ts'
 import type { Span, Trial } from '~/trial.ts'
@@ -42,8 +42,8 @@ const labelMismatches = (task: AnyTask, suites: Suite<Case>[]): string[] => {
 const describeTask = (task: AnyTask): TaskInfo => ({
   name: task.name,
   suites: task.suites.map((suite) => (typeof suite === 'string' ? suite : suite.name)),
-  subjects: Object.fromEntries(
-    Object.entries(task.subjects).map(([name, subject]) => [name, describedConfig(subject.describe?.() ?? {})])
+  variants: Object.fromEntries(
+    Object.entries(task.variants).map(([name, variant]) => [name, describedConfig(variant.describe?.() ?? {})])
   ),
   checks: orderChecks(task.checks).map((check) => ({
     name: check.name,
@@ -128,9 +128,9 @@ const runTrial = async (
   const compact = createCompactor()
   const record = (span: Span): void =>
     emit({ type: 'span', span: compact(turn === undefined || span.turn !== undefined ? span : { ...span, turn }) })
-  const subject = task.subjects[request.subject]
-  if (subject === undefined) {
-    throw new Error(`task '${task.name}' has no subject '${request.subject}'`)
+  const variant = task.variants[request.variant]
+  if (variant === undefined) {
+    throw new Error(`task '${task.name}' has no variant '${request.variant}'`)
   }
   if (task.setup === undefined && (request.faults?.length ?? 0) > 0) {
     throw new Error(`task '${task.name}' has cases with faults but no setup to inject them into`)
@@ -198,7 +198,7 @@ const runTrial = async (
   }
 
   const scenario = request.scenario
-  const runSubject = async (): Promise<TrialResult> => {
+  const runVariant = async (): Promise<TrialResult> => {
     const timer = setTimeout(() => controller.abort(new Error('trial timed out')), request.timeoutMs)
     const turns: Trial['turns'] = []
     const partial = (status: Exclude<TrialResult['status'], 'ok'>, error: string): TrialResult => ({
@@ -207,7 +207,7 @@ const runTrial = async (
       turns
     })
     try {
-      const session = await subject.start(ctx)
+      const session = await variant.start(ctx)
       try {
         let message: unknown = request.input
         while (true) {
@@ -268,7 +268,7 @@ const runTrial = async (
     }
   }
 
-  const result = await runSubject()
+  const result = await runVariant()
   if (environment === undefined) {
     return result
   }

@@ -11,14 +11,14 @@ export type CheckInfo = { name: string; version: string; group?: string; require
 export type TaskInfo = {
   name: string
   suites: string[]
-  subjects: Record<string, SystemConfig>
+  variants: Record<string, SystemConfig>
   simulator?: SimulatorConfig
   checks: CheckInfo[]
 }
 
 export type TrialRequest = {
   task: string
-  subject: string
+  variant: string
   input: unknown
   fixtures?: Record<string, unknown>
   faults?: FaultRule[]
