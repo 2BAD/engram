@@ -65,6 +65,8 @@ export type VariantReport = {
 
 export type MustPassFailure = { caseId: string; variant: string; passes: number; trials: number }
 
+export type RerunCase = { caseId: string; variant: string; before?: CaseOutcome; after?: CaseOutcome }
+
 export type Report = {
   run: string
   task: string
@@ -76,6 +78,7 @@ export type Report = {
   suitesSkipped?: string[]
   skipped?: number
   mustPass?: { tags: string[]; failures: MustPassFailure[] }
+  failedIn?: { run: string; cases: RerunCase[] }
   variants: VariantReport[]
 }
 
@@ -317,15 +320,45 @@ export type ReportInput = {
   scoreSetId?: string
   scoreSet?: ScoreSetMeta
   mustPassTags?: string[]
+  earlierRecords?: ScoreRecord[]
 }
 
-export const buildReport = ({ meta, trials, records, scoreSetId, scoreSet, mustPassTags }: ReportInput): Report => {
+const rerunCases = (caseIds: string[], reports: VariantReport[], earlier: ScoreRecord[]): RerunCase[] =>
+  reports.flatMap((report) => {
+    const before = new Map(
+      caseOutcomes(earlier.filter((record) => record.variant === report.variant)).map((outcome) => [
+        outcome.caseId,
+        outcome
+      ])
+    )
+    const after = new Map(report.outcomes.map((outcome) => [outcome.caseId, outcome]))
+    return caseIds.map((caseId) => {
+      const was = before.get(caseId)
+      const now = after.get(caseId)
+      return {
+        caseId,
+        variant: report.variant,
+        ...(was === undefined ? {} : { before: was }),
+        ...(now === undefined ? {} : { after: now })
+      }
+    })
+  })
+
+export const buildReport = ({
+  meta,
+  trials,
+  records,
+  scoreSetId,
+  scoreSet,
+  mustPassTags,
+  earlierRecords
+}: ReportInput): Report => {
   const suitesSkipped = meta.suites.flatMap((suite) =>
     Object.entries(suite.skipped ?? {}).map(([reason, count]) => `${suite.name}: ${count} ${reason}`)
   )
   const variants = Object.entries(meta.subjects)
   const baseline = variants[0]?.[1] as SystemConfig
-  const reports = variants.map(([variant, config]) =>
+  const built = variants.map(([variant, config]) =>
     variantReport(
       variant,
       config,
@@ -336,6 +369,8 @@ export const buildReport = ({ meta, trials, records, scoreSetId, scoreSet, mustP
       meta.seed
     )
   )
+  const reports =
+    meta.failedIn === undefined ? built : built.map(({ headline: _, reliability: __, ...report }) => report)
   const tagged =
     mustPassTags === undefined || mustPassTags.length === 0
       ? undefined
@@ -367,6 +402,18 @@ export const buildReport = ({ meta, trials, records, scoreSetId, scoreSet, mustP
     ...(scoreSet?.unscored === undefined ? {} : { unscored: scoreSet.unscored }),
     ...(suitesSkipped.length === 0 ? {} : { suitesSkipped }),
     ...(mustPassTags === undefined || mustPassTags.length === 0 ? {} : { mustPass: { tags: mustPassTags, failures } }),
+    ...(meta.failedIn === undefined
+      ? {}
+      : {
+          failedIn: {
+            run: meta.failedIn,
+            cases: rerunCases(
+              meta.cases.map((testCase) => testCase.id),
+              reports,
+              earlierRecords ?? []
+            )
+          }
+        }),
     variants: reports
   }
 }

@@ -30,8 +30,26 @@ npx engram run --task tickets --subject baseline --subject candidate -k 5 --tag 
 `-k` repeats each case. Use 3 or more for agents.
 `--case`, `--tag` and `--limit` select cases. `--label` names the run in reports.
 `--max-cost` stops starting trials once subject cost reaches the amount in USD.
-`--resume <run>` continues an interrupted run without repeating finished trials.
+`--resume <run>` completes a run. It runs missing trials and reruns trials with infrastructure or simulated user errors.
+A trial with an infrastructure or simulated user error runs again, up to three attempts. `retries` in the report counts these reruns.
 `--concurrency` sets the number of worker processes. `concurrency` in the config limits calls per model.
+
+## Failed cases
+
+```sh
+npx engram run --failed -k 3
+npx engram score
+```
+
+```text
+baseline
+  shout: was 0/3, now 2/3
+```
+
+`--failed` runs only the cases that failed in the task's latest scored run.
+The report lists each case with its earlier and new result. It shows no pass rate.
+Cases picked because they failed pass more often on a rerun by chance.
+`compare`, `ci` and `baseline save` refuse such a run. Run every case before you decide.
 
 ## `score` and `show`
 
@@ -91,6 +109,7 @@ lints
 engram init <template>     extraction, mcp-selection, mcp-agent, skill-trigger or skill-uplift
 engram export              a run as OpenTelemetry traces
 engram list                stored runs with their short ids
+engram baseline save       the latest scored run as the baseline for ci (see CI)
 engram subject check       one case through one subject, nothing stored
 engram schema              JSON Schemas of the stored files
 ```

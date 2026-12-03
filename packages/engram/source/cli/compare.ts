@@ -1,11 +1,16 @@
 import { join } from 'node:path'
 import { type Io, loadRun, type LoadedRun, runsDir, type Values } from '~/cli/context.ts'
-import { type Comparison, compareScoreSets, compareSides, type Side } from '~/compare.ts'
+import { type Comparison, compareScoreSets, compareSides, runSide } from '~/compare.ts'
 import { compareLints, type Lint } from '~/lints.ts'
 import { renderComparison, renderScoreSetComparison } from '~/render.ts'
 import { resolveRun } from '~/store.ts'
 
 const pickVariant = (run: LoadedRun, requested: string | undefined, role: string): string => {
+  if (run.meta.failedIn !== undefined) {
+    throw new Error(
+      `run ${run.meta.id} only has cases that failed in run ${run.meta.failedIn}: engram show lists them case by case`
+    )
+  }
   const variants = Object.keys(run.meta.subjects)
   if (requested !== undefined) {
     if (!variants.includes(requested)) {
@@ -20,8 +25,6 @@ const pickVariant = (run: LoadedRun, requested: string | undefined, role: string
   }
   return variants[0] as string
 }
-
-const side = (run: LoadedRun, variant: string): Side => ({ ...run, variant })
 
 export const resolveComparison = async (
   io: Io,
@@ -39,15 +42,15 @@ export const resolveComparison = async (
       throw new Error(`run ${baseline.meta.id} has one variant: name a second run to compare with`)
     }
     const comparison = compareSides(
-      side(baseline, pickVariant(baseline, before, 'baseline')),
-      side(baseline, pickVariant(baseline, after, 'candidate'))
+      runSide(baseline, pickVariant(baseline, before, 'baseline')),
+      runSide(baseline, pickVariant(baseline, after, 'candidate'))
     )
     return { comparison, lints: compareLints(comparison) }
   }
   const candidate = await loadRun(join(dir, await resolveRun(dir, second)), values['score-set'])
   const comparison = compareSides(
-    side(baseline, pickVariant(baseline, baselineVariant, 'baseline')),
-    side(candidate, pickVariant(candidate, candidateVariant ?? baselineVariant, 'candidate'))
+    runSide(baseline, pickVariant(baseline, baselineVariant, 'baseline')),
+    runSide(candidate, pickVariant(candidate, candidateVariant ?? baselineVariant, 'candidate'))
   )
   return { comparison, lints: compareLints(comparison) }
 }

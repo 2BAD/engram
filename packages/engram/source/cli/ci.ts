@@ -1,8 +1,9 @@
 import { writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
+import { baselineSide, readBaseline } from '~/baseline.ts'
 import { evaluateRules, junit, markdown } from '~/ci.ts'
-import { resolveComparison } from '~/cli/compare.ts'
-import { type Io, labelsDir, loadReport, positiveNumber, runsDir, type Values } from '~/cli/context.ts'
+import { type Io, baselinesDir, labelsDir, loadReport, positiveNumber, runsDir, type Values } from '~/cli/context.ts'
+import { type Comparison, compareSides, runSide } from '~/compare.ts'
 import { readCalibrations } from '~/labels.ts'
 import { resolveRun } from '~/store.ts'
 
@@ -12,15 +13,26 @@ const fraction = (name: string, value: string | undefined): number | undefined =
 export const ci = async (io: Io, values: Values, [ref = '@']: string[]): Promise<void> => {
   const dir = runsDir(io, values)
   const runId = await resolveRun(dir, ref)
-  const { report } = await loadReport(io, join(dir, runId), values)
-  const comparison =
-    values.baseline === undefined
+  const { report, run } = await loadReport(io, join(dir, runId), values)
+  if (run.meta.failedIn !== undefined) {
+    throw new Error(`run ${runId} only has cases that failed in run ${run.meta.failedIn}: ci needs a run of every case`)
+  }
+  const baseline = await readBaseline(baselinesDir(io, values), report.task)
+  const comparisons =
+    baseline === undefined
       ? undefined
-      : (await resolveComparison(io, values, [values.baseline, runId])).comparison
-  const margin = fraction('margin', values.margin) ?? (comparison === undefined ? undefined : 0.05)
+      : Object.fromEntries(
+          Object.keys(run.meta.subjects).map((variant): [string, Comparison | undefined] => [
+            variant,
+            baseline.variants[variant] === undefined
+              ? undefined
+              : compareSides(baselineSide(baseline, variant), runSide(run, variant))
+          ])
+        )
+  const margin = fraction('margin', values.margin)
   const maxCostIncrease = fraction('max-cost-increase', values['max-cost-increase'])
   const minimumKappa = fraction('min-kappa', values['min-kappa'])
-  const results = evaluateRules(report, comparison, {
+  const results = evaluateRules(report, comparisons, {
     maxInfraRate: fraction('max-infra', values['max-infra']) ?? 0.05,
     ...(margin === undefined ? {} : { margin }),
     ...(maxCostIncrease === undefined ? {} : { maxCostIncrease }),

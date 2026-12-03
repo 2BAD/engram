@@ -4,7 +4,15 @@ import { jsonSchemas } from '~/schemas.ts'
 describe('jsonSchemas', () => {
   it('describes every stored record type', () => {
     const schemas = jsonSchemas()
-    expect(Object.keys(schemas)).toEqual(['case', 'trial', 'score', 'scoreRecord', 'runMeta', 'systemConfig'])
+    expect(Object.keys(schemas)).toEqual([
+      'case',
+      'trial',
+      'score',
+      'scoreRecord',
+      'runMeta',
+      'systemConfig',
+      'baseline'
+    ])
     expect(schemas['trial']).toMatchObject({
       type: 'object',
       required: expect.arrayContaining(['schemaVersion', 'trace', 'audit'])

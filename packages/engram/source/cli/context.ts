@@ -1,4 +1,4 @@
-import { isAbsolute, resolve } from 'node:path'
+import { dirname, isAbsolute, join, resolve } from 'node:path'
 import type { parseArgs } from 'node:util'
 import { buildReport, type Report } from '~/report.ts'
 import { readCalibrations } from '~/labels.ts'
@@ -46,7 +46,7 @@ export const options = {
   'score-set': { type: 'string' },
   'must-pass': { type: 'string', multiple: true },
   variants: { type: 'string' },
-  baseline: { type: 'string' },
+  baselines: { type: 'string', default: 'baselines' },
   margin: { type: 'string' },
   'max-cost-increase': { type: 'string' },
   'max-infra': { type: 'string' },
@@ -150,14 +150,22 @@ export const loadRun = async (runDir: string, scoreSetId?: string): Promise<Load
 
 export const labelsDir = (io: Io, values: Values): string => resolve(io.cwd, values['labels-dir'])
 
+export const baselinesDir = (io: Io, values: Values): string => resolve(io.cwd, values.baselines)
+
 export const loadReport = async (
   io: Io,
   runDir: string,
   values: Values,
   scoreSetId?: string
-): Promise<{ report: Report; lints: Lint[] }> => {
+): Promise<{ report: Report; lints: Lint[]; run: LoadedRun }> => {
   const run = await loadRun(runDir, scoreSetId ?? values['score-set'])
-  const report = buildReport({ ...run, mustPassTags: mustPassTags(values) })
+  const earlierRecords =
+    run.meta.failedIn === undefined ? undefined : (await loadRun(join(dirname(runDir), run.meta.failedIn))).records
+  const report = buildReport({
+    ...run,
+    mustPassTags: mustPassTags(values),
+    ...(earlierRecords === undefined ? {} : { earlierRecords })
+  })
   const lints = reportLints(report, { ...run, calibration: await readCalibrations(labelsDir(io, values)) })
-  return { report, lints }
+  return { report, lints, run }
 }

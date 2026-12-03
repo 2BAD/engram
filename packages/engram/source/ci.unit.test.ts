@@ -18,7 +18,7 @@ const report = {
   ]
 } as unknown as Report
 
-const comparison = (low: number, before?: number, after?: number) =>
+const comparison = (low: number, before?: number, after?: number, checkChanges: string[] = []) =>
   ({
     baseline: { run: 'r1', variant: 'base', ...(before === undefined ? {} : { perPassUsd: before }) },
     candidate: { run: 'r2', variant: 'base', ...(after === undefined ? {} : { perPassUsd: after }) },
@@ -31,26 +31,30 @@ const comparison = (low: number, before?: number, after?: number) =>
       minimumDetectableEffect: 0.1
     },
     fixed: [],
-    broken: [],
+    broken: ['a'],
     excluded: [],
     configChanges: [],
-    checkChanges: []
+    checkChanges
   }) as unknown as Comparison
 
 describe('evaluateRules', () => {
   it('fails must-pass, infra, non-inferiority, cost and calibration rules', () => {
-    const results = evaluateRules(report, comparison(-0.08, 0.01, 0.02), {
-      maxInfraRate: 0.05,
-      margin: 0.05,
-      maxCostIncrease: 0.2,
-      minimumKappa: 0.6,
-      calibration: new Map([['tone', 0.4]])
-    })
+    const results = evaluateRules(
+      report,
+      { base: comparison(-0.08, 0.01, 0.02) },
+      {
+        maxInfraRate: 0.05,
+        margin: 0.05,
+        maxCostIncrease: 0.2,
+        minimumKappa: 0.6,
+        calibration: new Map([['tone', 0.4]])
+      }
+    )
     expect(results.map((result) => [result.rule, result.pass])).toEqual([
       ['must-pass critical', false],
       ['infra errors base', false],
-      ['non-inferiority', false],
-      ['cost per passing trial', false],
+      ['non-inferiority base', false],
+      ['cost per passing trial base', false],
       ['calibration tone', false]
     ])
   })
@@ -61,23 +65,54 @@ describe('evaluateRules', () => {
       mustPass: { tags: ['critical'], failures: [] },
       variants: [{ ...report.variants[0], infra: { rate: 0, cases: [], invalid: false } }]
     } as unknown as Report
-    const results = evaluateRules(passing, comparison(-0.03), {
-      maxInfraRate: 0.05,
-      margin: 0.05,
-      maxCostIncrease: 0.2,
-      minimumKappa: 0.6,
-      calibration: new Map()
-    })
+    const results = evaluateRules(
+      passing,
+      { base: comparison(-0.03) },
+      {
+        maxInfraRate: 0.05,
+        margin: 0.05,
+        maxCostIncrease: 0.2,
+        minimumKappa: 0.6,
+        calibration: new Map()
+      }
+    )
     expect(results.every((result) => result.pass)).toBe(true)
-    expect(results.find((result) => result.rule === 'cost per passing trial')?.detail).toBe(
+    expect(results.find((result) => result.rule === 'cost per passing trial base')?.detail).toBe(
       'not enough priced passing trials to compare'
     )
     const empty = { ...comparison(0), stats: undefined } as unknown as Comparison
     expect(
-      evaluateRules(passing, empty, { maxInfraRate: 0.05, margin: 0.05 }).find(
-        (result) => result.rule === 'non-inferiority'
+      evaluateRules(passing, { base: empty }, { maxInfraRate: 0.05, margin: 0.05 }).find(
+        (result) => result.rule === 'non-inferiority base'
       )?.pass
     ).toBe(false)
+  })
+
+  it('fails variants missing from the baseline and baselines scored with other checks', () => {
+    const missing = evaluateRules(report, { base: comparison(0), next: undefined }, { maxInfraRate: 1 })
+    expect(missing.filter((result) => result.rule.startsWith('baseline') || result.rule.startsWith('non-inf'))).toEqual(
+      [
+        {
+          rule: 'non-inferiority base',
+          pass: true,
+          detail: 'change -2.0%, lower bound 0.0% (margin -5.0%, 40 cases), broke a'
+        },
+        { rule: 'baseline next', pass: false, detail: 'the baseline has no such variant: save the baseline again' }
+      ]
+    )
+    const changed = evaluateRules(
+      report,
+      { base: comparison(0, undefined, undefined, ['x version 1 -> 2']) },
+      {
+        maxInfraRate: 1
+      }
+    )
+    expect(changed.map((result) => result.rule)).not.toContain('non-inferiority base')
+    expect(changed.find((result) => result.rule === 'baseline checks')).toEqual({
+      rule: 'baseline checks',
+      pass: false,
+      detail: 'the baseline was scored with other checks (x version 1 -> 2): save the baseline again'
+    })
   })
 })
 

@@ -144,6 +144,41 @@ describe('executeRun and scoreRun', () => {
     expect((await readTrials(runDir)).length).toBe(2)
   })
 
+  it('reruns trials that hit infrastructure errors, at most three attempts', async () => {
+    process.env['ENGRAM_FIXTURE_MARKERS'] = runsDir
+    const { meta, trials } = await executeRun({
+      pool: open(),
+      root,
+      runsDir,
+      task: 'greeting',
+      subjects: ['outage', 'recovers'],
+      selection: { cases: ['greet'] }
+    })
+    expect(trials).toBe(2)
+    const byVariant = Object.fromEntries(
+      (await readTrials(join(runsDir, meta.id))).map((trial) => [trial.variant, [trial.status, trial.retries]])
+    )
+    expect(byVariant).toEqual({ outage: ['infra_error', 2], recovers: ['ok', 1] })
+  })
+
+  it('resume reruns stored infrastructure errors and keeps the newest trial', async () => {
+    const { meta } = await executeRun({ pool: open(), root, runsDir, task: 'greeting', subjects: ['greet'] })
+    const runDir = join(runsDir, meta.id)
+    const [first, second] = await readTrials(runDir)
+    await rm(join(runDir, 'trials.jsonl.zst'))
+    await writeFile(
+      join(runDir, 'trials.jsonl'),
+      [{ ...first, status: 'infra_error', retries: 2 }, second].map((trial) => `${JSON.stringify(trial)}\n`).join('')
+    )
+    const resumed = await executeRun({ pool: open(), root, runsDir, task: 'greeting', resume: meta.id })
+    expect(resumed.trials).toBe(1)
+    const stored = await readTrials(runDir)
+    expect(stored.map((trial) => [trial.id, trial.status, trial.retries])).toEqual([
+      [first?.id, 'ok', 3],
+      [second?.id, 'ok', 0]
+    ])
+  })
+
   it('explains unknown tasks, subjects and empty selections', async () => {
     const shared = open()
     await expect(executeRun({ pool: shared, root, runsDir, task: 'missing' })).rejects.toThrow("unknown task 'missing'")

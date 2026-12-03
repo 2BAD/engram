@@ -45,7 +45,9 @@ describe('engram cli', () => {
 
   it('validates the config and its suites', async () => {
     expect(await engram(['validate'])).toBe(0)
-    expect(out[0]).toBe('greeting: basic (2 cases); subjects greet, shouts, evidence, exits, hangs; checks greeting')
+    expect(out[0]).toBe(
+      'greeting: basic (2 cases); subjects greet, shouts, evidence, exits, hangs, outage, recovers; checks greeting'
+    )
   })
 
   it('runs, scores, shows and lists a run', async () => {
@@ -82,7 +84,9 @@ describe('engram cli', () => {
     expect(await engram(['subject', 'check', '--subject', 'exits'], true)).toBe(1)
     expect(JSON.parse(err[0] ?? '')).toEqual({ error: 'worker exited (code 3, signal none)' })
     expect(await engram(['subject', 'check'])).toBe(1)
-    expect(err.at(-1)).toBe('engram: choose one subject with --subject: greet, shouts, evidence, exits, hangs')
+    expect(err.at(-1)).toBe(
+      'engram: choose one subject with --subject: greet, shouts, evidence, exits, hangs, outage, recovers'
+    )
     expect(await engram(['subject'])).toBe(1)
     expect(await engram(['list'])).toBe(0)
     expect(out.at(-1)).toBe('no runs yet')
@@ -161,19 +165,59 @@ describe('engram cli', () => {
     expect(out.at(-1)).toContain('| must-pass critical | FAIL | shout on greet passed 0/1 |')
     expect(await readFile(junitFile, 'utf8')).toContain('failures="1"')
     expect(await readFile(markdownFile, 'utf8')).toContain('### engram greeting run')
+    expect(await engram(['show', '--must-pass', 'critical'])).toBe(1)
+  })
+
+  it('saves a baseline and checks later runs against it in ci', async () => {
+    const baselines = join(runs, 'baselines')
+    expect(await engram(['run', '--subject', 'greet', '--subject', 'shouts'])).toBe(0)
+    expect(await engram(['baseline', 'save', '1', '--baselines', baselines])).toBe(1)
+    expect(err.at(-1)).toContain('is not scored: run engram score first')
+    expect(await engram(['score', '1'])).toBe(0)
+    expect(await engram(['baseline', 'save', '1', '--baselines', baselines])).toBe(0)
+    expect(out.at(-1)).toMatch(
+      /^greet: new in the baseline\n\nshouts: new in the baseline\n\nsaved \S+\/baselines\/greeting\.json$/
+    )
+    const saved = JSON.parse(await readFile(join(baselines, 'greeting.json'), 'utf8'))
+    expect(Object.keys(saved.variants)).toEqual(['greet', 'shouts'])
+    expect(saved.variants.greet.outcomes).toEqual({ greet: { passes: 1, trials: 1 }, shout: { passes: 0, trials: 1 } })
+
+    expect(await engram(['ci', '1', '--baselines', baselines], true)).toBe(0)
     expect(await engram(['run', '--subject', 'shouts'])).toBe(0)
     expect(await engram(['score', '2'])).toBe(0)
-    expect(
-      await engram(['ci', '2', '--must-pass', 'tag:critical', '--baseline', '1', '--max-cost-increase', '0.5'], true)
-    ).toBe(1)
+    expect(await engram(['ci', '2', '--baselines', baselines, '--max-cost-increase', '0.5'], true)).toBe(0)
     const results = JSON.parse(out.at(-1) ?? '{}').results as { rule: string; pass: boolean }[]
     expect(results.map((result) => [result.rule, result.pass])).toEqual([
-      ['must-pass critical', true],
       ['infra errors shouts', true],
-      ['non-inferiority', false],
-      ['cost per passing trial', true]
+      ['non-inferiority shouts', true],
+      ['cost per passing trial shouts', true]
     ])
-    expect(await engram(['show', '--must-pass', 'critical'])).toBe(1)
+
+    expect(await engram(['run', '--subject', 'evidence'])).toBe(0)
+    expect(await engram(['score', '3'])).toBe(0)
+    expect(await engram(['ci', '3', '--baselines', baselines])).toBe(1)
+    expect(err.at(-1)).toBe('engram: ci failed: baseline evidence')
+
+    expect(await engram(['baseline', 'save', '2', '--baselines', baselines])).toBe(0)
+    expect(out.at(-1)).toContain('shouts against the saved baseline')
+    expect(out.at(-1)).toContain('pass rate 50.0% -> 50.0%')
+  })
+
+  it('reruns the cases that failed in the latest scored run and reports them case by case', async () => {
+    expect(await engram(['run', '--failed'])).toBe(1)
+    expect(err.at(-1)).toBe("engram: task 'greeting' has no scored run to take failed cases from")
+    expect(await engram(['run', '--subject', 'greet', '-k', '2'])).toBe(0)
+    expect(await engram(['score', '1'])).toBe(0)
+    expect(await engram(['run', '--subject', 'greet', '--failed', '-k', '2'])).toBe(0)
+    expect(out.at(-1)).toMatch(/: 2 trials\n/)
+    expect(await engram(['score', '2'])).toBe(0)
+    expect(out.at(-1)).toContain('only cases that failed in run')
+    expect(out.at(-1)).toContain('  shout: was 0/2, now 0/2')
+    expect(out.at(-1)).not.toMatch(/pass rate \d/)
+    expect(await engram(['compare', '1', '2'])).toBe(1)
+    expect(err.at(-1)).toContain('only has cases that failed in run')
+    expect(await engram(['ci', '2'])).toBe(1)
+    expect(err.at(-1)).toContain('ci needs a run of every case')
   })
 
   it('imports rows and promotes failing trials into suites', async () => {

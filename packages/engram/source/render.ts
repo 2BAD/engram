@@ -22,7 +22,15 @@ const show = (value: unknown): string => {
 const renderVariant = (report: Report, variant: VariantReport): string[] => {
   const lines = [variant.variant]
   const { headline, reliability } = variant
-  if (headline === undefined) {
+  if (report.failedIn !== undefined) {
+    const outcome = (entry: { passes: number; trials: number } | undefined): string =>
+      entry === undefined ? 'not scored' : `${entry.passes}/${entry.trials}`
+    lines.push(
+      ...report.failedIn.cases
+        .filter((entry) => entry.variant === variant.variant)
+        .map((entry) => `  ${entry.caseId}: was ${outcome(entry.before)}, now ${outcome(entry.after)}`)
+    )
+  } else if (headline === undefined) {
     lines.push(`  pass rate ${percent(reliability?.passAt1)}  (too few scored cases for an interval)`)
   } else {
     const { interval } = headline
@@ -106,6 +114,11 @@ export const renderReport = (report: Report): string => {
   }
   if (report.stoppedReason === 'max_cost') {
     lines.push(`stopped at the cost limit with ${report.skipped ?? 0} trials not run: continue with --resume`)
+  }
+  if (report.failedIn !== undefined) {
+    lines.push(
+      `only cases that failed in run ${report.failedIn.run}: results per case, no pass rate, because cases picked for failing pass more often on a rerun by chance`
+    )
   }
   if (report.mustPass !== undefined) {
     const { failures, tags } = report.mustPass

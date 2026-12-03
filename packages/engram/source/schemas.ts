@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { baselineSchema } from '~/baseline.ts'
 import { caseSchema } from '~/case.ts'
 import { scoreSchema } from '~/score.ts'
 import { runMetaSchema, scoreRecordSchema } from '~/store.ts'
@@ -11,5 +12,6 @@ export const jsonSchemas = (): Record<string, unknown> => ({
   score: z.toJSONSchema(scoreSchema, { unrepresentable: 'any' }),
   scoreRecord: z.toJSONSchema(scoreRecordSchema, { unrepresentable: 'any' }),
   runMeta: z.toJSONSchema(runMetaSchema, { unrepresentable: 'any' }),
-  systemConfig: z.toJSONSchema(systemConfigSchema, { unrepresentable: 'any' })
+  systemConfig: z.toJSONSchema(systemConfigSchema, { unrepresentable: 'any' }),
+  baseline: z.toJSONSchema(baselineSchema, { unrepresentable: 'any' })
 })

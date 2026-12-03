@@ -7,6 +7,7 @@ import { renderLints, renderReport } from '~/render.ts'
 import type { Span } from '~/trial.ts'
 import { judge, label } from '~/cli/calibrate.ts'
 import { cases } from '~/cli/cases.ts'
+import { baseline } from '~/cli/baseline.ts'
 import { ci } from '~/cli/ci.ts'
 import { compare } from '~/cli/compare.ts'
 import { exportRun } from '~/cli/export.ts'
@@ -15,6 +16,7 @@ import {
   type Io,
   integer,
   loadReport,
+  loadRun,
   openPool,
   options,
   pickTask,
@@ -32,6 +34,7 @@ commands:
   show       print the report for a scored run
   compare    compare two runs, or two variants of one run, case by case
   ci         check a run against rules and exit with code 1 when one fails
+  baseline save [run]    save a scored run as baselines/<task>.json for ci
   cases import <file>    add JSON or JSONL rows to a suite
   cases promote <run>    add a run's failing trials to a suite as new cases
   list       list stored runs
@@ -60,7 +63,8 @@ run options:
   --limit <n>            run at most n cases
   --label <text>         label shown in reports
   --max-cost <usd>       stop starting trials once subject cost reaches this amount
-  --resume <run>         continue an interrupted run
+  --resume <run>         complete a run: run missing trials, rerun infrastructure errors
+  --failed               only cases that failed in the task's latest scored run
 
 score and show take a run reference: #N, N, @ (latest) or a run id (default @).
 score options:
@@ -76,12 +80,13 @@ compare options:
 
 ci options (ci <run>):
   --must-pass tag:<tag>  every case with this tag passes every repeat
-  --baseline <run>       compare with this run: non-inferiority within --margin (default 0.05)
+  --margin <f>           largest drop below baselines/<task>.json for each variant (default 0.05)
   --max-cost-increase <f>  maximum rise in cost per passing trial, for example 0.2
   --max-infra <f>        maximum share of infrastructure errors (default 0.05)
   --min-kappa <f>        minimum judge agreement with human labels for calibrated required checks
   --junit <file>         write JUnit XML
   --markdown <file>      write a markdown summary for pull request comments
+  --baselines <dir>      directory of baseline files (default baselines)
 
 export options (export <run>):
   --endpoint <url>       send to this OTLP/HTTP endpoint instead of printing JSON lines
@@ -104,11 +109,33 @@ label and calibration options:
 
 const shortId = async (dir: string, runId: string): Promise<number> => (await listRuns(dir)).indexOf(runId) + 1
 
+const failedCases = async (dir: string, task: string): Promise<{ run: string; cases: string[] }> => {
+  for (const runId of (await listRuns(dir)).toReversed()) {
+    const run = await loadRun(join(dir, runId))
+    if (run.meta.task !== task || run.scoreSetId === undefined) {
+      continue
+    }
+    const cases = [
+      ...new Set(
+        run.records
+          .filter((record) => record.verdict === 'fail' || record.verdict === 'error')
+          .map((record) => record.caseId)
+      )
+    ].toSorted()
+    if (cases.length === 0) {
+      throw new Error(`no case failed in run ${runId}, the latest scored run of task '${task}'`)
+    }
+    return { run: runId, cases }
+  }
+  throw new Error(`task '${task}' has no scored run to take failed cases from`)
+}
+
 const commands: Record<string, (io: Io, values: Values, positionals: string[]) => Promise<void>> = {
   label,
   judge,
   compare,
   ci,
+  baseline,
   export: exportRun,
   cases,
   init,
@@ -117,6 +144,11 @@ const commands: Record<string, (io: Io, values: Values, positionals: string[]) =
     try {
       const task = await pickTask(pool, values.task)
       const resume = values.resume === undefined ? undefined : await resolveRun(runsDir(io, values), values.resume)
+      const failed = values.failed ? await failedCases(runsDir(io, values), task) : undefined
+      const cases =
+        failed === undefined
+          ? values.case
+          : failed.cases.filter((caseId) => values.case === undefined || values.case.includes(caseId))
       const { meta, trials } = await executeRun({
         pool,
         root: io.cwd,
@@ -127,13 +159,14 @@ const commands: Record<string, (io: Io, values: Values, positionals: string[]) =
         seed: integer('seed', values.seed, 0),
         timeoutMs: integer('timeout', values.timeout, 1),
         selection: {
-          ...(values.case === undefined ? {} : { cases: values.case }),
+          ...(cases === undefined ? {} : { cases }),
           ...(values.tag === undefined ? {} : { tags: values.tag }),
           ...(values.limit === undefined ? {} : { limit: integer('limit', values.limit, 1) })
         },
         ...(values.label === undefined ? {} : { label: values.label }),
         ...(values['max-cost'] === undefined ? {} : { maxCostUsd: positiveNumber('max-cost', values['max-cost']) }),
-        ...(resume === undefined ? {} : { resume })
+        ...(resume === undefined ? {} : { resume }),
+        ...(failed === undefined ? {} : { failedIn: failed.run })
       })
       const id = await shortId(runsDir(io, values), meta.id)
       const skipped = meta.suites.flatMap((suite) =>

@@ -1,16 +1,24 @@
 import { type ConfigChange, caseOutcomes, diffConfigs } from '~/report.ts'
+import type { SimulatorConfig } from '~/simulator.ts'
 import { type CaseOutcome, type PairedComparison, pairedCompare, unpairedCompare } from '~/stats.ts'
 import type { RunMeta, ScoreRecord, ScoreSetMeta } from '~/store.ts'
 import type { SystemConfig } from '~/system-config.ts'
 import type { Trial } from '~/trial.ts'
 
 export type Side = {
-  meta: RunMeta
+  run: string
+  label?: string
   variant: string
-  trials: Trial[]
-  records: ScoreRecord[]
-  scoreSet?: ScoreSetMeta
+  seed: number
+  inputHashes: Map<string, string>
+  outcomes: CaseOutcome[]
+  config: SystemConfig
+  simulator?: SimulatorConfig
+  checks?: { name: string; version: string }[]
+  perPassUsd?: number
 }
+
+export type StoredRun = { meta: RunMeta; trials: Trial[]; records: ScoreRecord[]; scoreSet?: ScoreSetMeta }
 
 type Described = { run: string; variant: string; label?: string; simulator?: string; perPassUsd?: number }
 
@@ -25,9 +33,9 @@ export type Comparison = {
   checkChanges: string[]
 }
 
-const perPass = (side: Side): number | undefined => {
-  const trials = side.trials.filter((trial) => trial.variant === side.variant)
-  const records = side.records.filter((record) => record.variant === side.variant)
+export const perPassUsd = (run: StoredRun, variant: string): number | undefined => {
+  const trials = run.trials.filter((trial) => trial.variant === variant)
+  const records = run.records.filter((record) => record.variant === variant)
   const passes = records.filter((record) => record.verdict === 'pass').length
   const cost =
     trials.reduce((sum, trial) => sum + (trial.costUsd ?? 0) + (trial.simulatorCostUsd ?? 0), 0) +
@@ -35,23 +43,38 @@ const perPass = (side: Side): number | undefined => {
   return passes === 0 ? undefined : cost / passes
 }
 
-const describe = (side: Side) => {
-  const cost = perPass(side)
+export const runSide = (run: StoredRun, variant: string): Side => {
+  const cost = perPassUsd(run, variant)
   return {
-    run: side.meta.id,
-    variant: side.variant,
-    ...(side.meta.label === undefined ? {} : { label: side.meta.label }),
-    ...(side.meta.simulator === undefined ? {} : { simulator: side.meta.simulator.model }),
+    run: run.meta.id,
+    ...(run.meta.label === undefined ? {} : { label: run.meta.label }),
+    variant,
+    seed: run.meta.seed,
+    inputHashes: new Map(run.meta.cases.map((testCase) => [testCase.id, testCase.inputHash])),
+    outcomes: caseOutcomes(run.records.filter((record) => record.variant === variant)),
+    config: run.meta.subjects[variant] as SystemConfig,
+    ...(run.meta.simulator === undefined ? {} : { simulator: run.meta.simulator }),
+    ...(run.scoreSet === undefined
+      ? {}
+      : { checks: run.scoreSet.checks.map(({ name, version }) => ({ name, version })) }),
     ...(cost === undefined ? {} : { perPassUsd: cost })
   }
 }
 
-const checkChanges = (baseline?: ScoreSetMeta, candidate?: ScoreSetMeta): string[] => {
+const describe = (side: Side): Described => ({
+  run: side.run,
+  variant: side.variant,
+  ...(side.label === undefined ? {} : { label: side.label }),
+  ...(side.simulator === undefined ? {} : { simulator: side.simulator.model }),
+  ...(side.perPassUsd === undefined ? {} : { perPassUsd: side.perPassUsd })
+})
+
+const checkChanges = (baseline?: Side['checks'], candidate?: Side['checks']): string[] => {
   if (baseline === undefined || candidate === undefined) {
     return []
   }
-  const before = new Map(baseline.checks.map((check) => [check.name, check.version]))
-  const after = new Map(candidate.checks.map((check) => [check.name, check.version]))
+  const before = new Map(baseline.map((check) => [check.name, check.version]))
+  const after = new Map(candidate.map((check) => [check.name, check.version]))
   const names = [...new Set([...before.keys(), ...after.keys()])].toSorted()
   return names.flatMap((name) => {
     const from = before.get(name)
@@ -66,20 +89,10 @@ const checkChanges = (baseline?: ScoreSetMeta, candidate?: ScoreSetMeta): string
 }
 
 export const compareSides = (baseline: Side, candidate: Side): Comparison => {
-  const baseCases = new Map(baseline.meta.cases.map((testCase) => [testCase.id, testCase]))
-  const candidateCases = new Map(candidate.meta.cases.map((testCase) => [testCase.id, testCase]))
-  const baseOutcomes = new Map(
-    caseOutcomes(baseline.records.filter((record) => record.variant === baseline.variant)).map((outcome) => [
-      outcome.caseId,
-      outcome
-    ])
-  )
-  const candidateOutcomes = new Map(
-    caseOutcomes(candidate.records.filter((record) => record.variant === candidate.variant)).map((outcome) => [
-      outcome.caseId,
-      outcome
-    ])
-  )
+  const baseCases = baseline.inputHashes
+  const candidateCases = candidate.inputHashes
+  const baseOutcomes = new Map(baseline.outcomes.map((outcome) => [outcome.caseId, outcome]))
+  const candidateOutcomes = new Map(candidate.outcomes.map((outcome) => [outcome.caseId, outcome]))
   const excluded: Comparison['excluded'] = []
   const pairs: { baseline: CaseOutcome; candidate: CaseOutcome }[] = []
   for (const id of [...new Set([...baseCases.keys(), ...candidateCases.keys()])].toSorted()) {
@@ -89,7 +102,7 @@ export const compareSides = (baseline: Side, candidate: Side): Comparison => {
       excluded.push({ caseId: id, reason: before === undefined ? 'only in candidate' : 'only in baseline' })
       continue
     }
-    if (before.inputHash !== after.inputHash) {
+    if (before !== after) {
       excluded.push({ caseId: id, reason: 'input changed' })
       continue
     }
@@ -103,7 +116,7 @@ export const compareSides = (baseline: Side, candidate: Side): Comparison => {
   }
   const shared = [...baseCases.keys()].some((id) => candidateCases.has(id))
   const stats = shared
-    ? pairedCompare(pairs, baseline.meta.seed)
+    ? pairedCompare(pairs, baseline.seed)
     : unpairedCompare([...baseOutcomes.values()], [...candidateOutcomes.values()])
   const passedAll = (outcome: CaseOutcome) => outcome.passes === outcome.trials
   return {
@@ -118,13 +131,10 @@ export const compareSides = (baseline: Side, candidate: Side): Comparison => {
       .map((pair) => pair.baseline.caseId),
     excluded: shared ? excluded : [],
     configChanges: [
-      ...diffConfigs(
-        baseline.meta.subjects[baseline.variant] as SystemConfig,
-        candidate.meta.subjects[candidate.variant] as SystemConfig
-      ),
-      ...diffConfigs({ simulator: baseline.meta.simulator }, { simulator: candidate.meta.simulator })
+      ...diffConfigs(baseline.config, candidate.config),
+      ...diffConfigs({ simulator: baseline.simulator }, { simulator: candidate.simulator })
     ],
-    checkChanges: checkChanges(baseline.scoreSet, candidate.scoreSet)
+    checkChanges: checkChanges(baseline.checks, candidate.checks)
   }
 }
 

@@ -14,6 +14,7 @@ export const runMetaSchema = z.object({
   schemaVersion: z.literal(2, { error: 'stored by an older engram, rerun it' }),
   id: z.string(),
   task: z.string(),
+  failedIn: z.string().optional(),
   label: z.string().optional(),
   createdAt: z.string(),
   completedAt: z.string().optional(),
@@ -129,7 +130,8 @@ export const readTrials = async (runDir: string): Promise<Trial[]> => {
   if (await exists(join(runDir, trialsFile))) {
     parts.push(await readFile(join(runDir, trialsFile), 'utf8'))
   }
-  return parseLines(parts.join('\n'), trialSchema, join(runDir, trialsFile))
+  const trials = parseLines(parts.join('\n'), trialSchema, join(runDir, trialsFile))
+  return [...new Map(trials.map((trial) => [trial.id, trial])).values()]
 }
 
 const casesFile = 'cases.jsonl.zst'

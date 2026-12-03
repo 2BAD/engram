@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compareScoreSets, compareSides, type Side } from '~/compare.ts'
+import { compareScoreSets, compareSides, runSide, type StoredRun } from '~/compare.ts'
 import { compareLints } from '~/lints.ts'
 import { renderComparison } from '~/render.ts'
 import type { RunMeta, ScoreRecord } from '~/store.ts'
@@ -40,8 +40,13 @@ const record = (caseId: string, variant: string, pass: boolean): ScoreRecord => 
 const trial = (caseId: string, variant: string, costUsd: number): Trial =>
   ({ id: `${caseId}/${variant}/0`, caseId, variant, costUsd }) as Trial
 
+type Run = StoredRun & { variant: string }
+
+const compareRuns = (baseline: Run, candidate: Run) =>
+  compareSides(runSide(baseline, baseline.variant), runSide(candidate, candidate.variant))
+
 describe('compareSides', () => {
-  const baseline: Side = {
+  const baseline: Run = {
     meta: meta('r1', { base: config }, [
       ['a', 'a'],
       ['b', 'b'],
@@ -58,7 +63,7 @@ describe('compareSides', () => {
     ],
     scoreSet: { checks: [{ name: 'x', version: '1', required: true, needs: [] }], crossTables: [] }
   }
-  const candidate: Side = {
+  const candidate: Run = {
     meta: meta('r2', { next: { ...config, runtime: { name: 'agent', version: '2' }, limits: { maxSteps: 20 } } }, [
       ['a', 'a'],
       ['b', 'b'],
@@ -73,7 +78,7 @@ describe('compareSides', () => {
   }
 
   it('pairs cases and lists fixed, broken and excluded ones', () => {
-    const comparison = compareSides(baseline, candidate)
+    const comparison = compareRuns(baseline, candidate)
     expect(comparison.fixed).toEqual(['b'])
     expect(comparison.broken).toEqual(['a'])
     expect(comparison.excluded).toEqual([
@@ -85,22 +90,22 @@ describe('compareSides', () => {
   })
 
   it('lints runtime, limits, check and cost changes', () => {
-    const codes = compareLints(compareSides(baseline, candidate)).map((lint) => lint.code)
+    const codes = compareLints(compareRuns(baseline, candidate)).map((lint) => lint.code)
     expect(codes).toEqual(['runtime-changed', 'limits-changed', 'checks-changed', 'cost-per-pass-up'])
   })
 
   it('reports cases without scored trials on one side', () => {
-    const comparison = compareSides(baseline, { ...candidate, records: [] })
+    const comparison = compareRuns(baseline, { ...candidate, records: [] })
     expect(comparison.stats).toBeUndefined()
     expect(comparison.excluded.filter((entry) => entry.reason === 'no scored trials')).toHaveLength(3)
-    const unchanged = compareSides(baseline, { ...baseline })
+    const unchanged = compareRuns(baseline, { ...baseline })
     expect(compareLints(unchanged)).toEqual([])
-    const removed = compareSides(baseline, { ...baseline, scoreSet: { checks: [], crossTables: [] } })
+    const removed = compareRuns(baseline, { ...baseline, scoreSet: { checks: [], crossTables: [] } })
     expect(removed.checkChanges).toEqual(['x removed'])
   })
 
   it('compares runs that share no cases without pairing them', () => {
-    const window = (id: string, cases: string[], passes: number): Side => ({
+    const window = (id: string, cases: string[], passes: number): Run => ({
       meta: meta(
         id,
         { base: config },
@@ -110,7 +115,7 @@ describe('compareSides', () => {
       trials: cases.map((caseId) => trial(caseId, 'base', 0)),
       records: cases.map((caseId, index) => record(caseId, 'base', index < passes))
     })
-    const comparison = compareSides(window('w1', ['a', 'b', 'c', 'd'], 3), window('w2', ['e', 'f', 'g', 'h'], 1))
+    const comparison = compareRuns(window('w1', ['a', 'b', 'c', 'd'], 3), window('w2', ['e', 'f', 'g', 'h'], 1))
     expect(comparison.stats).toMatchObject({ paired: false, cases: 8, baseline: 0.75, candidate: 0.25 })
     expect(comparison.stats?.delta.method).toBe('newcombe')
     expect(comparison.excluded).toEqual([])
@@ -119,20 +124,20 @@ describe('compareSides', () => {
   })
 
   it('diffs the simulated user and lints a change', () => {
-    const withUser = (model: string): Side => ({
+    const withUser = (model: string): Run => ({
       ...baseline,
       meta: { ...baseline.meta, simulator: { model, prompt: 'p' } }
     })
-    const comparison = compareSides(withUser('openai:gpt-5-mini'), withUser('openai:gpt-5'))
+    const comparison = compareRuns(withUser('openai:gpt-5-mini'), withUser('openai:gpt-5'))
     expect(comparison.configChanges).toEqual([
       { path: 'simulator.model', baseline: 'openai:gpt-5-mini', candidate: 'openai:gpt-5' }
     ])
     expect(compareLints(comparison).map((lint) => lint.code)).toEqual(['simulator-changed'])
     expect(comparison.baseline.simulator).toBe('openai:gpt-5-mini')
-    const same = compareSides(withUser('openai:gpt-5'), withUser('openai:gpt-5'))
+    const same = compareRuns(withUser('openai:gpt-5'), withUser('openai:gpt-5'))
     expect(renderComparison(same, [])).toContain('simulated user openai:gpt-5 on both sides')
     expect(renderComparison(comparison, [])).toContain('config simulator.model: "openai:gpt-5-mini" -> "openai:gpt-5"')
-    expect(compareSides(baseline, withUser('openai:gpt-5')).configChanges.map((change) => change.path)).toEqual([
+    expect(compareRuns(baseline, withUser('openai:gpt-5')).configChanges.map((change) => change.path)).toEqual([
       'simulator.model',
       'simulator.prompt'
     ])

@@ -111,11 +111,23 @@ export type RunOptions = {
   selection?: Selection
   label?: string
   resume?: string
+  failedIn?: string
   maxCostUsd?: number
   onTrial?: (trial: Trial) => void
 }
 
-type Planned = { testCase: SuiteCase<Case>; subject: string; repeat: number; id: string }
+type Planned = {
+  testCase: SuiteCase<Case>
+  subject: string
+  repeat: number
+  id: string
+  attempt: number
+  earlierRetries: number
+}
+
+const maxAttempts = 3
+
+const rerunnable = (trial: Trial): boolean => trial.status === 'infra_error' || trial.status === 'sim_error'
 
 const inlineLimit = 64 * 1024
 
@@ -215,7 +227,7 @@ const executeTrial = async (
       trace: [...spans, ...errorSpan],
       usage: sumUsage(spans),
       latencyMs: Date.now() - started,
-      retries: response.retries,
+      retries: planned.earlierRetries + response.retries,
       ...(response.costUsd === undefined ? {} : { costUsd: response.costUsd }),
       ...(response.simulatorCostUsd === undefined ? {} : { simulatorCostUsd: response.simulatorCostUsd })
     }
@@ -243,14 +255,14 @@ const executeTrial = async (
       ],
       usage: sumUsage(spans),
       latencyMs: Date.now() - started,
-      retries: 0
+      retries: planned.earlierRetries
     }
   }
 }
 
 const prepare = async (
   options: RunOptions
-): Promise<{ meta: RunMeta; cases: SuiteCase<Case>[]; done: Set<string> }> => {
+): Promise<{ meta: RunMeta; cases: SuiteCase<Case>[]; stored: Map<string, Trial> }> => {
   const task = await describeTask(options.pool, options.task)
   const suites = await loadCases(options.pool, options.task)
   const all = suites.flatMap((suite) => suite.cases)
@@ -266,8 +278,8 @@ const prepare = async (
       }
       return testCase
     })
-    const done = new Set((await readTrials(runDir)).map((trial) => trial.id))
-    return { meta, cases, done }
+    const stored = new Map((await readTrials(runDir)).map((trial) => [trial.id, trial]))
+    return { meta, cases, stored }
   }
 
   const cases = selectCases(all, options.selection ?? {})
@@ -284,6 +296,7 @@ const prepare = async (
     schemaVersion: 2,
     id: newRunId(),
     task: options.task,
+    ...(options.failedIn === undefined ? {} : { failedIn: options.failedIn }),
     ...(options.label === undefined ? {} : { label: options.label }),
     createdAt: new Date().toISOString(),
     k: options.k ?? 1,
@@ -307,11 +320,11 @@ const prepare = async (
   }
   await writeMeta(join(options.runsDir, meta.id), meta)
   await writeRunCases(join(options.runsDir, meta.id), cases)
-  return { meta, cases, done: new Set() }
+  return { meta, cases, stored: new Map() }
 }
 
 export const executeRun = async (options: RunOptions): Promise<{ meta: RunMeta; trials: number }> => {
-  const { meta, cases, done } = await prepare(options)
+  const { meta, cases, stored } = await prepare(options)
   const runDir = join(options.runsDir, meta.id)
   const subjects = Object.keys(meta.subjects)
   const plan = cases.flatMap((testCase) =>
@@ -319,7 +332,13 @@ export const executeRun = async (options: RunOptions): Promise<{ meta: RunMeta; 
       subjects.map((subject) => ({ testCase, subject, repeat, id: `${testCase.id}/${subject}/${repeat}` }))
     ).flat()
   )
-  const queue = plan.filter((planned) => !done.has(planned.id))
+  const queue: Planned[] = plan.flatMap((planned) => {
+    const earlier = stored.get(planned.id)
+    if (earlier !== undefined && !rerunnable(earlier)) {
+      return []
+    }
+    return [{ ...planned, attempt: 1, earlierRetries: earlier === undefined ? 0 : earlier.retries + 1 }]
+  })
   let spent = 0
   let ran = 0
   const overBudget = (): boolean => options.maxCostUsd !== undefined && spent >= options.maxCostUsd
@@ -328,6 +347,10 @@ export const executeRun = async (options: RunOptions): Promise<{ meta: RunMeta; 
       const planned = queue.shift() as Planned
       const trial = await executeTrial(options, meta, planned, options.timeoutMs ?? 120_000)
       spent += (trial.costUsd ?? 0) + (trial.simulatorCostUsd ?? 0)
+      if (rerunnable(trial) && planned.attempt < maxAttempts) {
+        queue.push({ ...planned, attempt: planned.attempt + 1, earlierRetries: trial.retries + 1 })
+        continue
+      }
       ran++
       await appendTrial(runDir, trial)
       options.onTrial?.(trial)

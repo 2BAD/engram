@@ -1,3 +1,6 @@
+import { APICallError } from 'ai'
+import { existsSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { caseSchema, field, fromFunction, task } from '../../source/index.ts'
 
 const greet = fromFunction<{ name: string }, { greeting: string }>(async (ctx) => {
@@ -23,6 +26,28 @@ const exits = fromFunction<{ name: string }, { greeting: string }>(async () => {
 
 const hangs = fromFunction<{ name: string }, { greeting: string }>(() => new Promise(() => {}))
 
+const unavailable = (): APICallError =>
+  new APICallError({
+    message: 'service unavailable',
+    url: 'https://provider.test',
+    requestBodyValues: {},
+    statusCode: 503,
+    isRetryable: true
+  })
+
+const outage = fromFunction<{ name: string }, { greeting: string }>(async () => {
+  throw unavailable()
+})
+
+const recovers = fromFunction<{ name: string }, { greeting: string }>(async (ctx) => {
+  const marker = join(process.env['ENGRAM_FIXTURE_MARKERS'] ?? '', `${ctx.input.name}-${ctx.seed}`)
+  if (!existsSync(marker)) {
+    writeFileSync(marker, '')
+    throw unavailable()
+  }
+  return { greeting: `Hello, ${ctx.input.name}` }
+})
+
 export default {
   tasks: [
     task({
@@ -30,7 +55,7 @@ export default {
       case: caseSchema,
       output: caseSchema.shape.expected,
       suites: ['suites/basic.jsonl'],
-      subjects: { greet, shouts, evidence, exits, hangs },
+      subjects: { greet, shouts, evidence, exits, hangs, outage, recovers },
       checks: [field('greeting')]
     })
   ]

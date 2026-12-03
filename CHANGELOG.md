@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed `ENGRAM_TRACE` from command subjects. Send OpenTelemetry traces instead.
 - `fromFunction` now takes the function first and an optional description second. Write `fromFunction(run, describe)`.
 - `describe` now returns only `runtime`, `components`, `limits` and `extra`. Remove models, prompts and tools from it.
+- `ci` now compares with the committed `baselines/<task>.json` instead of `--baseline <run>`. Run `engram baseline save` and commit the file.
+- `ci` non-inferiority and cost rules now apply per variant and end with its name. Match `non-inferiority <variant>` in tools that read `--json`.
 
 ### Added
 
@@ -26,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `fromTraces` now reads GenAI message events, such as those of the official OpenAI instrumentation
 - `commandSubject` now records the OpenTelemetry GenAI traces the program sends
 - Added `engram export` to write runs as OpenTelemetry GenAI traces or send them to a trace viewer
+- Added `engram baseline save` to store a scored run as the baseline for `ci`
+- `ci` now fails when a variant has no baseline or the baseline used other checks
+- Added the `--baselines` option to keep baseline files in another directory
+- Added `run --failed` to rerun only the cases that failed in the latest scored run
+- `engram schema` now prints the schema of baseline files
 
 ### Fixed
 
@@ -38,6 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `snapshotMatches` now names each value that differs from the expected end state
 - Runs now record the models, request parameters, system prompt and tools of each variant from its calls
 - Model spans now store messages in the OpenTelemetry GenAI format
+- Trials with infrastructure or simulated user errors now run again, up to three attempts
+- `--resume` now also reruns trials that ended in infrastructure or simulated user errors
 
 ### Removed
 
