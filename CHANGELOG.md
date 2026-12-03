@@ -62,6 +62,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Trials with infrastructure or simulated user errors now run again, up to three attempts
 - `--resume` now also reruns trials that ended in infrastructure or simulated user errors
 - `cases import` now reads `id`, `expected`, `metadata` and `tags` from each row by default
+- `engram run` now scores the trials and prints the report. `engram score` scores a stored run again.
+- `run --max-cost` now covers scoring as well as the trials
 
 ### Removed
 

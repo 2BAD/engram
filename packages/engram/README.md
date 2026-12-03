@@ -61,11 +61,10 @@ The suite goes in `suites/tickets.jsonl`.
 {"id":"late-parcel","input":{"text":"My parcel is a week late."},"expected":{"topic":"shipping"}}
 ```
 
-Add `"engram": { "nodeArgs": ["--import", "tsx"] }` to `package.json`. Then run and score.
+Add `"engram": { "nodeArgs": ["--import", "tsx"] }` to `package.json`. Then run it.
 
 ```sh
 npx engram run
-npx engram score
 ```
 
 ```text

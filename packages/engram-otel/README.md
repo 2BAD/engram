@@ -54,7 +54,6 @@ export default {
 
 ```sh
 npx engram run --task production
-npx engram score
 npx engram cases promote @ --to suites/promoted.jsonl
 ```
 

@@ -3,7 +3,6 @@
 ```sh
 npx engram validate
 npx engram run
-npx engram score
 npx engram compare @ --variants baseline,candidate
 ```
 
@@ -30,7 +29,8 @@ npx engram run --task tickets --subject baseline --subject candidate -k 5 --tag 
 `-k` repeats each case, 3 times by default. Keep it at 3 or more for agents.
 `--case`, `--tag`, `--split` and `--limit` select cases. `--label` names the run in reports.
 Holdout cases run only with `--split holdout`.
-`--max-cost` stops starting trials once subject cost reaches the amount in USD.
+`run` scores the trials when they finish and prints the report.
+`--max-cost` stops starting trials and scores once the run costs the amount in USD.
 `--resume <run>` completes a run. It runs missing trials and reruns trials with infrastructure or simulated user errors.
 A trial with an infrastructure or simulated user error runs again, up to three attempts. `retries` in the report counts these reruns.
 `--concurrency` sets the number of worker processes. `concurrency` in the config limits calls per model.
@@ -39,7 +39,6 @@ A trial with an infrastructure or simulated user error runs again, up to three a
 
 ```sh
 npx engram run --failed
-npx engram score
 ```
 
 ```text
@@ -59,7 +58,7 @@ npx engram score @
 npx engram show 3 --must-pass tag:critical
 ```
 
-`score` runs the current checks over a stored run. It never runs the subjects again.
+`score` runs the current checks again over a stored run. It never runs the subjects again.
 `--max-cost` stops scoring once evaluator cost reaches the amount. The report says how many trials it left out.
 `show` prints a scored run. Runs are named by `#N`, `N`, `@` for the latest, or the run id.
 

@@ -50,9 +50,12 @@ describe('engram cli', () => {
     )
   })
 
-  it('runs, scores, shows and lists a run', async () => {
+  it('runs and scores in one command, rescores, shows and lists a run', async () => {
     expect(await engram(['run', '--subject', 'greet', '-k', '2', '--label', 'first'])).toBe(0)
-    expect(out[0]).toMatch(/^run #1 \d{8}-\d{9}-[0-9a-f]{4}: 4 trials\nnext: engram score 1$/)
+    expect(out[0]).toMatch(
+      /^run #1 \d{8}-\d{9}-[0-9a-f]{4}: 4 trials\n\nrun \S+ {2}task greeting {2}label first {2}k=2\nscore set /
+    )
+    expect(out[0]).toMatch(/pass rate 50\.0% \[0\.0%, 100\.0%\] \(t, 2 cases\)/)
 
     expect(await engram(['score', '1'])).toBe(0)
     expect(out[1]).toMatch(/pass rate 50\.0% \[0\.0%, 100\.0%\] \(t, 2 cases\)/)
@@ -71,11 +74,12 @@ describe('engram cli', () => {
 
   it('prints JSON when asked', async () => {
     expect(await engram(['run', '--subject', 'greet', '--case', 'greet'], true)).toBe(0)
-    expect(JSON.parse(out[0] ?? '')).toMatchObject({ shortId: 1, trials: 3 })
+    const ran = JSON.parse(out[0] ?? '')
+    expect(ran).toMatchObject({ shortId: 1, trials: 3, variants: [{ variant: 'greet', trials: 3 }] })
+    expect(ran.lints.map((lint: { code: string }) => lint.code)).toEqual(['saturated-suite'])
+    expect(ran).toHaveProperty('scoreSetId')
     expect(await engram(['show', '@', '--json'])).toBe(0)
-    const report = JSON.parse(out[1] ?? '')
-    expect(report).toMatchObject({ variants: [{ variant: 'greet', trials: 3 }] })
-    expect(report).not.toHaveProperty('scoreSetId')
+    expect(JSON.parse(out[1] ?? '')).toMatchObject({ scoreSetId: ran.scoreSetId, variants: [{ trials: 3 }] })
   })
 
   it('checks one subject on one case without storing a run', async () => {
@@ -168,12 +172,15 @@ describe('engram cli', () => {
     expect(await engram(['show', '--must-pass', 'critical'])).toBe(1)
   })
 
+  it('spends one budget on trials and scores', async () => {
+    expect(await engram(['run', '--config', 'models.config.ts', '-k', '1', '--max-cost', '0.0001'])).toBe(0)
+    expect(out.at(-1)).toContain('stopped at the cost limit with')
+    expect(out.at(-1)).toMatch(/scoring stopped at the cost limit with \d+ trials not scored/)
+  })
+
   it('saves a baseline and checks later runs against it in ci', async () => {
     const baselines = join(runs, 'baselines')
     expect(await engram(['run', '-k', '1', '--subject', 'greet', '--subject', 'shouts'])).toBe(0)
-    expect(await engram(['baseline', 'save', '1', '--baselines', baselines])).toBe(1)
-    expect(err.at(-1)).toContain('is not scored: run engram score first')
-    expect(await engram(['score', '1'])).toBe(0)
     expect(await engram(['baseline', 'save', '1', '--baselines', baselines])).toBe(0)
     expect(out.at(-1)).toMatch(
       /^greet: new in the baseline\n\nshouts: new in the baseline\n\nsaved \S+\/baselines\/greeting\.json$/

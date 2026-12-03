@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { describeTask, executeRun, loadCases, scoreRun } from '~/run.ts'
-import { listRuns, readMeta, resolveRun } from '~/store.ts'
+import { listRuns, readMeta, readTrials, resolveRun } from '~/store.ts'
 import { jsonSchemas } from '~/schemas.ts'
 import { renderLints, renderReport } from '~/render.ts'
 import type { Span } from '~/trial.ts'
@@ -29,8 +29,8 @@ const usage = `usage: engram <command> [options]
 
 commands:
   init <template>        scaffold an eval: extraction, mcp-selection, mcp-agent, skill-trigger, skill-uplift
-  run        run a task's subjects over its cases and store the trials
-  score      score a stored run with the current checks
+  run        run a task's subjects over its cases, store the trials and score them
+  score      score a stored run again with the current checks
   show       print the report for a scored run
   compare    compare two runs, or two variants of one run, case by case
   ci         check a run against rules and exit with code 1 when one fails
@@ -63,7 +63,7 @@ run options:
   --split <split>        run cases of this split: dev, test or holdout, repeatable (default: all but holdout)
   --limit <n>            run at most n cases
   --label <text>         label shown in reports
-  --max-cost <usd>       stop starting trials once subject cost reaches this amount
+  --max-cost <usd>       stop starting trials and scores once the run's cost reaches this amount
   --resume <run>         complete a run: run missing trials, rerun infrastructure errors
   --failed               only cases that failed in the task's latest scored run
 
@@ -182,10 +182,27 @@ const commands: Record<string, (io: Io, values: Values, positionals: string[]) =
       const skipped = meta.suites.flatMap((suite) =>
         Object.entries(suite.skipped ?? {}).map(([reason, count]) => `suite ${suite.name} skipped ${count} ${reason}`)
       )
+      const runDir = join(runsDir(io, values), meta.id)
+      const budget = values['max-cost'] === undefined ? undefined : positiveNumber('max-cost', values['max-cost'])
+      const spent = (await readTrials(runDir)).reduce(
+        (total, trial) => total + (trial.costUsd ?? 0) + (trial.simulatorCostUsd ?? 0),
+        0
+      )
+      const { scoreSetId } = await scoreRun(
+        pool,
+        runDir,
+        budget === undefined ? undefined : Math.max(budget - spent, 0)
+      )
+      const { report, lints } = await loadReport(io, runDir, values, scoreSetId)
       io.out(
         io.json
-          ? JSON.stringify({ run: meta.id, shortId: id, trials })
-          : [`run #${id} ${meta.id}: ${trials} trials`, ...skipped, `next: engram score ${id}`].join('\n')
+          ? JSON.stringify({ shortId: id, trials, ...report, lints })
+          : [
+              `run #${id} ${meta.id}: ${trials} trials`,
+              ...skipped,
+              '',
+              `${renderReport(report)}${renderLints(lints)}`
+            ].join('\n')
       )
     } finally {
       pool.stop()

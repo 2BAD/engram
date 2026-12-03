@@ -1,8 +1,7 @@
 # Windows
 
 ```sh
-npx engram run --task production --label "week 48"
-npx engram score --max-cost 5
+npx engram run --task production --label "week 48" --max-cost 5
 npx engram compare 11 12
 ```
 
