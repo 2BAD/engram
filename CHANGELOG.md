@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `expected` on the base `caseSchema` is now `unknown`. Extend `caseSchema` to give it a shape.
 - `engram run` now repeats each case 3 times by default. Pass `-k 1` for one try per case.
 - `judge` and `classifier` are now diagnostic by default. Set `required: true` after calibrating them.
+- `engram run` now leaves out holdout cases. Pass `--split holdout` to run them.
 
 ### Added
 
@@ -43,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added the case `metadata` field for values such as source or difficulty
 - `engram validate` now names cases whose `expected` is not an object when a check reads one key
 - Added the `expectedKey` check field to get the same validation for custom checks
+- Added `--split` to `engram run` to select cases by split
 
 ### Fixed
 

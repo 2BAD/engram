@@ -60,6 +60,7 @@ run options:
   --timeout <ms>         per trial timeout (default 120000)
   --case <id>            case to run, repeatable
   --tag <tag>            run cases with this tag, repeatable
+  --split <split>        run cases of this split: dev, test or holdout, repeatable (default: all but holdout)
   --limit <n>            run at most n cases
   --label <text>         label shown in reports
   --max-cost <usd>       stop starting trials once subject cost reaches this amount
@@ -106,6 +107,14 @@ label and calibration options:
   --check <name>         check to label
   --labels <a,b,c>       allowed labels (default pass,fail)
   --labels-dir <dir>     directory for labels (default labels)`
+
+const splits = (values: string[]): string[] => {
+  const unknown = values.filter((value) => !['dev', 'test', 'holdout'].includes(value))
+  if (unknown.length > 0) {
+    throw new Error(`--split takes dev, test or holdout, got ${unknown.map((value) => `'${value}'`).join(', ')}`)
+  }
+  return values
+}
 
 const shortId = async (dir: string, runId: string): Promise<number> => (await listRuns(dir)).indexOf(runId) + 1
 
@@ -161,6 +170,7 @@ const commands: Record<string, (io: Io, values: Values, positionals: string[]) =
         selection: {
           ...(cases === undefined ? {} : { cases }),
           ...(values.tag === undefined ? {} : { tags: values.tag }),
+          ...(values.split === undefined ? {} : { splits: splits(values.split) }),
           ...(values.limit === undefined ? {} : { limit: integer('limit', values.limit, 1) })
         },
         ...(values.label === undefined ? {} : { label: values.label }),

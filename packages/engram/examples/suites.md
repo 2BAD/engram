@@ -20,7 +20,7 @@ faults        tool faults to inject (see Environments)
 scenario      makes the case a conversation (see Conversations)
 metadata      an object of any values, such as source or difficulty
 tags          for --tag selection and --must-pass rules
-split         dev, test or holdout
+split         dev, test or holdout, holdout runs only with --split holdout
 labelSource   human, judge, classifier or import
 origin        written, imported or promoted
 ```

@@ -39,6 +39,7 @@ export const options = {
   timeout: { type: 'string', default: '120000' },
   case: { type: 'string', multiple: true },
   tag: { type: 'string', multiple: true },
+  split: { type: 'string', multiple: true },
   limit: { type: 'string' },
   label: { type: 'string' },
   'max-cost': { type: 'string' },

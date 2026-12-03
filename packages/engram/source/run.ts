@@ -50,14 +50,18 @@ export const describeTask = async (pool: Pool, name: string): Promise<TaskInfo> 
 
 export const loadCases = async (pool: Pool, task: string) => (await ask(pool, { type: 'cases', task }, 'cases')).suites
 
-export type Selection = { cases?: string[]; tags?: string[]; limit?: number }
+export type Selection = { cases?: string[]; tags?: string[]; splits?: string[]; limit?: number }
+
+const inSplits = (testCase: Case, splits: string[] | undefined): boolean =>
+  splits === undefined ? testCase.split !== 'holdout' : testCase.split !== undefined && splits.includes(testCase.split)
 
 export const selectCases = (cases: SuiteCase<Case>[], selection: Selection): SuiteCase<Case>[] => {
   const ids = selection.cases === undefined ? undefined : new Set(selection.cases)
   const selected = cases.filter(
     (testCase) =>
       (ids === undefined || ids.has(testCase.id)) &&
-      (selection.tags === undefined || selection.tags.some((tag) => testCase.tags.includes(tag)))
+      (selection.tags === undefined || selection.tags.some((tag) => testCase.tags.includes(tag))) &&
+      inSplits(testCase, selection.splits)
   )
   return selection.limit === undefined ? selected : selected.slice(0, selection.limit)
 }

@@ -52,6 +52,20 @@ describe('selectCases', () => {
     expect(selectCases(cases, { tags: ['critical'] }).map((entry) => entry.id)).toEqual(['a'])
     expect(selectCases(cases, { limit: 2 }).map((entry) => entry.id)).toEqual(['a', 'b'])
   })
+
+  it('leaves out holdout cases unless a split is chosen', () => {
+    const split = ['dev', 'holdout', undefined].map((name, index) => {
+      const testCase = caseSchema.parse({
+        id: String(index),
+        input: index,
+        ...(name === undefined ? {} : { split: name })
+      })
+      return { ...testCase, ...hashCase(testCase) }
+    })
+    expect(selectCases(split, {}).map((entry) => entry.id)).toEqual(['0', '2'])
+    expect(selectCases(split, { splits: ['holdout'] }).map((entry) => entry.id)).toEqual(['1'])
+    expect(selectCases(split, { splits: ['dev', 'holdout'] }).map((entry) => entry.id)).toEqual(['0', '1'])
+  })
 })
 
 describe('trialSeed', () => {

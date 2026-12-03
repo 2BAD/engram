@@ -28,7 +28,8 @@ npx engram run --task tickets --subject baseline --subject candidate -k 5 --tag 
 ```
 
 `-k` repeats each case, 3 times by default. Keep it at 3 or more for agents.
-`--case`, `--tag` and `--limit` select cases. `--label` names the run in reports.
+`--case`, `--tag`, `--split` and `--limit` select cases. `--label` names the run in reports.
+Holdout cases run only with `--split holdout`.
 `--max-cost` stops starting trials once subject cost reaches the amount in USD.
 `--resume <run>` completes a run. It runs missing trials and reruns trials with infrastructure or simulated user errors.
 A trial with an infrastructure or simulated user error runs again, up to three attempts. `retries` in the report counts these reruns.
