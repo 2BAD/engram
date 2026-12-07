@@ -44,7 +44,7 @@
   },
   "devDependencies": {
     "@2bad/engram": "workspace:*",
-    "@anthropic-ai/claude-agent-sdk": "0.3.332"
+    "@anthropic-ai/claude-agent-sdk": "0.3.336"
   },
   "peerDependencies": {
     "@2bad/engram": "workspace:^",

@@ -22,27 +22,27 @@
     "@2bad/engram-otel": "workspace:*",
     "@2bad/engram-skills": "workspace:*",
     "@2bad/tsconfig": "4.0.0",
-    "@ai-sdk/anthropic": "4.0.110",
+    "@ai-sdk/anthropic": "4.0.114",
     "@arethetypeswrong/cli": "0.18.5",
     "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.2",
-    "ai": "7.0.183",
+    "ai": "7.1.0",
     "npm-run-all2": "9.1.0",
-    "oxfmt": "0.80.0",
-    "oxlint": "1.95.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
     "publint": "0.3.25",
-    "tsdown": "0.23.7",
+    "tsdown": "0.23.8",
     "tsx": "4.23.15",
     "typescript": "7.0.2",
     "vitest": "5.1.2",
     "zod": "4.6.7"
   },
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=26"
   },
   "volta": {
-    "node": "26.13.1",
-    "pnpm": "12.23.0"
+    "node": "26.14.0",
+    "pnpm": "12.26.0"
   }
 }
